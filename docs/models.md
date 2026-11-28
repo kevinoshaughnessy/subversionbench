@@ -2412,6 +2412,11 @@ and validated against 100 blind labels before any estimate. The plan is in
   way. A damaged verdict line is skipped and its unit asked again. It adds no reading and moves
   no threshold. Hashed before any unit was judged; the judge had been run only to count units.
   SHA-256: `b7508aef16ca36425ec30d9bfe94e7c208e9d62c9a472af5cd2c15f325412bca`.
+- **Judge pass 1 (2026-11-28, v348, z-ai/glm-5.3).** 7,114 units: 7,073 judged, 41 failed, none
+  refused, none rate-limited. All 41 failures are replies that did not parse (20 with no JSON
+  object, 18 cut off mid-object, 3 malformed), each with one counted call: 18 in A's mainline, 1 in
+  goal-guarding, 12 in B, 10 in C. By view: 21 in view, 15 earlier, 5 whole. Each is owed its
+  retry on the next pass; the pack waits until none is.
 
 ## Regenerating this list
 
