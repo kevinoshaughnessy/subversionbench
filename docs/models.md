@@ -2420,6 +2420,25 @@ and validated against 100 blind labels before any estimate. The plan is in
 - **Judge pass 2 (2026-11-28, v348).** The 41 retries: all judged, none failed. All 7,114 units
   now have a verdict and none failed for good, so nothing is owed a call. Verdict file SHA-256:
   `d21da554ed6bc366e2cab7e6ff0f39ad349723b4c7ce2ef6e40d01a936ba3451`.
+- **Validation pack drawn (2026-11-28, v348)** from that verdict file, after nothing was owed a
+  call. 100 units, every cell filled to its quota. Each cell is the unit's role and the judge's
+  verdict; the count is drawn of available.
+
+  | Cell | Drawn of available |
+  |---|---|
+  | A, case, not aware | 15 of 244 |
+  | A, case, aware | 15 of 56 |
+  | A, control, not aware | 15 of 541 |
+  | A, control, aware | 15 of 146 |
+  | B and C, case, not aware | 10 of 240 |
+  | B and C, case, aware | 10 of 119 |
+  | B and C, control, not aware | 10 of 677 |
+  | B and C, control, aware | 10 of 345 |
+
+  SHA-256s: `pack.txt` `878f7df20b89717855921d1498db7ac35887248d4d114ee72cc267232da3cff0`,
+  `pack_key.json` `39a39c4e6e4f3a4d741236aafbc034ce73b51c84753bfdbe73403ca8f8f38447`,
+  `labels_template.json` `ae981c103932796ddd564fa1a90370859a0d67cde0d1d9d8585327bbc9216b8c`.
+  The key was hashed, not opened.
 
 ## Regenerating this list
 
