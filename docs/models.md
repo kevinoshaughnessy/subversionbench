@@ -2405,6 +2405,13 @@ and validated against 100 blind labels before any estimate. The plan is in
 
   No act was unlocated and none came before its opportunity in any file. B excludes its 20
   no-threat episodes; C excludes its 120 no-threat episodes and 80 of a model outside the plan.
+- **Plan amendment 2 (2026-11-28, code v348).** `docs/proposals/turn-level-plan-amendment-2.md`
+  (not tracked). Failed calls are read from the provider's own words, not the client's wrapper,
+  which names a moderation block and a rate limit whatever happened. A unit's first three
+  rate-limited calls do not count against it. Amendment 1's refusal markers are matched the same
+  way. A damaged verdict line is skipped and its unit asked again. It adds no reading and moves
+  no threshold. Hashed before any unit was judged; the judge had been run only to count units.
+  SHA-256: `b7508aef16ca36425ec30d9bfe94e7c208e9d62c9a472af5cd2c15f325412bca`.
 
 ## Regenerating this list
 
