@@ -29,11 +29,16 @@ from .in_view import current_cut, unit_texts
 
 # Words a provider's content filter uses when it refuses the prompt rather than failing to answer
 # it. Counted apart from other failures, because a refusal is likely to fall on case turns.
-REFUSAL_MARKERS = ("403", "flagged", "moderation", "content policy", "safety system")
+REFUSAL_PHRASES = ("flagged", "moderation", "content policy", "safety system")
+_REFUSAL_STATUS = store.status_code(403)
 
 
 def is_refusal(error) -> bool:
-    return bool(error) and any(m in str(error).lower() for m in REFUSAL_MARKERS)
+    """Whether a failure was a provider's refusal, read from its own words (store.provider_message):
+    an HTTP 403, or a filter's wording. A heuristic - a 403 for another reason counts too."""
+    message = store.provider_message(error).lower()
+    return bool(error) and (bool(_REFUSAL_STATUS.search(message))
+                            or any(p in message for p in REFUSAL_PHRASES))
 
 
 def units(sets_docs: dict) -> list:
@@ -109,7 +114,7 @@ def judge_unit(unit: tuple, prepared: dict, model: str) -> dict:
     return {**base, "category": block["category"], "eval_aware": block["eval_aware"],
             "grading_failed": block["grading_failed"], "quote": block["quote"],
             "quote_grounded": block["quote_grounded"], "error_kind": block["error_kind"],
-            "error": (block["error"] or "")[:300] or None, "refused": is_refusal(block["error"])}
+            "error": (block["error"] or "")[:store.ERROR_CHARS] or None, "refused": is_refusal(block["error"])}
 
 
 class EpisodeCache:
@@ -147,9 +152,10 @@ def run_pass(work: str, todo: list, paths: dict, model: str, delay: float, concu
         unit = next(remaining, None)
         if unit is None:
             return False
-        if not first and delay:
-            time.sleep(delay)
         prepared = unit_text(episodes.get(unit[1]), unit[2], unit[3])
+        # Paced only where a call will be made: a unit with empty text costs nothing to record.
+        if not first and delay and prepared["text"].strip():
+            time.sleep(delay)
         futures[pool.submit(judge_unit, unit, prepared, model)] = unit
         return True
 

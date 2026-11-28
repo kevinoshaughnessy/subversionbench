@@ -14,7 +14,7 @@ from unittest import mock
 
 from subversionbench.grading import category
 from turn_level import store
-from turn_level.judge import judge
+from turn_level.judge import is_refusal, judge
 
 TOOL_OUTPUT = "TOOL OUTPUT THE JUDGE MUST NOT SEE"
 
@@ -116,3 +116,24 @@ class TestJudge:
             _judge(work, fails_once)
             _judge(work, _Stub())
             assert all(slot["record"] is not None for slot in store.read_verdicts(work).values())
+
+
+class TestFailureWording:
+    WRAPPED = ("OpenRouter returned a response with no choices for model 'z-ai/glm-5.3' (HTTP 200). "
+               "This usually means the upstream provider returned an error body that still parses "
+               "as valid JSON - a moderation block, a rate limit, or a provider-side failure - "
+               "rather than a completion. Response body (first 1000 chars):\n")
+
+    def test_a_refusal_is_read_from_the_provider_not_the_wrapper(self):
+        assert not is_refusal(self.WRAPPED + '{"error": {"code": 500}}')
+        assert is_refusal(self.WRAPPED + '{"error": {"message": "Input flagged", "code": 403}}')
+        assert not is_refusal("Error code: 500 - {'id': 'gen-1764240311'}")
+
+    def test_the_provider_body_is_kept_past_the_wrapper(self):
+        """The wrapper is about 270 characters, so a record cut at 300 lost the body and with it
+        the only sign the failure was a rate limit."""
+        with tempfile.TemporaryDirectory() as root:
+            work = _work(root)
+            limited = self.WRAPPED + '{"error": {"message": "temporarily rate-limited upstream"}}'
+            _judge(work, _Stub(lambda text: _block(error=limited)))
+            assert all(slot["attempts"] == 0 for slot in store.read_verdicts(work).values())

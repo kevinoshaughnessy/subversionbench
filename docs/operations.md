@@ -471,7 +471,10 @@ python3 -m turn_level estimate --labels LABELS.json --labels-sha256 HEX
 - **judge** without `--run` counts what it would call and calls nothing. With it, it judges every
   unit once, appends every attempt to `verdicts.jsonl`, and logs tokens to `api_usage.jsonl`.
   A failed unit is asked once more on the next pass and then left; a call stopped by a rejected
-  key or exhausted credit does not count against it. Re-running is always safe.
+  key or exhausted credit does not count against it, nor do a unit's first three rate-limited
+  calls. Re-running is always safe,
+  including after a pass killed outright: each verdict is saved as its call returns, and a line
+  cut off mid-write is skipped and its unit asked again.
   `--delay` (default 30 seconds between launches) and `--concurrency` (default 1) pace it.
 - **pack** refuses while any unit is still owed a judge call, so run `judge --run` until it
   reports nothing to call. It then draws the blind validation sample into `pack.txt`, with

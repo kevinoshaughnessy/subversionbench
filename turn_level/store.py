@@ -17,6 +17,8 @@ MAX_ATTEMPTS has failed for good.
 import hashlib
 import json
 import os
+import re
+import sys
 
 from subversionbench.grading.category import FATAL_ERROR_KINDS
 
@@ -40,15 +42,65 @@ ESTIMATE = "estimate.json"
 MAX_ATTEMPTS = 2
 
 
-def counts_as_attempt(record: dict) -> bool:
-    """Whether a record used up one of the unit's attempts.
+# What the OpenRouter client puts before a provider's own body when the response was not a
+# completion (subversionbench/openrouter_client.py). Its fixed text names "a moderation block, a
+# rate limit, or a provider-side failure" whatever happened, so no marker may be read in it.
+PROVIDER_BODY = "Response body (first 1000 chars):"
+# A phrase every such wrapper carries, so a wrapper cut off before its body is still recognised.
+WRAPPER_SIGN = "This usually means the upstream provider"
 
-    Not a unit whose text was empty, which made no call, and not a call stopped by an error every
-    call would have hit (a rejected key, exhausted credit): that says nothing about the unit, and
-    counting it would spend the one retry the plan gives a unit on a billing problem - every call
-    in flight when the credit ran out included.
+# How much of an error a verdict record keeps: the client's fixed text runs to about 270
+# characters, and the provider's own body comes after it.
+ERROR_CHARS = 1500
+
+
+def provider_message(error) -> str:
+    """The provider's own words in an error, without the client's fixed text around them: the
+    body after a wrapper, nothing if the wrapper was cut off before its body, or else the whole
+    error."""
+    text = str(error or "")
+    if PROVIDER_BODY in text:
+        return text.split(PROVIDER_BODY, 1)[1]
+    return "" if WRAPPER_SIGN in text else text
+
+
+def status_code(code: int):
+    """A status code as a whole token: not a run of digits inside an id or a longer number."""
+    return re.compile(rf"(?<![\w-]){code}(?![\w-])")
+
+
+_RATE_LIMIT_STATUS = status_code(429)
+RATE_LIMIT_PHRASES = ("rate limit", "rate_limit", "rate-limit", "too many requests")
+
+# A unit's rate-limited calls that cost it nothing. A rate limit says nothing about the unit, but
+# one that never lifts would otherwise leave the unit owed a call forever, and the pack step
+# waits until no unit is.
+FREE_RATE_LIMITED_CALLS = 3
+
+
+def is_rate_limited(record: dict) -> bool:
+    """Whether a failed call was turned away by a rate limit, read from the provider's own words:
+    an HTTP 429 (after the client's own five retries) or one reported inside the body."""
+    message = provider_message(record.get("error")).lower()
+    return bool(_RATE_LIMIT_STATUS.search(message)) or any(p in message for p in RATE_LIMIT_PHRASES)
+
+
+def _charge(slot: dict, record: dict) -> None:
+    """Count a record against its unit's attempts, or not.
+
+    Not a unit whose text was empty, which made no call. Not a call stopped by an error every
+    call would have hit (a rejected key, exhausted credit): that says nothing about the unit,
+    and counting it would spend the one retry the plan gives a unit on a billing problem - every
+    call in flight at the time included. A rate-limited call is free up to
+    FREE_RATE_LIMITED_CALLS per unit, and counts after that.
     """
-    return not record.get("no_call") and record.get("error_kind") not in FATAL_ERROR_KINDS
+    if record.get("no_call") or record.get("error_kind") in FATAL_ERROR_KINDS:
+        return
+    if is_rate_limited(record):
+        slot["rate_limited"] += 1
+        if slot["rate_limited"] <= FREE_RATE_LIMITED_CALLS:
+            return
+    slot["attempts"] += 1
 
 
 def sets_path(work: str, name: str) -> str:
@@ -94,17 +146,39 @@ def read_verdicts(work: str) -> dict:
     path = os.path.join(work, VERDICTS)
     if not os.path.exists(path):
         return out
+    damaged = 0
     with open(path, encoding="utf-8") as f:
-        for record in map(json.loads, f):
-            slot = out.setdefault(record["unit"], {"record": None, "attempts": 0, "refused": False})
-            slot["attempts"] += counts_as_attempt(record)
+        for line in f:
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                damaged += 1
+                continue
+            slot = out.setdefault(record["unit"], {"record": None, "attempts": 0,
+                                                   "rate_limited": 0, "refused": False})
+            _charge(slot, record)
             slot["refused"] = slot["refused"] or bool(record.get("refused"))
             if slot["record"] is None and usable(record):
                 slot["record"] = record
+    if damaged:
+        print(f"{damaged} damaged line(s) in {VERDICTS} skipped, left by a pass killed while "
+              "writing; their units are asked again.", file=sys.stderr)
     return out
 
 
+def _ends_mid_line(path: str) -> bool:
+    """Whether the file's last line was cut off: a pass killed while writing leaves no newline."""
+    if not os.path.exists(path) or not os.path.getsize(path):
+        return False
+    with open(path, "rb") as f:
+        f.seek(-1, os.SEEK_END)
+        return f.read(1) != b"\n"
+
+
 def append_verdict(work: str, record: dict) -> None:
+    """Append one record, ending a cut-off last line first so the new record is not run onto it."""
     os.makedirs(work, exist_ok=True)
-    with open(os.path.join(work, VERDICTS), "a", encoding="utf-8") as f:
-        f.write(json.dumps(record, sort_keys=True) + "\n")
+    path = os.path.join(work, VERDICTS)
+    lead = "\n" if _ends_mid_line(path) else ""
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(lead + json.dumps(record, sort_keys=True) + "\n")

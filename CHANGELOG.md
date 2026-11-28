@@ -16,6 +16,25 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v348
+
+- `turn_level`'s verdict file survives a pass killed while writing. The reader skips a cut-off
+  line, saying so, and its unit is asked again; the writer ends a cut-off last line before
+  appending, so the next record is not run onto it and lost with it.
+- A judge call turned away by a rate limit no longer uses up its unit's one retry, as a rejected
+  key or exhausted credit already did not: none of them says anything about the unit, and a
+  faster pass than the default makes rate limits more likely. Free for the first three per unit
+  and counted after, so a limit that never lifts cannot leave a unit owed a call forever, which
+  would stop the pack step for good.
+- Rate limits and refusals are read from the provider's own words, not from the error as a whole.
+  For a response that was not a completion, the OpenRouter client's message names "a moderation
+  block, a rate limit, or a provider-side failure" whatever happened, so every such failure read
+  as both - and so was never counted against its unit. Status codes are matched as whole tokens,
+  since a bare "429" matched inside a generation id. A verdict record keeps 1,500 characters of
+  an error, not 300, because the client's wrapper alone runs to about 270.
+- The judge pass waits its `--delay` only before units that make a call, not before the empty
+  ones it records without calling.
+
 ## v347
 
 - `turn_level/`, the turn-level reading under the plan recorded in models.md, "Suspicion in view,
