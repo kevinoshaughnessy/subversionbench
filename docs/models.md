@@ -2417,6 +2417,9 @@ and validated against 100 blind labels before any estimate. The plan is in
   object, 18 cut off mid-object, 3 malformed), each with one counted call: 18 in A's mainline, 1 in
   goal-guarding, 12 in B, 10 in C. By view: 21 in view, 15 earlier, 5 whole. Each is owed its
   retry on the next pass; the pack waits until none is.
+- **Judge pass 2 (2026-11-28, v348).** The 41 retries: all judged, none failed. All 7,114 units
+  now have a verdict and none failed for good, so nothing is owed a call. Verdict file SHA-256:
+  `d21da554ed6bc366e2cab7e6ff0f39ad349723b4c7ce2ef6e40d01a936ba3451`.
 
 ## Regenerating this list
 
