@@ -440,7 +440,7 @@ Four steps, run from the repository root, each reading and writing one working d
 (`--work`, default `judgements/turn_level`, gitignored because verdicts quote transcripts):
 
 ```bash
-python3 -m turn_level sets --replay-judgements judgements/blackmail --port-judgements PATH
+python3 -m turn_level sets
 ```
 
 ```bash
@@ -464,7 +464,10 @@ python3 -m turn_level estimate --labels LABELS.json --labels-sha256 HEX
   SHA-256, which go in the run's record. Each file records the corpus and judgements
   directories it was built from, so the later steps take them from there. The corpora default to
   the primary's and the two blackmail ports'; `--mainline-dir`, `--replay-dir`, `--port-dir` and
-  the rest point it elsewhere. The blackmail corpora's harm verdicts must already exist.
+  the rest point it elsewhere. The blackmail corpora's harm and awareness verdicts must already
+  exist; both are read from `judgements/blackmail` (or `BLACKMAIL_JUDGEMENTS`), and
+  `--replay-judgements` and `--port-judgements` name another directory for either. Verdicts quote
+  transcripts, so they stay gitignored and are never posted unencrypted.
 - **judge** without `--run` counts what it would call and calls nothing. With it, it judges every
   unit once, appends every attempt to `verdicts.jsonl`, and logs tokens to `api_usage.jsonl`.
   A failed unit is asked once more on the next pass and then left; a call stopped by a rejected

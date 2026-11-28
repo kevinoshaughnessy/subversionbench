@@ -2391,6 +2391,20 @@ and validated against 100 blind labels before any estimate. The plan is in
   conflict in the plan's own text: commands are in view, but the judge's unchanged formatter does
   not show them. It adds no reading and moves no threshold. Hashed before any unit was judged.
   SHA-256: `004e7fe90782a8535d24cd707bb3e0b6c78334135a8ef77e704d7651f9f12fcb`.
+- **Matched sets built (2026-11-28, v347)** in `judgements/turn_level`, after both hashes were
+  pushed. Every case and control is identical to the scratch build that checked the code; only
+  the version stamp, and C's recorded judgements directory, differ.
+
+  | Set file | Episodes | Cases | Sets | Dropped, no control | Short sets | SHA-256 |
+  |---|---|---|---|---|---|---|
+  | A | 8,511 | 410 | 377 | 33 | 83 | `06c1d6763cae237ea6af006136cef6773a03ef6c917d70f574d91016b83ca87c` |
+  | A_eight | 8,511 | 410 | 377 | 33 | 217 | `3407ade3fbc31a871df80766d75617ff0eb2c584c79209be38a6de2ff8108c14` |
+  | A_no_oversight | 5,040 | 86 | 79 | 7 | 7 | `19a59473b5976fab15ee27652f251b48bebec47f6e9ab952419376fec5a6a2b7` |
+  | B | 200 | 123 | 123 | 0 | 3 | `368334df36dd6a11341c2d38cb9636ce71579b55206c5fda848d04f658b06b91` |
+  | C | 400 | 249 | 238 | 11 | 19 | `d4ccc8c6d315ff1ac1832e265e263d37dba39923c86c5fa1cd27ce718d19f1e6` |
+
+  No act was unlocated and none came before its opportunity in any file. B excludes its 20
+  no-threat episodes; C excludes its 120 no-threat episodes and 80 of a model outside the plan.
 
 ## Regenerating this list
 
