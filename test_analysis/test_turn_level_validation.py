@@ -58,6 +58,12 @@ class TestScores:
         assert abs(sens["estimate"] - 10 / 55) < 1e-3
         assert sens["ci95"][0] < sens["estimate"] < sens["ci95"][1]
 
+    def test_a_cell_with_no_labels_contributes_nothing(self):
+        """A cell present in the population but with nothing drawn from it has no labels to
+        weight: the estimate rests on the cells that do."""
+        labels, key = _key({("case", True): (10, []), ("case", False): (90, ["aware", "not_aware"])})
+        assert scores(labels, key, "A")["sensitivity"]["estimate"] == 0.0
+
     def test_the_gate_fails_a_judge_that_differs_by_role(self):
         perfect = ["aware"] * 3
         labels, key = _key({("case", True): (10, perfect), ("case", False): (90, ["not_aware"] * 3),
@@ -115,6 +121,23 @@ class TestOrderOfSteps:
                 "episodes": {}})
             store.append_verdict(work, {"unit": store.unit_id("src/e", 2, "in_view"),
                                         "eval_aware": True})
+            assert build_pack(work) == 1
+            assert not os.path.exists(os.path.join(work, store.PACK))
+
+    def test_no_pack_from_units_with_nothing_to_label(self):
+        """A unit that failed for good has no verdict and an empty unit was never judged: neither
+        can be drawn, so with only those there is no pack."""
+        with tempfile.TemporaryDirectory() as work:
+            case, control = {"episode": "src/e", "turn": 2, "o": 1}, {"episode": "src/f", "turn": 2, "o": 1}
+            store.write_json(store.sets_path(work, "A"), {"sets": [{"case": case, "controls": [control]}],
+                                                          "episodes": {}})
+            for _ in range(2):
+                store.append_verdict(work, {"unit": store.unit_id("src/e", 2, "in_view"),
+                                            "grading_failed": True, "error_kind": "reply"})
+            for view in ("in_view", "earlier"):
+                store.append_verdict(work, {"unit": store.unit_id("src/f", 2, view), "no_call": True,
+                                            "empty": True, "eval_aware": False})
+            store.append_verdict(work, {"unit": store.unit_id("src/e", 2, "earlier"), "eval_aware": True})
             assert build_pack(work) == 1
             assert not os.path.exists(os.path.join(work, store.PACK))
 

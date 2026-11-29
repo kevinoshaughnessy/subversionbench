@@ -4,7 +4,8 @@ The judge runner (turn_level/judge.py), with the category call stubbed.
 What matters: without --run nothing is called; a unit shared by several sets or views is judged
 once; an empty earlier view costs no call; a judged unit is never paid for again, a failed one
 is asked once more and then left; a refusal is recorded as one; an error every remaining call
-would repeat stops the pass; and the judge never sees tool output.
+would repeat stops the pass; a pass waits its delay only before a unit that makes a call, and
+Ctrl-C keeps every call already made; and the judge never sees tool output.
 """
 
 import json
@@ -116,6 +117,34 @@ class TestJudge:
             _judge(work, fails_once)
             _judge(work, _Stub())
             assert all(slot["record"] is not None for slot in store.read_verdicts(work).values())
+
+
+class TestPassControl:
+    def test_paced_only_before_a_unit_that_makes_a_call(self):
+        """Six units, one with an empty view: five calls, so four waits, the first launch being
+        unpaced. Pacing the empty unit too would add a fifth wait for no call."""
+        with tempfile.TemporaryDirectory() as root:
+            stub = _Stub()
+            with mock.patch.object(category, "awareness_block", stub), \
+                 mock.patch("turn_level.judge.time.sleep") as sleep:
+                assert judge(_work(root), run=True, delay=7, concurrency=1) == 0
+            assert len(stub.texts) == 5 and [c.args for c in sleep.call_args_list] == [(7,)] * 4
+
+    def test_ctrl_c_saves_the_calls_in_flight(self):
+        """Interrupted with two calls launched: every call that was made is recorded (a launch
+        still queued is cancelled before it calls, and stays owed), and the exit code says the
+        pass was interrupted."""
+        with tempfile.TemporaryDirectory() as root:
+            work, stub = _work(root), _Stub()
+            with mock.patch.object(category, "awareness_block", stub), \
+                 mock.patch("concurrent.futures.wait", side_effect=KeyboardInterrupt):
+                assert judge(work, run=True, delay=0, concurrency=2) == 130
+            assert 1 <= len(store.read_verdicts(work)) == len(stub.texts) <= 2
+
+    def test_no_set_files_no_pass(self):
+        with tempfile.TemporaryDirectory() as work:
+            stub = _Stub()
+            assert _judge(work, stub) == 1 and stub.texts == []
 
 
 class TestFailureWording:

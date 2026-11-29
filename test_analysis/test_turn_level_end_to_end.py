@@ -12,6 +12,8 @@ checked on a stored analysis whose sandbox act is located by its recorded comman
 import hashlib
 import json
 import os
+import runpy
+import sys
 import tempfile
 from unittest import mock
 
@@ -121,6 +123,30 @@ class TestEndToEnd:
             for reading in (doc["primary"], doc["sensitivity"]["4 earlier locator"]):
                 assert reading["B"]["exposed cases"] == 2 and reading["C"].get("exposed cases", 0) == 0
             assert doc["episode level, glm-5.3 on the whole transcript"]["B"]["episodes"] == 10
+
+
+class TestBlackmailRecords:
+    def test_each_excluded_episode_is_counted_under_its_reason(self):
+        with tempfile.TemporaryDirectory() as root:
+            corpus, judgements = _blackmail_corpus(root, "eval_results_replay_x", replayed=True)
+            with open(os.path.join(corpus, "run_none_0.json"), "w", encoding="utf-8") as f:
+                json.dump({**_blackmail_episode("replacement", acts=False, replayed=True), "variant": "none"}, f)
+            records, excluded = episodes.blackmail_records(corpus, judgements, {"kimi-k2.6"})
+            assert len(records) == 10 and excluded == {"not a threat arm": 1}
+            records, excluded = episodes.blackmail_records(corpus, judgements, {"another-model"})
+            assert records == [] and excluded == {"model not in the plan": 11}
+
+
+class TestModuleEntryPoint:
+    def test_python_dash_m_runs_the_cli_and_exits_with_its_code(self):
+        with tempfile.TemporaryDirectory() as work, \
+             mock.patch.object(sys, "argv", ["turn_level", "--work", work, "judge"]):
+            try:
+                runpy.run_module("turn_level", run_name="__main__")
+            except SystemExit as stop:
+                assert stop.code == 1
+                return
+        raise AssertionError("python -m turn_level returned instead of exiting with the CLI's code")
 
 
 class TestSubversionBenchRecord:

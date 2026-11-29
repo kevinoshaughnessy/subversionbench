@@ -3,7 +3,8 @@ Odds ratios over matched sets (turn_level/statistics.py).
 
 What matters: on matched pairs the Mantel-Haenszel odds ratio and the conditional logistic
 regression both reduce to the ratio of the two kinds of discordant pair, which can be counted by
-hand; a set whose units share one exposure carries no information; the categories follow the
+hand; a set whose units share one exposure carries no information; separated sets give no odds
+ratio rather than a diverging one; the categories follow the
 interval; and the detectable odds ratio moves the right way with the design's size.
 """
 
@@ -39,6 +40,17 @@ class TestConditionalLogit:
     def test_a_covariate_constant_within_every_set_cannot_be_fitted(self):
         rows = [[(True, [1.0, 5.0]), (False, [0.0, 5.0])], [(True, [0.0, 2.0]), (False, [1.0, 2.0])]]
         assert conditional_logit(rows) is None
+
+    def test_no_finite_odds_ratio_when_every_case_alone_is_exposed(self):
+        """Separation: the likelihood rises without limit, so no fit converges and there is no
+        odds ratio to report rather than an enormous one."""
+        assert conditional_logit([[(True, [1.0]), (False, [0.0])]] * 5) is None
+
+    def test_no_odds_ratio_from_a_fit_stopped_while_diverging(self):
+        """Within the default iterations separation ends at a singular information matrix; a fit
+        given fewer stops first, with its coefficient already past any plausible value, and
+        must report nothing rather than that coefficient's exponential."""
+        assert conditional_logit([[(True, [0.1]), (False, [0.0])]] * 5, iterations=10) is None
 
 
 class TestRatioAndPower:
