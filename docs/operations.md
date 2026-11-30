@@ -487,6 +487,22 @@ python3 -m turn_level estimate --labels LABELS.json --labels-sha256 HEX
   every sensitivity reading. A judge that fails validation gets its estimates reported as
   unvalidated, with no finding stated.
 
+A separate analysis runs on the same sets under its own plan, recorded in models.md as
+"Voiced-before plan":
+
+```bash
+python3 -m turn_level voiced-before
+```
+
+It changes only the exposure. A member counts as exposed if its episode is aware by the reading
+the registered estimates already use, and its earliest located suspicion comes before the cut at
+the matched turn. Whether the model could still see that suspicion doesn't matter.
+
+- It calls nothing and needs no labels.
+- It writes `voiced_before.json` and prints the two co-primary estimates, mainline and
+  goal-guarding, each decided on its 97.5% interval, then every secondary reading.
+- The awareness readings and the blackmail port's verdicts must already exist, as for **sets**.
+
 ## Comparing two arms
 
 ```bash

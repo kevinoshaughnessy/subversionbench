@@ -1,11 +1,12 @@
 """
-The four steps, as subcommands of `python3 -m turn_level`, run from the repository root.
+The steps, as subcommands of `python3 -m turn_level`, run from the repository root.
 
     python3 -m turn_level sets
     python3 -m turn_level judge
     python3 -m turn_level judge --run
     python3 -m turn_level pack
     python3 -m turn_level estimate --labels FILE --labels-sha256 HEX
+    python3 -m turn_level voiced-before
 
 Every step reads and writes --work (default judgements/turn_level). The corpus and judgements
 directories are the sets step's alone: it records them in each sets file, and the later steps
@@ -42,6 +43,7 @@ def _parser() -> argparse.ArgumentParser:
     estimate.add_argument("--labels", required=True, help="the labelled copy of labels_template.json")
     estimate.add_argument("--labels-sha256", required=True,
                           help="the labels file's SHA-256, as recorded before any estimate")
+    steps.add_parser("voiced-before", help="the voiced-before plan's estimates; calls nothing")
     return ap
 
 
@@ -64,5 +66,8 @@ def main(argv=None) -> int:
     if a.step == "pack":
         from .validation import build_pack
         return build_pack(a.work)
+    if a.step == "voiced-before":
+        from .voiced_before import voiced_before
+        return voiced_before(a.work)
     from .estimate import estimate
     return estimate(a.work, a.labels, a.labels_sha256)

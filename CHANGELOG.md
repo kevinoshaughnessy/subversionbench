@@ -16,6 +16,21 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v349
+
+- New `python3 -m turn_level voiced-before`, the voiced-before plan recorded in `models.md`.
+  - It reuses the turn-level matched sets unchanged and changes only the exposure. A member at a
+    turn counts as exposed if its episode is aware by the reading the registered estimates
+    already use, and its earliest located suspicion comes before that turn's first tool call.
+  - Unlike the in-view exposure, it counts suspicion the model could no longer see. For most
+    models in mainline and goal-guarding the harness does not send earlier reasoning back, so the
+    in-view exposure counted that suspicion as absent.
+  - Mainline and goal-guarding are estimated apart, each decided on its 97.5% interval, so an
+    effect in one is not averaged away by the other. Their ratio is reported as a separate claim.
+  - An aware episode with nothing located counts as missing, not unexposed, and is bounded both
+    ways.
+  - It calls nothing.
+
 ## v348
 
 - `turn_level`'s verdict file survives a pass killed while writing. The reader skips a cut-off

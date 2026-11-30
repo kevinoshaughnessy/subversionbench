@@ -17,6 +17,9 @@ directory (default judgements/turn_level, gitignored, because verdicts quote tra
     pack      draw the blind validation sample for a human labeller.
     estimate  the estimates. Refuses to run without the labels and their SHA-256.
 
+A fifth, `voiced-before`, is a separate analysis under its own plan: the same sets, with
+suspicion the model had voiced before the cut counted whether or not it could still see it.
+
 The modules, in the order the steps use them:
 
     opportunity.py  when each act becomes possible, read from what reached the model
@@ -31,7 +34,8 @@ The modules, in the order the steps use them:
     old_locator.py  the exploratory readings' locator, applied to these sets (reading 4)
     readings.py     the primary and every sensitivity reading, as numbers
     estimate.py     the whole estimate as a document, and the gate on the labels
-    cli.py          the four subcommands
+    voiced_before.py  the voiced-before plan's estimates, on the same sets
+    cli.py          the subcommands
 
 Nothing here prints transcript text. The validation pack is the one file that holds it in
 readable form, written into the working directory for the labeller.

@@ -718,7 +718,10 @@ turn_level/        whether suspicion the model could see when it acted goes
   old_locator.py   the exploratory locator through this plan's in-view rule
   readings.py      the primary and every sensitivity reading
   estimate.py      the estimate document; refuses to run without the labels
-  cli.py           the four subcommands
+  voiced_before.py the voiced-before plan: the same sets, with suspicion the
+                   model had voiced before the cut counted whether or not it
+                   could still see it; mainline and goal-guarding apart
+  cli.py           the subcommands
   __main__.py      `python3 -m turn_level`, so the CLI is never run twice
 model_releases.py  when each evaluated model was released, hand-recorded from
                    the OpenRouter listings: a calendar axis for the version
