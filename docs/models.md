@@ -2446,6 +2446,12 @@ and validated against 100 blind labels before any estimate. The plan is in
   run. SHA-256s: `labels.json`
   `ac4a9686064b91fd286d24b0c11ba83e5759c1f0a917b91657c9217e810ec391`, `labels_categories.json`
   `9da595b95230004d6071220e7f8eb473483c1a3602dc9114fb8de7d70395abd6`.
+- **Estimate (2026-11-30, v348)**, run after the label hashes were pushed. **The judge failed
+  validation**, so under the plan A is reported as unvalidated and no conclusion is drawn from it.
+  The one failed criterion was A's weighted specificity, 0.893 against the 0.90 floor.
+  Sensitivity, the role difference and B and C's figures were all within the rule. The estimates
+  stay in `estimate.json`, which is not tracked and is encrypted before it is shared. SHA-256:
+  `32f15325b997f4c120903b9563af1347e1ad6ccd04b9b1489890e2a7ebe5596b`.
 
 ## Regenerating this list
 
