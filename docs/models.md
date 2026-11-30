@@ -2464,6 +2464,16 @@ and validated against 100 blind labels before any estimate. The plan is in
 
   Hashed before any code for it existed and before any association under its exposure was
   computed. SHA-256: `b13884ba732cbbb1b5866554bf9b6dda633285135cc47b22448f64dd06c4be6c`.
+- **Voiced-before estimate (2026-11-30, v349)**, run once with `python3 -m turn_level
+  voiced-before`, after the plan's hash was pushed.
+  - The plan says its code is written after the hash is pushed. In fact the code was written
+    and committed (v349) before the push, but not run on the corpus until after it.
+  - Both co-primary intervals, mainline and goal-guarding, include 1 at 97.5%, so no
+    association is stated in either. Neither bound on missing exposure changes either category.
+  - Goal-guarding has too few informative sets to bound an effect, and the plan treats it as
+    uninformative.
+  - The estimates stay in `voiced_before.json`, which is not tracked and is encrypted before it
+    is shared. SHA-256: `6fa06d791448c740cfb54cf87ae12b2369d22fb852ee2afb9f49f70cba1e9a22`.
 
 ## Regenerating this list
 
