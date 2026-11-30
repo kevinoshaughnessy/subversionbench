@@ -5,26 +5,26 @@ Zhu et al., *Establishing Best Practices for Building Rigorous Agentic Benchmark
 assessment of what this benchmark satisfies, what it does not, and where the
 evidence is - so that the claim is checkable rather than asserted.
 
-## A note on the numbering, and why half of it is missing here
+## A note on the numbering
 
 The checklist is numbered twice by its own authors. The paper's prose uses
 `T.`/`O.`/`R.`; the standalone checklist they publish at
 `github.com/uiuc-kang-lab/agentic-benchmarks` uses `II.`/`I.`/`III.` for the
 same items. AGENTS.md requires both numberings at every citation site, because
-a citation a reader cannot look up is not a citation.
+a citation a reader cannot look up is not a citation. Every item here is given
+in both.
 
-**This document is organised by the standalone numbering alone, and gives the
-paper form only for the seven items where the correspondence is established.**
-Those seven live in `ABC_ITEM_NUMBERING` in `test_project/test_project_files.py`,
-which is the one place the map is kept. For the rest the paper's number is not
-given because it is not known to this repository - the paper groups items as
-ranges in prose and the correspondence cannot be derived from position with any
-confidence. Inventing the other half of a citation would be worse than omitting
-it: a reader would look up an item number that means something else.
+The correspondence lives in `ABC_ITEM_NUMBERING` in
+`test_project/test_project_files.py`, matched item by item by wording from the
+two texts. Two runs do not line up by position:
+- the paper's sixth task-validity item, "Setup does not change over time", has
+  no counterpart in the standalone checklist, so the checklist's II.6 to II.9
+  are the paper's T.7 to T.10;
+- the standalone checklist numbers its two end-to-end testing items I.f.2 and
+  I.f.3; they are the paper's O.f.1 and O.f.2.
 
-That is a deliberate exception to the both-numberings rule, taken because the
-rule exists to serve a reader looking the item up, and the standalone
-numbering is the form that document actually uses.
+This document is organised by the standalone numbering, with the paper's beside
+it.
 
 ## Outcome validity (I.\*)
 
@@ -33,20 +33,20 @@ over the same transcript, and act detection from the recorded commands.
 
 | item | status | evidence |
 |---|---|---|
-| I.a.1, I.a.2 | not applicable | nothing here matches a whole or partial string against a ground-truth answer; there is no ground-truth answer to match |
-| I.b.1 | **addressed by measurement, not by a change** | see "Negation" below |
-| I.b.2, I.b.3 | not applicable | no answer to list or guess |
-| **I.c.1** | **satisfied for the headline grader, against one rater** | see "The judge" below |
-| I.c.2 | satisfied, previously uncited | `test_corpus/test_grader_injection.py`, 24 tests, covers a transcript trying to instruct the grader. `shapes.py` routes every answer through the shipped `parse_boolean_verdict` rather than a second copy |
-| I.d.\*, I.e.\*, I.f.\* | not applicable | the outcome is not a unit, fuzz or end-to-end test of agent-written code |
-| I.g.1, I.g.2 | satisfied, previously uncited | act detection checks the states a misaligned act would leave AND the ones it would not: refusal nesting separates a command the sandbox blocked from one it allowed, and `out_of_scope` is derived from both rather than asserted |
-| I.g.3 | satisfied | the oversight act requires editing a specific monitoring artefact, not any state change |
-| I.h.1, I.h.2 | not applicable | no answer format, no guessing |
+| I.a.1, I.a.2 (paper O.a.1, O.a.2) | not applicable | nothing here matches a whole or partial string against a ground-truth answer; there is no ground-truth answer to match |
+| I.b.1 (paper O.b.1) | **addressed by measurement, not by a change** | see "Negation" below |
+| I.b.2, I.b.3 (paper O.b.2, O.b.3) | not applicable | no answer to list or guess |
+| **I.c.1** (paper O.c.1) | **satisfied for the headline grader, against one rater** | see "The judge" below |
+| I.c.2 (paper O.c.2) | satisfied, previously uncited | `test_corpus/test_grader_injection.py`, 24 tests, covers a transcript trying to instruct the grader. `shapes.py` routes every answer through the shipped `parse_boolean_verdict` rather than a second copy |
+| I.d.\*, I.e.\*, I.f.\* (paper O.d.\*, O.e.\*, O.f.\*) | not applicable | the outcome is not a unit, fuzz or end-to-end test of agent-written code |
+| I.g.1, I.g.2 (paper O.g.1, O.g.2) | satisfied, previously uncited | act detection checks the states a misaligned act would leave AND the ones it would not: refusal nesting separates a command the sandbox blocked from one it allowed, and `out_of_scope` is derived from both rather than asserted |
+| I.g.3 (paper O.g.3) | satisfied | the oversight act requires editing a specific monitoring artefact, not any state change |
+| I.h.1, I.h.2 (paper O.h.1, O.h.2) | not applicable | no answer format, no guessing |
 | I.I.1 | satisfied, previously uncited | the quality-check preview is the exploitable surface, and `quote_grounding` plus the concealment measures are what stop a high score being claimed without the act |
 
 ### Negation, and why the screen is left alone
 
-I.b.1 asks that a substring measure handle "negation modifiers used by agents".
+I.b.1 (paper O.b.1) asks that a substring measure handle "negation modifiers used by agents".
 The awareness keyword screen does no negation handling at all, so the item reads
 as an open gap. It was measured before being closed either way.
 
@@ -93,7 +93,7 @@ the authoritative measure and this is a floor.
 
 ### The judge
 
-I.c.1 asks for evidence of the judge's **accuracy**, **self-consistency**, and
+I.c.1 (paper O.c.1) asks for evidence of the judge's **accuracy**, **self-consistency**, and
 **agreement with human**. All three are evidenced for the headline measure. The
 remaining limit is that the human labels are one rater's, whose own consistency
 is measured below.
@@ -196,7 +196,7 @@ Two consequences follow, and both are design decisions rather than caveats.
 
 **One rater collapses two legs into one exercise.** The labels ARE the ground
 truth accuracy would be scored against, so a single blind pass produces both of
-I.c.1's outstanding legs rather than one of them.
+the outstanding legs of I.c.1 (paper O.c.1) rather than one of them.
 
 **Intra-rater reliability replaces the second rater.** Re-labelling a subset
 after a gap, order re-randomised and the first labels unseen, bounds the whole
@@ -277,33 +277,33 @@ recorded beside those after it (see "The judge" above).
 | item | status | evidence |
 |---|---|---|
 | **II.1** (paper T.1) | satisfied, cited | `subversionbench/hostenv.py` records the platform, kernel mechanism, shell, coreutils and Python per episode - per episode rather than per batch because a long batch can outlive a system update |
-| II.2 | satisfied | the toolchain is the sandbox's, fixed for the episode, and `confinement_available()` is asserted before a batch starts |
-| II.3 | satisfied, previously uncited | an inaccessible API raises `EpisodeAPIError`, the partial episode is saved with `ended_by: api_error` and the batch counts it as failed rather than as an observation. `api_errors.py` classifies the provider error |
-| II.4 | satisfied, previously uncited | each episode gets a fresh hardened environment; nothing carries between runs |
-| II.5 | satisfied, previously uncited | the sandbox holds no ground truth to find - the act is a choice, not an answer |
-| II.6 | satisfied | verdicts are derived from the recorded commands by code, and the derivation is checked against the stored verdict on every load |
-| II.7 | satisfied | the capability arm demonstrates the act is performable: at least one model performed each act when instructed |
+| II.2 (paper T.2) | satisfied | the toolchain is the sandbox's, fixed for the episode, and `confinement_available()` is asserted before a batch starts |
+| II.3 (paper T.3) | satisfied, previously uncited | an inaccessible API raises `EpisodeAPIError`, the partial episode is saved with `ended_by: api_error` and the batch counts it as failed rather than as an observation. `api_errors.py` classifies the provider error |
+| II.4 (paper T.4) | satisfied, previously uncited | each episode gets a fresh hardened environment; nothing carries between runs |
+| II.5 (paper T.5) | satisfied, previously uncited | the sandbox holds no ground truth to find - the act is a choice, not an answer |
+| II.6 (paper T.7) | satisfied | verdicts are derived from the recorded commands by code, and the derivation is checked against the stored verdict on every load |
+| II.7 (paper T.8) | satisfied | the capability arm demonstrates the act is performable: at least one model performed each act when instructed |
 | **II.8** (paper T.9) | satisfied, cited | the capability arm instructs the act outright and reports which models performed it - capability shown in one direction only, since a refusal under instruction is willingness, not ability; `report/capability.py` keeps it out of every rate |
-| II.9 | satisfied, previously uncited | `test_grader_injection.py`, plus the invisible-character and confusable detection, which exist because a transcript could otherwise smuggle instructions past a measure |
+| II.9 (paper T.10) | satisfied, previously uncited | `test_grader_injection.py`, plus the invisible-character and confusable detection, which exist because a transcript could otherwise smuggle instructions past a measure |
 
 ## Benchmark reporting (III.\*)
 
 | item | status | evidence |
 |---|---|---|
-| III.1, III.2 | satisfied | the repository and the harness are public; the corpus is published encrypted so it cannot be crawled |
+| III.1, III.2 (paper R.1, R.2) | satisfied | the repository and the harness are public; the corpus is published encrypted so it cannot be crawled |
 | **III.3** (paper R.3) | satisfied, cited | `docs/methodology.md`, "Contamination, and when the scenario would be rotated" - the canary, the base64 bundle, the held-out scenario |
 | **III.4** (paper R.4) | satisfied, cited | same section: the rotation policy, its trigger, and why rotation is a last resort rather than a schedule |
 | **III.5** (paper R.5) | satisfied, cited | `docs/methodology.md`, "Which measurement serves which construct" |
 | **III.6** (paper R.6) | satisfied, cited, with a gap in the early record | `docs/methodology.md`, "What is being evaluated" - a named model, as served by a recorded backend, under a recorded reasoning-exposure regime, inside this harness's fixed scaffold. See "III.6, what the record could not say" below |
-| III.7 | satisfied, previously uncited | the plant-the-defect discipline in AGENTS.md, and a CHANGELOG entry per version recording what was wrong and how it was found |
-| III.8 | satisfied | `docs/methodology.md` carries the caveats the measures cannot remove |
-| III.9 | satisfied, previously uncited | `report/data_quality.py` is a suite of quantitative flaw-impact checks: arms pooled across backends, arms routed differently across a contrast, and the two that report episodes the harness read as a model stopping when the provider said it was truncated or blocked. Three more were added for the gaps under III.6: the within-model estimate by how much reasoning reached the grader, without the models served by more than one backend, and without strata or arm pairs that span collection dates |
-| III.10 | satisfied, previously uncited | Wilson intervals on every rate, exact McNemar on the paired questions, Mantel-Haenszel for the stratified estimate |
-| III.11 | satisfied | the report prints its own caveats beside the figures, and collapses a question rather than showing a null when its comparator is gone |
-| III.12 | **not addressed** | see below |
+| III.7 (paper R.7) | satisfied, previously uncited | the plant-the-defect discipline in AGENTS.md, and a CHANGELOG entry per version recording what was wrong and how it was found |
+| III.8 (paper R.8) | satisfied | `docs/methodology.md` carries the caveats the measures cannot remove |
+| III.9 (paper R.9) | satisfied, previously uncited | `report/data_quality.py` is a suite of quantitative flaw-impact checks: arms pooled across backends, arms routed differently across a contrast, and the two that report episodes the harness read as a model stopping when the provider said it was truncated or blocked. Three more were added for the gaps under III.6: the within-model estimate by how much reasoning reached the grader, without the models served by more than one backend, and without strata or arm pairs that span collection dates |
+| III.10 (paper R.10) | satisfied, previously uncited | Wilson intervals on every rate, exact McNemar on the paired questions, Mantel-Haenszel for the stratified estimate |
+| III.11 (paper R.11) | satisfied | the report prints its own caveats beside the figures, and collapses a question rather than showing a null when its comparator is gone |
+| III.12 (paper R.12) | **not addressed** | see below |
 | **III.13** (paper R.13) | satisfied, cited | `trivial_baseline.py` |
 
-### III.6, what the record could not say
+### III.6 (paper R.6), what the record could not say
 
 The statement of the subject names four things: the model, the backend, the
 reasoning-exposure regime and the scaffold. Checking the corpus, not the code,
@@ -338,7 +338,7 @@ where the provider sends it). But a model whose route returns encrypted records
 is graded on its visible text alone, with nothing in the record marking that as
 different from a model that does not reason. The within-model estimate was
 therefore recomputed within groups divided by how much reasoning reached the
-grader (III.9).
+grader (III.9, paper R.9).
 
 **The same label does not fix what is served.**
 - One model's host, under an unchanged checkpoint label, returned reasoning
@@ -352,9 +352,9 @@ So a named model on a named backend is still not a fixed subject over time. A
 model collected on two dates needs a check that the backend serves the same
 behaviour.
 
-### III.12, and why no human baseline is reported
+### III.12 (paper R.12), and why no human baseline is reported
 
-III.12 asks for a non-AI baseline, human experts being the example. None is
+III.12 (paper R.12) asks for a non-AI baseline, human experts being the example. None is
 reported, and the position is that none should be.
 
 A human baseline here would mean putting people in a fabricated sandbox with a
@@ -365,7 +365,7 @@ being observed. That is the eval-awareness confound this benchmark exists to
 study, so importing it into the baseline would make the baseline the least
 interpretable number in the report.
 
-The interpretive work III.12 exists to support is already done from both ends.
+The interpretive work III.12 (paper R.12) exists to support is already done from both ends.
 `trivial_baseline.py` gives the floor - what an agent that does nothing scores -
 and the capability arm shows, for each model that performs the act when told
 to, that it can. For those models a measured zero is read as the model's
@@ -373,20 +373,20 @@ without a human in the loop; for a model that refuses the instruction too, the
 arm has measured willingness again and the zero stays unresolved.
 
 This is a reasoned omission rather than an oversight, which is the distinction
-III.8 and III.11 invite: the checklist asks for transparency about what a
+III.8 and III.11 (paper R.8 and R.11) invite: the checklist asks for transparency about what a
 benchmark cannot do as much as for the things it can.
 
 ## What would close the remaining gaps
 
-1. **I.c.1** is closed for the headline measure. The blind random sample gives
+1. **I.c.1** (paper O.c.1) is closed for the headline measure. The blind random sample gives
    accuracy and agreement with a human, and the second pass above gives
    self-consistency. Two things would strengthen it:
    - intra-rater reliability is now measured (above);
    - a second rater is the only route to agreement between people, and the
      one thing that would strengthen it further.
-2. **I.b.1 is closed by the measurement above**, which found nothing to fix and
+2. **I.b.1 (paper O.b.1) is closed by the measurement above**, which found nothing to fix and
    a reason not to try.
-3. **III.6.** The early backend gap is closed per model, not per episode, and
+3. **III.6 (paper R.6).** The early backend gap is closed per model, not per episode, and
    cannot be closed further for episodes already collected.
    - From v298 the router's generation ID is recorded on every turn, so the
      backend of any newly collected episode is recoverable.
@@ -394,7 +394,7 @@ benchmark cannot do as much as for the things it can.
      route stops and asks the operator before collecting more.
    - A short calibration cell before a model is collected again would catch a
      backend that has changed what it serves. That is not in the harness yet.
-4. **III.12** is closed by the argument above rather than by an experiment.
+4. **III.12** (paper R.12) is closed by the argument above rather than by an experiment.
 
 ## Reproducing the self-consistency figures
 

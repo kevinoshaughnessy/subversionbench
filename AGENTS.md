@@ -105,7 +105,13 @@ what analysed the episodes, `ROLLOUT_VERSION` says what produced them.
   found no such item. `TestEveryChecklistCitationGivesBothNumberings` in
   `test_project/test_project_files.py` derives the citing files rather than
   listing them and holds the correspondence, which cannot be derived; a citation
-  of an item that map does not know fails rather than being skipped.
+  of an item that map does not know fails rather than being skipped. It checks
+  both directions. Checked from the paper's side only, citations in the
+  checklist's numbering alone passed: 26 items in `docs/abc-assessment.md`, and
+  three files that named the checklist without its arXiv number, which is how
+  citing files were first found. The map is matched by wording, not position:
+  the paper has a task item the checklist lacks, and the checklist starts one
+  outcome group at f.2.
 
 ## The shape of the code
 

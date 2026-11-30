@@ -3,9 +3,10 @@ Does the grader give the same verdict twice on the same transcript?
 
 WHAT THIS IS FOR. The Agentic Benchmark Checklist's item on LLM judges asks for
 evidence of "the judge's accuracy, self-consistency, and agreement with human"
-- I.c.1 in the standalone checklist. This measures the middle one, which is
-the only leg obtainable without labelled ground truth: run the same grader
-twice over the same saved transcripts and count how often it changes its mind.
+- item O.c.1, numbered I.c.1 in the standalone checklist. This measures the
+middle one, which is the only leg obtainable without labelled ground truth: run
+the same grader twice over the same saved transcripts and count how often it
+changes its mind.
 
 WHY NOT readout's "noise floor". `readout.report` prints the reference cell
 against the STORED labels, which is a fair noise floor only where those labels

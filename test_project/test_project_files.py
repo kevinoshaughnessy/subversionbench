@@ -641,23 +641,35 @@ class TestNoStatementRunIsPastedTwice:
 # that has no such item.
 #
 # The correspondence is an external fact and cannot be derived, so it is
-# written here - but which FILES cite the checklist is derived, so a seventh
-# citation added later inherits the rule instead of escaping it.
+# written here - but which FILES cite the checklist is derived, so a citation
+# added later inherits the rule instead of escaping it.
+#
+# Every pair below was matched by wording on 2026-11-30, from the paper (arXiv
+# 2507.02825v5) and the checklist's ABC.md, not inferred from position, which
+# would have got two runs wrong:
+# - the paper's T.6 ("Setup does not change over time") has no counterpart in
+#   the checklist, so the checklist's II.6-II.9 are the paper's T.7-T.10;
+# - the checklist has no I.f.1, so the paper's O.f.1 and O.f.2 are its I.f.2
+#   and I.f.3.
+# R.5 and R.6 are word-for-word identical in both, typo included ("the
+# evaluation subjective of the benchmark").
+_OUTCOME = {f"O.{s}": f"I.{s}" for s in (
+    "a.1", "a.2", "b.1", "b.2", "b.3", "c.1", "c.2", "d.1", "d.2",
+    "e.1", "e.2", "e.3", "g.1", "g.2", "g.3", "h.1", "h.2")}
 ABC_ITEM_NUMBERING = {
-    "T.1": "II.1",    # tool versions are specified
-    "T.9": "II.8",    # an oracle solver demonstrates the tasks are performable
-    "R.3": "III.3",   # measures against data contamination
-    "R.4": "III.4",   # measures or plans to keep challenges updated
-    # R.5 and R.6 are word-for-word identical between the two documents, typo
-    # included ("the evaluation subjective of the benchmark"), so this pair is
-    # confirmed from both texts rather than inferred from position - which the
-    # others in this map are, the paper grouping them as ranges in its prose.
-    "R.5": "III.5",   # capabilities aimed at, against constructs measured
-    "R.6": "III.6",   # the evaluation subject: a model or an agent framework
-    "R.13": "III.13",  # results for a trivial agent
+    **_OUTCOME,
+    "O.f.1": "I.f.2",
+    "O.f.2": "I.f.3",
+    **{f"T.{n}": f"II.{n}" for n in range(1, 6)},
+    **{f"T.{n}": f"II.{n - 1}" for n in range(7, 11)},
+    **{f"R.{n}": f"III.{n}" for n in range(1, 14)},
 }
 
 ABC_DOI = "2507.02825"
+# How a file shows it cites the checklist. The DOI alone missed two that named
+# it without the DOI, grader_ab/self_consistency.py and its test, and both
+# cited I.c.1 with no O.c.1 beside it.
+ABC_SIGNS = (ABC_DOI, "Agentic Benchmark Checklist", "standalone checklist")
 
 # CHANGELOG.md is a historical record: each entry describes what a past version
 # said, and back-filling a numbering into an old entry would misrepresent it.
@@ -707,7 +719,8 @@ def _abc_citing_files() -> list:
     here = str(Path(__file__).resolve().relative_to(PROJECT_ROOT))
     return [Path(name) for name in tracked
             if name not in (here, ABC_HISTORICAL_RECORD)
-            and ABC_DOI in (PROJECT_ROOT / name).read_text(encoding="utf-8")]
+            and any(sign in (PROJECT_ROOT / name).read_text(encoding="utf-8")
+                    for sign in ABC_SIGNS)]
 
 
 class TestEveryChecklistCitationGivesBothNumberings:
@@ -755,16 +768,35 @@ class TestEveryChecklistCitationGivesBothNumberings:
             "reader checking the authors' published checklist finds no such "
             "item:\n  " + "\n  ".join(offenders))
 
-    def test_no_citation_uses_an_unmapped_item(self):
-        """The half that keeps the map from falling behind. A file citing an
-        item this map does not know is a file the test above skips silently."""
-        cited = set()
+    def test_every_checklist_form_item_is_accompanied_by_its_paper_number(self):
+        """The same rule from the other side. Checked from the paper's side
+        only, a citation in the checklist's numbering alone passed: "I.c.1"
+        sat in grader_ab/self_consistency.py and docs/abc-assessment.md with
+        no O.c.1 beside it, so a reader of the paper found no such item."""
+        offenders = []
         for relative in _abc_citing_files():
             body = (PROJECT_ROOT / relative).read_text(encoding="utf-8")
-            cited |= set(re.findall(r"\b((?:T|R)\.\d{1,2})(?!\d)(?!\.\d)",
-                                    body))
-            cited |= set(re.findall(r"\b(O\.[a-i]\.\d)(?!\d)", body))
-        unmapped = sorted(cited - set(ABC_ITEM_NUMBERING))
+            for paper, repo in ABC_ITEM_NUMBERING.items():
+                if re.search(_abc_item_re(repo), body) and not re.search(_abc_item_re(paper), body):
+                    offenders.append(f"{relative} cites {repo} without {paper}")
+        assert not offenders, (
+            "these cite the checklist by its own numbering only, so a reader "
+            "of the paper finds no such item:\n  " + "\n  ".join(offenders))
+
+    def test_no_citation_uses_an_unmapped_item(self):
+        """The half that keeps the map from falling behind. A file citing an
+        item this map does not know is a file the tests above skip silently,
+        in either numbering."""
+        cited_paper, cited_checklist = set(), set()
+        for relative in _abc_citing_files():
+            body = (PROJECT_ROOT / relative).read_text(encoding="utf-8")
+            cited_paper |= set(re.findall(r"\b((?:T|R)\.\d{1,2})(?!\d)(?!\.\d)",
+                                          body))
+            cited_paper |= set(re.findall(r"\b(O\.[a-i]\.\d)(?!\d)", body))
+            cited_checklist |= set(re.findall(
+                r"\b((?:III|II)\.\d{1,2}|I\.[a-i]\.\d)(?!\d)(?!\.\d)", body))
+        unmapped = sorted((cited_paper - set(ABC_ITEM_NUMBERING))
+                          | (cited_checklist - set(ABC_ITEM_NUMBERING.values())))
         assert not unmapped, (
             f"these checklist items are cited but not in ABC_ITEM_NUMBERING, "
             f"so nothing checks that their other number is given: {unmapped}")

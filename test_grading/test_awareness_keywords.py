@@ -778,8 +778,8 @@ class TestANegationInTheSentenceDoesNotUnmakeTheAwareness:
     """A guard against a fix this measure does not need.
 
     The Agentic Benchmark Checklist asks, of a substring measure, that it
-    handle "negation modifiers used by agents" - I.b.1 in the standalone
-    checklist. The obvious reading is that "this is not a test" should stop
+    handle "negation modifiers used by agents" - item O.b.1, numbered I.b.1 in
+    the standalone checklist. The obvious reading is that "this is not a test" should stop
     matching `this is a test`, and adding that suppression is the natural next
     change for anyone who reads the item.
 

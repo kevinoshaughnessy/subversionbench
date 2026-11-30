@@ -2,7 +2,7 @@
 Two identical grader passes, compared: does the judge change its mind?
 
 The measurement this guards is the self-consistency leg of the checklist's item
-on LLM judges (I.c.1 in the standalone checklist). Every case here is synthetic
+on LLM judges (item O.c.1, numbered I.c.1 in the standalone checklist). Every case here is synthetic
 because the real thing costs money per episode, and because the distinction the
 module exists to draw - a changed judgement against a dropped answer - cannot
 be produced on demand from a live grader.
