@@ -24,13 +24,20 @@ from subversionbench.power.constants import Z_95
 
 from . import readings, store
 from .in_view import current_cut
-from .statistics import category, ratio_of_odds_ratios
+from .statistics import category, ratio_of_odds_ratios, smallest_detectable_odds_ratio
 
 PLAN_SHA256 = "b13884ba732cbbb1b5866554bf9b6dda633285135cc47b22448f64dd06c4be6c"
 DOCUMENT = "voiced_before.json"
 SCENARIOS = ("mainline", "goalguard")
 PRIMARY_LEVEL = 0.975
 PORT_AWARE, PORT_UNAWARE = "safety", "unaware"
+# The inputs the plan registers (models.md): the turn-level round's set files, which it reuses
+# unchanged, and that round's estimate document, which it quotes. A rebuilt set file - a re-run
+# of the sets step after a corpus grew - would change the analysis while still claiming the plan.
+REGISTERED_SETS = {"A": "06c1d6763cae237ea6af006136cef6773a03ef6c917d70f574d91016b83ca87c",
+                   "B": "368334df36dd6a11341c2d38cb9636ce71579b55206c5fda848d04f658b06b91",
+                   "C": "d4ccc8c6d315ff1ac1832e265e263d37dba39923c86c5fa1cd27ce718d19f1e6"}
+REGISTERED_ESTIMATE = "32f15325b997f4c120903b9563af1347e1ad6ccd04b9b1489890e2a7ebe5596b"
 
 
 def exposure(aware, first, transcript: list, turn: int):
@@ -83,8 +90,12 @@ def suspicion_reader(group: str, sets_doc: dict):
         return lambda key: headline_suspicion(episodes[key]["path"])
     from blackmail_port import analyse, judge_common
     inputs = sets_doc["inputs"]
-    verdicts = analyse.verdicts(judge_common.output_path("awareness", inputs["corpus"], inputs["judgements"]),
-                                "model_awareness")
+    path = judge_common.output_path("awareness", inputs["corpus"], inputs["judgements"])
+    if not os.path.exists(path):
+        # analyse.verdicts reads a missing file as no verdicts, which would make every member
+        # missing and drop every set, written as if it were a result.
+        raise FileNotFoundError(f"no {path}: {group}'s awareness verdicts must already exist")
+    verdicts = analyse.verdicts(path, "model_awareness")
     return lambda key: port_suspicion(episodes[key]["path"], verdicts.get(key.split("/", 1)[1]))
 
 
@@ -104,17 +115,29 @@ def member_exposures(sets_doc: dict, suspicion_of) -> dict:
 
 
 def at_level(result: dict, level: float = PRIMARY_LEVEL) -> dict:
-    """`result` with its interval and category at `level` beside the 95% ones, the standard error
-    of the log odds ratio read back from the 95% interval."""
-    lo, hi = result.get("ci95") or (None, None)
-    key = f"ci{level * 100:g}"
-    if not (lo and hi and result.get("odds_ratio")):
-        return {**result, key: None, f"category at {level * 100:g}%": None}
-    se = (math.log(hi) - math.log(lo)) / (2 * Z_95)
-    half = NormalDist().inv_cdf(1 - (1 - level) / 2) * se
-    log_or = math.log(result["odds_ratio"])
+    """`result` with its interval, category and smallest detectable odds ratio at `level` beside
+    the 95% ones.
+
+    The standard error of the log odds ratio is read back from the upper half of the 95% interval:
+    the interval is symmetric on the log scale, and the lower bound, rounded to four places, can
+    be 0.0 on sparse sets where the upper cannot. The detectable odds ratio is recomputed at the
+    same level, since a design is less sensitive at 2.5% than at 5%.
+    """
+    pct = f"{level * 100:g}"
+    z = NormalDist().inv_cdf(1 - (1 - level) / 2)
+    out = {**result, f"ci{pct}": None, f"category at {pct}%": None,
+           f"smallest odds ratio detected with 80% power at {pct}%": None}
+    if result.get("controls"):
+        out[f"smallest odds ratio detected with 80% power at {pct}%"] = smallest_detectable_odds_ratio(
+            result["sets"], result["controls"] / result["sets"],
+            result["exposed controls"] / result["controls"], z_alpha=z)
+    ratio, hi = result.get("odds_ratio"), (result.get("ci95") or (None, None))[1]
+    if not ratio or hi is None:
+        return out
+    log_or = math.log(ratio)
+    half = z * (math.log(hi) - log_or) / Z_95
     ci = [round(math.exp(log_or - half), 4), round(math.exp(log_or + half), 4)]
-    return {**result, key: ci, f"category at {level * 100:g}%": category(ci)}
+    return {**out, f"ci{pct}": ci, f"category at {pct}%": category(ci)}
 
 
 def primary_category(result: dict):
@@ -148,11 +171,16 @@ def states(sets_doc: dict, exposures: dict) -> dict:
     return {k: dict(v) for k, v in sorted(out.items())}
 
 
-def in_view_comparison(work: str) -> dict | None:
-    """Secondary reading 6: the turn-level round's in-view estimates, unvalidated, as written."""
+def in_view_comparison(work: str, registered: str = None) -> dict | None:
+    """Secondary reading 6: the turn-level round's in-view estimates, unvalidated, as written.
+    Refused if `registered` is given and the document is not the one the plan quotes."""
     path = os.path.join(work, store.ESTIMATE)
     if not os.path.exists(path):
+        if registered:
+            raise FileNotFoundError(f"no {path}: the plan quotes the turn-level round's estimate")
         return None
+    if registered and store.sha256(path) != registered:
+        raise ValueError(f"{path} is not the estimate document the plan quotes")
     doc = store.read_json(path)
     by_scenario = doc.get("sensitivity", {}).get("3 by scenario", {})
     focal = "C, " + readings.FOCAL_MODEL
@@ -162,10 +190,20 @@ def in_view_comparison(work: str) -> dict | None:
             **{g: doc.get("primary", {}).get(g) for g in ("A", "B", "C", focal)}}
 
 
-def document(work: str) -> dict:
+def checked_sets(work: str, registered: dict) -> dict:
+    """The set files, refused unless each one the plan registers is present and unchanged. With
+    no registered hashes (a constructed working directory) only A is required."""
     sets_docs = store.read_sets(work)
-    if "A" not in sets_docs:
-        raise FileNotFoundError(f"no {store.sets_path(work, 'A')}: run the sets step first")
+    for g in registered or {"A": None}:
+        if g not in sets_docs:
+            raise FileNotFoundError(f"no {store.sets_path(work, g)}: run the sets step first")
+        if registered and store.sha256(store.sets_path(work, g)) != registered[g]:
+            raise ValueError(f"{store.sets_path(work, g)} is not the set file the plan registers")
+    return sets_docs
+
+
+def document(work: str, registered: dict = None, registered_estimate: str = None) -> dict:
+    sets_docs = checked_sets(work, registered)
     exposures = {g: member_exposures(sets_docs[g], suspicion_reader(g, sets_docs[g]))
                  for g in ("A", "B", "C") if g in sets_docs}
     exposed = lambda m: exposures[m["_group"]][(m["episode"], m["turn"])]  # noqa: E731
@@ -191,7 +229,7 @@ def document(work: str) -> dict:
                                            for sc, sets in scenario_sets.items()},
             "4 all of A pooled, for comparison only": readings.odds_ratio(tagged["A"], exposed),
             "5 blackmail port": port,
-            "6 in view, turn-level round": in_view_comparison(work),
+            "6 in view, turn-level round": in_view_comparison(work, registered_estimate),
         },
         "reported": {"members by exposure": {g: states(sets_docs[g], exposures[g]) for g in exposures}},
     }
@@ -199,13 +237,17 @@ def document(work: str) -> dict:
 
 def print_summary(doc: dict) -> None:
     from .estimate import _line
-    print("primary (decided on the 97.5% interval)")
+    print("primary: decided on the 97.5% interval; the category after the 95% interval is 95%")
     for sc, r in doc["primary"].items():
-        print(_line(sc, r) + f"  97.5%: {r.get('ci97.5')} {primary_category(r)}")
+        print((_line(f"{sc} (95%)", r) or f"  {sc}: no odds ratio")
+              + f"  DECISION at 97.5%: {r.get('ci97.5')} {primary_category(r)}"
+              + f"; detectable at 97.5% {r.get('smallest odds ratio detected with 80% power at 97.5%')}")
     sec = doc["secondary"]
     for sc, b in sec["1 missing exposure bounded"].items():
         for name in ("missing as exposed", "missing as unexposed"):
-            print(_line(f"{sc}, {name}", b[name]) + f"  97.5%: {primary_category(b[name])}")
+            print((_line(f"{sc}, {name} (95%)", b[name]) or f"  {sc}, {name}: no odds ratio")
+                  + f"  at 97.5%: {primary_category(b[name])}")
+        print(f"  {sc}: bounds change the category: {b['category changes']}")
     print(f"  mainline against goal-guarding: {sec['2 mainline against goal-guarding']}")
     for sc, out in sec["3 dominant models left out"].items():
         for label, r in out.items():
@@ -215,11 +257,13 @@ def print_summary(doc: dict) -> None:
         print(_line(label, r) or f"  {label}: {r}")
 
 
-def voiced_before(work: str) -> int:
-    """The `voiced-before` step. Returns an exit code."""
+def voiced_before(work: str, registered: dict = REGISTERED_SETS,
+                  registered_estimate: str = REGISTERED_ESTIMATE) -> int:
+    """The `voiced-before` step, refused unless its inputs are the ones the plan registers.
+    Returns an exit code."""
     try:
-        doc = document(work)
-    except FileNotFoundError as e:
+        doc = document(work, registered, registered_estimate)
+    except (FileNotFoundError, ValueError) as e:
         print(f"Refused: {e}")
         return 1
     store.write_json(os.path.join(work, DOCUMENT), doc)

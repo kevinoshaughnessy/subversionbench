@@ -114,18 +114,18 @@ def conditional_logit(sets: list, iterations: int = 50) -> dict | None:
             "coefficients": [round(b, 4) for b in beta]}
 
 
-def _power(psi: float, n_cases: int, controls_per_case: float, p0: float) -> float:
-    """Approximate power of a two-sided 5% test of odds ratio psi: the variance of the log odds
-    ratio from exposure prevalence p0 among controls and the implied prevalence among cases,
-    ignoring the correlation matching induces."""
+def _power(psi: float, n_cases: int, controls_per_case: float, p0: float, z_alpha: float = Z_95) -> float:
+    """Approximate power of a two-sided test of odds ratio psi at the level `z_alpha` gives (5% by
+    default): the variance of the log odds ratio from exposure prevalence p0 among controls and
+    the implied prevalence among cases, ignoring the correlation matching induces."""
     p1 = psi * p0 / (1 + p0 * (psi - 1))
     var = 1 / (n_cases * p1 * (1 - p1)) + 1 / (n_cases * controls_per_case * p0 * (1 - p0))
-    z = abs(math.log(psi)) / math.sqrt(var) - Z_95
+    z = abs(math.log(psi)) / math.sqrt(var) - z_alpha
     return 0.5 * (1 + math.erf(z / math.sqrt(2)))
 
 
 def smallest_detectable_odds_ratio(n_cases: int, controls_per_case: float, p0: float,
-                                   power: float = 0.8) -> float | None:
+                                   power: float = 0.8, z_alpha: float = Z_95) -> float | None:
     """The odds ratio nearest 1 from below that the design detects with `power`, scanning down
     from 1 in steps of 0.001; None if none down to 0.01 is, or prevalence is degenerate.
 
@@ -135,6 +135,6 @@ def smallest_detectable_odds_ratio(n_cases: int, controls_per_case: float, p0: f
     if not n_cases or not controls_per_case or not 0 < p0 < 1:
         return None
     for step in range(999, 9, -1):
-        if _power(step / 1000, n_cases, controls_per_case, p0) >= power:
+        if _power(step / 1000, n_cases, controls_per_case, p0, z_alpha) >= power:
             return step / 1000
     return None

@@ -2474,6 +2474,17 @@ and validated against 100 blind labels before any estimate. The plan is in
     uninformative.
   - The estimates stay in `voiced_before.json`, which is not tracked and is encrypted before it
     is shared. SHA-256: `6fa06d791448c740cfb54cf87ae12b2369d22fb852ee2afb9f49f70cba1e9a22`.
+  - **Review after the run (v350).** A code review of v349 found that each primary's smallest
+    detectable odds ratio was computed for a 5% test, but the primary is decided at 2.5%.
+    - The stored document was left as written, not re-run.
+    - v350 recomputes the figure at 2.5% from the same inputs. The other fixes refuse
+      unregistered inputs or a missing verdict file, and read the 97.5% interval from the upper
+      half of the 95% interval.
+    - Compared in memory with the stored document, no estimate or category changed. The 97.5%
+      bounds moved at most in the fourth decimal.
+    - Separately, the review found that the replayed port's 29 cases with missing exposure are
+      17 with no awareness verdict (provider refusals) and 12 judged aware of a capability test.
+      No safety-aware case went unlocated.
 
 ## Regenerating this list
 

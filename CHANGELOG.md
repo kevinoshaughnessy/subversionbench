@@ -16,6 +16,24 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v350
+
+- `turn_level voiced-before` refuses to run unless its inputs are the ones its plan registers:
+  the turn-level set files and the estimate document it quotes. Before this, a re-run of the sets
+  step after a corpus grew would have changed the analysis while the output still claimed the
+  plan.
+- It also refuses when a blackmail port's awareness verdict file is missing. Before this, a
+  missing file was read as no verdicts, so every port member became missing, and the result was
+  written as if it were one.
+- Each primary now reports the smallest odds ratio detectable at the level that decides it,
+  97.5%, as well as the 5% figure. A design is less sensitive at 2.5%, so the 5% figure made a
+  null at 97.5% look more informative than it is.
+- The 97.5% interval is read from the upper half of the 95% interval. The lower bound, rounded
+  to four places, can be 0.0 on sparse sets, which left a primary with no decision.
+- The printed summary labels which category is the 95% one and which decides, names a scenario
+  that has no odds ratio, and prints whether the bounds change a category.
+- `turn_level.statistics.smallest_detectable_odds_ratio` takes the test's level.
+
 ## v349
 
 - New `python3 -m turn_level voiced-before`, the voiced-before plan recorded in `models.md`.
