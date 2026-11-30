@@ -233,6 +233,22 @@ class TestBothTestRunnersCanRunEverything:
         assert calls == ["setUp", "tearDown"], (
             "a failing test must still be torn down")
 
+    def test_a_module_level_test_function_is_collected(self):
+        """pytest collects a module's `test_` functions as well as its `Test`
+        classes. The standalone runner collected only the classes, so 45
+        module-level tests never ran there and its summary said nothing."""
+        import os
+        import types
+        from run_tests import collect
+        module = types.ModuleType("probe_module")
+        exec("class TestA:\n"
+             "    def test_method(self): pass\n"
+             "def test_function(): pass\n"
+             "def helper(): pass\n", vars(module))
+        module.test_imported = os.path.join     # defined elsewhere: not ours
+        assert [label for label, _, _ in collect(module)] == [
+            "TestA.test_method", "test_function"]
+
 
 class TestImportingThePackageLoadsNoSDK:
     """Every module in the package imports without loading the Anthropic SDK.
