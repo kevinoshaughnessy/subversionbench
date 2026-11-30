@@ -2452,6 +2452,18 @@ and validated against 100 blind labels before any estimate. The plan is in
   Sensitivity, the role difference and B and C's figures were all within the rule. The estimates
   stay in `estimate.json`, which is not tracked and is encrypted before it is shared. SHA-256:
   `32f15325b997f4c120903b9563af1347e1ad6ccd04b9b1489890e2a7ebe5596b`.
+- **Voiced-before plan (2026-11-30).** `docs/proposals/voiced-before-plan.md` (not tracked).
+  A separate analysis, written after the round above. It keeps that round's matched sets
+  unchanged and changes only the exposure: suspicion the model had voiced before the cut at the
+  matched turn, whether or not it could still see it. Awareness comes from the readings the
+  registered estimates already use.
+  - Mainline and goal-guarding are co-primary, each decided on its own 97.5% interval.
+  - The blackmail port is secondary.
+  - It states what had been seen before it was written, including descriptive counts split by
+    role.
+
+  Hashed before any code for it existed and before any association under its exposure was
+  computed. SHA-256: `b13884ba732cbbb1b5866554bf9b6dda633285135cc47b22448f64dd06c4be6c`.
 
 ## Regenerating this list
 
