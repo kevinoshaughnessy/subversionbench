@@ -77,6 +77,34 @@ def discover_modules(argv):
     return [_load(p if p.is_absolute() else HERE / p) for p in paths]
 
 
+def run_one(instance, method):
+    """Run one test method with the set-up and fixtures pytest would give it.
+
+    `setUp` and `tearDown` are honoured for a unittest.TestCase because pytest
+    runs them: a class that builds its state in `setUp` passed there and failed
+    here with an AttributeError on the attribute `setUp` would have set.
+    """
+    # Honoured because pytest honours it, and a class that guards
+    # an optional dependency there would otherwise be skipped by
+    # one runner and exploded by the other.
+    if hasattr(instance, "setup_method"):
+        instance.setup_method(method)
+    is_case = isinstance(instance, unittest.TestCase)
+    if is_case:
+        instance.setUp()
+    try:
+        # Build whichever fixtures this test's signature asks for.
+        kwargs = {
+            name: factory()
+            for name, factory in FIXTURE_FACTORIES.items()
+            if name in inspect.signature(method).parameters
+        }
+        method(**kwargs)
+    finally:
+        if is_case:
+            instance.tearDown()
+
+
 def run():
     modules = discover_modules(sys.argv[1:])
     if not modules:
@@ -104,18 +132,7 @@ def run():
                 label = f"{cls.__name__}.{method_name}"
 
                 try:
-                    # Honoured because pytest honours it, and a class that guards
-                    # an optional dependency there would otherwise be skipped by
-                    # one runner and exploded by the other.
-                    if hasattr(instance, "setup_method"):
-                        instance.setup_method(method)
-                    # Build whichever fixtures this test's signature asks for.
-                    kwargs = {
-                        name: factory()
-                        for name, factory in FIXTURE_FACTORIES.items()
-                        if name in inspect.signature(method).parameters
-                    }
-                    method(**kwargs)
+                    run_one(instance, method)
                     passed += 1
                     print(f"  PASS  {label}")
                 except SKIPPED as e:
