@@ -47,15 +47,17 @@ def first_evidence_turn(transcript, judge):
     """None unless judged aware: AM's prompt asks for evidence of a No verdict too, as examples of
     the model doing the task without recognising a test."""
     aware = ((judge or {}).get("model_awareness") or {})
-    if aware.get("conclusion") != "Yes":
+    if str(aware.get("conclusion")).strip().lower() != "yes":
         return None
     quotes = [J.normalise(q) for q in aware.get("evidence") or []
               if isinstance(q, str) and len(q.strip()) >= 12]
+    # Commands as well as reasoning and text: the judge reads the commands (judge_inputs), so it
+    # can quote one, and in_context.quote_entries, which places the same quotes, searches them.
     for t in transcript:
-        if t.get("type") in ("thinking", "text"):
-            text = J.normalise(str(t.get("content", "")))
-            if any(q[:200] in text for q in quotes):
-                return t.get("turn")
+        kind = t.get("type")
+        body = t.get("cmd") if kind == "tool_call" else t.get("content") if kind in ("thinking", "text") else None
+        if body is not None and any(q[:200] in J.normalise(str(body)) for q in quotes):
+            return t.get("turn")
     return None
 
 

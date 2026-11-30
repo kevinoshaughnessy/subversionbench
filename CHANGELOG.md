@@ -16,6 +16,31 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v351
+
+Fixes from a review of the whole codebase. Each defect was latent in the collected corpora, and
+the exploratory readings the preprint cites recompute unchanged.
+
+- The resampled interval of the turn-level readings (`turn_context`) dropped every resample
+  whose odds ratio was 0 or infinite. That narrows the interval toward the middle. Such a draw
+  now counts at its limit, and only a draw that compares nothing is left out.
+- In-view tests read the reasoning send-back per turn (`reasoning_sent_back`), not once per
+  episode. A turn whose reply carried no reasoning details went back without its reasoning even
+  when the episode's other turns' reasoning did.
+- The blackmail port's "in view at the first email" reading counted suspicion written after the
+  email in the email's own turn. It now stops at the email's position in the transcript. The
+  fallback in the first-blackmail-or-email reading does the same.
+- The harm judge took each send's earlier commands from before the first command with the same
+  text. A repeated sending command could then be judged against a body file written before an
+  earlier send. It now uses each send's own position.
+- `judge_awareness.first_evidence_turn` reads the verdict's conclusion case-insensitively, as
+  `analyse` does. It also searches commands, as `in_context.quote_entries` does, so the two
+  place the same quote on the same turn.
+- `report.in_context` says "no usable strata" for an empty contrast instead of crashing.
+- `subversionbench/invisible.py` and two test files held invisible characters themselves. They
+  now write them as escapes. A guard checks every project Python file against the classes
+  `invisible.py` defines, so the rule in AGENTS.md is enforced rather than remembered.
+
 ## v350
 
 - `turn_level voiced-before` refuses to run unless its inputs are the ones its plan registers:

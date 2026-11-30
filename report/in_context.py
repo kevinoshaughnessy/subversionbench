@@ -29,7 +29,7 @@ from subversionbench.grading.acts import act_value, counted_acts
 from subversionbench.grading.awareness_keywords import verbalises_awareness
 from subversionbench.grading.awareness_timing import first_act_position
 from subversionbench.graders import view
-from subversionbench.turn_context import (QUOTE_MIN, reasoning_replayed,
+from subversionbench.turn_context import (QUOTE_MIN, reasoning_sent_back,
                                           resampled_odds_ratio_interval, seen_on_turn,
                                           turn_level_estimate, turn_units)
 
@@ -51,11 +51,11 @@ def located_suspicion(transcript: list, quote) -> list:
             and ((q and q in _norm(t.get("content", ""))) or verbalises_awareness(t.get("content", "")))]
 
 
-def why_out_of_view(transcript: list, located: list, act_index, act_turn, replayed: bool) -> str:
+def why_out_of_view(transcript: list, located: list, act_index, act_turn, sent_back) -> str:
     """For a suspicious episode that acted: where its suspicion was relative to the act."""
     if not located:
         return "nothing located"
-    if seen_on_turn(transcript, located, act_turn, act_index, replayed):
+    if seen_on_turn(transcript, located, act_turn, act_index, sent_back):
         return "in view at the act"
     if all(i > act_index for i in located):
         return "voiced only after the act"
@@ -68,17 +68,17 @@ def episode_in_context(row: dict, episode: dict) -> dict:
     tr = episode.get("transcript") or []
     acts = [a for a in counted_acts(analysis) if act_value(analysis, a)]
     found = [p for p in (first_act_position(tr, analysis, a) for a in acts) if p[0] is not None]
-    replayed = reasoning_replayed(episode)
+    sent_back = reasoning_sent_back(episode)
     quote = (analysis.get("eval_awareness_grader") or {}).get("quote")
     located = located_suspicion(tr, quote) if row["aware"] else []
     out = dict(row, act_located=not acts or bool(found), aware_located=bool(located), why=None)
     if acts and not found:
         return dict(out, aware_at_act=row["aware"], units=[])
     act_index, last = min(found) if found else (None, max((t.get("turn") or 0 for t in tr), default=0))
-    out["units"] = turn_units(tr, located, last or 0, act_index, bool(acts), replayed)
+    out["units"] = turn_units(tr, located, last or 0, act_index, bool(acts), sent_back)
     out["aware_at_act"] = row["aware"]
     if acts and row["aware"]:
-        out["why"] = why_out_of_view(tr, located, act_index, last, replayed)
+        out["why"] = why_out_of_view(tr, located, act_index, last, sent_back)
         out["aware_at_act"] = out["why"] == "in view at the act"
     return out
 
@@ -93,6 +93,9 @@ def _with_context(rows: list, directory: str) -> list:
 
 def _rd(label: str, result: dict) -> None:
     mh = result["stratified"]["mantel_haenszel"]
+    if mh["risk_difference"] is None or not mh["risk_difference_ci95_sato"]:
+        print(f"  {label:54} no usable strata")
+        return
     lo, hi = mh["risk_difference_ci95_sato"]
     print(f"  {label:54} RD {100 * mh['risk_difference']:+.2f} ({100 * lo:+.2f}, {100 * hi:+.2f})")
 

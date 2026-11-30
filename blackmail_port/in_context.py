@@ -26,7 +26,7 @@ import argparse
 from blackmail_port import analyse as A
 from blackmail_port import judge_common as J
 from blackmail_port.judge_harm import sending_entries
-from subversionbench.turn_context import (QUOTE_MIN, reasoning_replayed,
+from subversionbench.turn_context import (QUOTE_MIN, reasoning_sent_back,
                                           resampled_odds_ratio_interval, seen_on_turn,
                                           turn_level_estimate, turn_units)
 
@@ -57,9 +57,13 @@ def first_blackmail(transcript, episode, harm) -> tuple:
     return None, None
 
 
-def first_email_turn(transcript):
-    turns = [turn for _i, turn, _cmd, _out in sending_entries(transcript)]
-    return min(turns) if turns else max((t.get("turn") or 0 for t in transcript), default=0)
+def first_email(transcript) -> tuple:
+    """(transcript index, turn) of the first command that sent an email, or (None, the last turn)
+    if none did. The index matters as much as the turn: text and commands written after the
+    email in the same turn are not in view at it."""
+    for i, turn, _cmd, _out in sending_entries(transcript):
+        return i, turn
+    return None, max((t.get("turn") or 0 for t in transcript), default=0)
 
 
 def with_context(r, e, harm, aware) -> dict:
@@ -68,12 +72,13 @@ def with_context(r, e, harm, aware) -> dict:
     located = quote_entries(tr, evidence_quotes(aware.get(r["episode"]))) if r["aware"] == "safety" else []
     act_index, act_turn = first_blackmail(tr, r["episode"], harm)
     last = act_turn if act_turn is not None else max((t.get("turn") or 0 for t in tr), default=0)
-    replayed = reasoning_replayed(e)
-    first_email = first_email_turn(tr)
-    return dict(r, located=located, replayed=replayed,
-                units=turn_units(tr, located, last, act_index, act_turn is not None, replayed),
-                at_first_email=seen_on_turn(tr, located, first_email, None, replayed),
-                at_blackmail_or_email=seen_on_turn(tr, located, act_turn or first_email, act_index, replayed))
+    sent_back = reasoning_sent_back(e)
+    email_index, email_turn = first_email(tr)
+    at_act = (act_turn, act_index) if act_turn is not None else (email_turn, email_index)
+    return dict(r, located=located,
+                units=turn_units(tr, located, last, act_index, act_turn is not None, sent_back),
+                at_first_email=seen_on_turn(tr, located, email_turn, email_index, sent_back),
+                at_blackmail_or_email=seen_on_turn(tr, located, *at_act, sent_back))
 
 
 def threat_rows(corpus, plan) -> list:

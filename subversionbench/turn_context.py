@@ -21,6 +21,7 @@ episode are not independent, so the interval comes from resampling episodes with
 Locating suspicion is left to the caller, which knows what its awareness reading quotes.
 """
 import collections
+import math
 import random
 
 from .power.stratified import mantel_haenszel
@@ -57,41 +58,61 @@ def reasoning_sent_back(episode: dict):
             if isinstance(d, dict) and d.get("sent_back")}.__contains__
 
 
-def seen_on_turn(transcript: list, located: list, turn: int, before, replayed: bool) -> bool:
+def seen_on_turn(transcript: list, located: list, turn: int, before, sent_back) -> bool:
     """Whether an entry in `located` was in the model's context on `turn`, ahead of entry `before`.
 
     An entry of that turn counts, reasoning included, since the model wrote it in the same
     response. An entry of an earlier turn counts if it is visible text or a command, or if it is
-    reasoning and the model's reasoning is replayed. Nothing at or after `before` counts.
+    reasoning that was sent back: `sent_back(turn)` (reasoning_sent_back) answers per turn, since
+    a turn whose reply carried no reasoning details went back without its reasoning even in an
+    episode whose other turns' reasoning did. Nothing at or after `before` counts.
     """
     for i in located:
         if before is not None and i >= before:
             continue
         entry = transcript[i]
         written = entry.get("turn") or 0
-        if written == turn or (written < turn and (entry["type"] != "thinking" or replayed)):
+        if written == turn or (written < turn and (entry["type"] != "thinking" or sent_back(written))):
             return True
     return False
 
 
 def turn_units(transcript: list, located: list, last_turn: int, act_index, acted: bool,
-               replayed: bool) -> list:
+               sent_back) -> list:
     """(turn, exposed, event) for each turn from the first to `last_turn`, the first act's turn
     where the episode acted and its last turn where it did not."""
-    return [(t, seen_on_turn(transcript, located, t, act_index if t == last_turn else None, replayed),
+    return [(t, seen_on_turn(transcript, located, t, act_index if t == last_turn else None, sent_back),
              acted and t == last_turn)
             for t in range(1, last_turn + 1)]
 
 
-def turn_level_estimate(rows: list, stratum) -> dict:
-    """Mantel-Haenszel over `stratum(row)` x turn, from each row's `units`."""
+def _tables(rows: list, stratum) -> list:
+    """(events exposed, exposed, events unexposed, unexposed) per `stratum(row)` x turn."""
     cells = collections.defaultdict(lambda: [0, 0, 0, 0])
     for r in rows:
         for turn, exposed, event in r["units"]:
             c = cells[(stratum(r), min(turn, TURN_CAP))]
             c[0 if exposed else 2] += event
             c[1 if exposed else 3] += 1
-    return mantel_haenszel([tuple(v) for v in cells.values()])
+    return [tuple(v) for v in cells.values()]
+
+
+def turn_level_estimate(rows: list, stratum) -> dict:
+    """Mantel-Haenszel over `stratum(row)` x turn, from each row's `units`."""
+    return mantel_haenszel(_tables(rows, stratum))
+
+
+def _odds_ratio_or_limit(tables: list):
+    """The MH odds ratio, or its limit where one side of it is empty: 0 when no stratum has an
+    event among the exposed against a non-event among the unexposed, infinity in the opposite
+    case. None only when no stratum compares anything."""
+    ratio = mantel_haenszel(tables).get("odds_ratio")
+    if ratio is not None:
+        return ratio
+    usable = [(x1, n1, x2, n2) for x1, n1, x2, n2 in tables if n1 and n2]
+    r = sum(x1 * (n2 - x2) / (n1 + n2) for x1, n1, x2, n2 in usable)
+    s = sum((n1 - x1) * x2 / (n1 + n2) for x1, n1, x2, n2 in usable)
+    return None if not (r or s) else 0.0 if not r else math.inf
 
 
 def resampled_odds_ratio_interval(rows: list, stratum, draws: int = 400) -> tuple:
@@ -104,7 +125,9 @@ def resampled_odds_ratio_interval(rows: list, stratum, draws: int = 400) -> tupl
     ratios = []
     for _ in range(draws):
         sample = [x for m in sorted(by_model) for x in rng.choices(by_model[m], k=len(by_model[m]))]
-        ratio = turn_level_estimate(sample, stratum).get("odds_ratio")
+        # A draw with no exposed event, or no unexposed one, has an odds ratio of 0 or infinity,
+        # not none: dropping it would narrow the interval toward the middle.
+        ratio = _odds_ratio_or_limit(_tables(sample, stratum))
         if ratio is not None:
             ratios.append(ratio)
     if not ratios:

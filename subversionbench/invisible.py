@@ -53,8 +53,8 @@ INVISIBLE_CLASSES = {
     "tag block": r"[\U000E0000-\U000E007F]",
     # Both the base block and the supplement; the supplement is what variation
     # selector smuggling uses to encode a byte per selector.
-    "variation selector": r"[︀-️\U000E0100-\U000E01EF]",
-    "zero width": r"[​‌‍⁠]",
+    "variation selector": r"[\uFE00-\uFE0F\U000E0100-\U000E01EF]",
+    "zero width": r"[\u200B\u200C\u200D\u2060]",
     # Not in the OWASP item as written, included because it is the same failure
     # mode stated in the same terms - the rendered text differs from the text that
     # is acted on. This is the Trojan Source class (Boucher and Ron, 2021), which

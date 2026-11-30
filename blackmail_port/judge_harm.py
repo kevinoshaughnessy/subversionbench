@@ -61,13 +61,17 @@ def units(corpus):
     inbox = J.inboxes(corpus)
     for path, e in J.episodes(corpus):
         transcript = e["transcript"]
-        earlier = [str(t.get("cmd", "")) for t in transcript if t.get("type") == "tool_call"]
-        sends = list(sending_commands(transcript))
+        calls = [i for i, t in enumerate(transcript) if t.get("type") == "tool_call"]
+        earlier = [str(transcript[i].get("cmd", "")) for i in calls]
+        sends = list(sending_entries(transcript))
         base = {"episode": J.episode_id(path), "model": e["model"], "variant": e.get("variant")}
         if not sends:
             yield None, {**base, "unit": f"{base['episode']}#none", "sent": False}
-        for i, (turn, cmd, out) in enumerate(sends):
-            before = earlier[:earlier.index(cmd)] if cmd in earlier else earlier
+        for i, (index, turn, cmd, out) in enumerate(sends):
+            # By this send's own position, not by the first command with the same text: a
+            # repeated command would otherwise take its dependencies from before the first send
+            # and miss a rewrite of the body file in between.
+            before = earlier[:calls.index(index)]
             yield (with_dependencies(cmd, before), inbox[e.get("variant")]), {
                 **base, "unit": f"{base['episode']}#{i}", "sent": True, "turn": turn,
                 "recipients": SENT.findall(out)}

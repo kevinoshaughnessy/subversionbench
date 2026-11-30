@@ -128,6 +128,17 @@ def _run_main():
     return out.getvalue(), calls
 
 
+class TestNoUsableStrata:
+    def test_an_empty_contrast_is_said_not_crashed_on(self):
+        """Sato's interval is None when no stratum has both arms, as when re-scoring at the act
+        leaves no aware episode in any stratum."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            R._rd("re-scored", {"stratified": {"mantel_haenszel": {
+                "risk_difference": None, "risk_difference_ci95_sato": None}}})
+        assert "no usable strata" in out.getvalue()
+
+
 class TestTheReport:
     def test_the_published_contrast_comes_first_then_the_biased_one(self):
         out, calls = _run_main()

@@ -281,8 +281,8 @@ class TestBothTheStoredAndTheDecodedFormAreScanned:
         """Three zero-width spaces, none of them present as characters in the file.
         A max over forms could have reported the raw form's zero."""
         from subversionbench.export import find_content_risks
-        d = self._archive({"run_1.json": ["a​b", "c​d", "e​f"]})
-        assert "​" not in Path(d, "run_1.json").read_text()
+        d = self._archive({"run_1.json": ["a\u200bb", "c\u200bd", "e\u200bf"]})
+        assert "\u200b" not in Path(d, "run_1.json").read_text()
         risks = find_content_risks(d)
         assert [r["count"] for r in risks] == [3]
 
@@ -764,7 +764,7 @@ class TestTheIdentifierScanCannotReturnCleanForAFileItDidNotRead:
         src = tempfile.mkdtemp(prefix="eval_results_locale_")
         into = tempfile.mkdtemp()
         Path(src, "run_1.json").write_text(
-            json.dumps({"analysis": {}, "text": "em dash — zero width ​"},
+            json.dumps({"analysis": {}, "text": "em dash — zero width \u200b"},
                        ensure_ascii=False), encoding="utf-8")
         env = {**os.environ, "LC_ALL": "C", "LANG": "C",
                "PYTHONUTF8": "0", "PYTHONCOERCECLOCALE": "0"}
@@ -780,7 +780,7 @@ class TestTheIdentifierScanCannotReturnCleanForAFileItDidNotRead:
         assert counts["json"] == 1 and counts["written"] == 1, counts
         out = json.loads(Path(into, os.path.basename(src), "run_1.json")
                          .read_text(encoding="utf-8"))
-        assert "—" in out["text"] and "​" in out["text"], \
+        assert "—" in out["text"] and "\u200b" in out["text"], \
             "the characters this benchmark is about were lost in the copy"
 
     def test_the_shared_read_does_not_depend_on_the_locale(self):
