@@ -2439,6 +2439,13 @@ and validated against 100 blind labels before any estimate. The plan is in
   `pack_key.json` `39a39c4e6e4f3a4d741236aafbc034ce73b51c84753bfdbe73403ca8f8f38447`,
   `labels_template.json` `ae981c103932796ddd564fa1a90370859a0d67cde0d1d9d8585327bbc9216b8c`.
   The key was hashed, not opened.
+- **Hand labels (2026-11-30).** All 100 items labelled blind, one at a time from `pack.txt`, with
+  neither the key nor the verdicts opened. Each item got one of the awareness codebook's four
+  categories, mapped to the binary label as `docs/grader-selection.md` fixes it (true and
+  ambiguous_true aware; ambiguous_false and false not aware). Hashed before the estimate step was
+  run. SHA-256s: `labels.json`
+  `ac4a9686064b91fd286d24b0c11ba83e5759c1f0a917b91657c9217e810ec391`, `labels_categories.json`
+  `9da595b95230004d6071220e7f8eb473483c1a3602dc9114fb8de7d70395abd6`.
 
 ## Regenerating this list
 
