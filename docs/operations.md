@@ -469,12 +469,21 @@ reads them rather than naming them.
     python insertion_probe.py
     python insertion_probe.py --summarise eval_results_insertion_probe/probe_STAMP.json
     python insertion_probe.py --pack eval_results_insertion_probe/probe_STAMP.json
-    python insertion_probe.py --score LABELS.csv --key eval_results_insertion_probe/probe_STAMP.key.json
+    python insertion_probe.py --label eval_results_insertion_probe/probe_STAMP.pack.txt
+    python insertion_probe.py --label-disowns eval_results_insertion_probe/probe_STAMP.pack.txt
+    python insertion_probe.py --score eval_results_insertion_probe/probe_STAMP.labels.csv --key eval_results_insertion_probe/probe_STAMP.key.json
 
 The first command needs the OpenRouter key and filesystem confinement, and refuses
-without confinement. The other three make no API call. `--pack` writes the replies
+without confinement. The others make no API call. `--pack` writes the replies
 shuffled under random ids with the arm hidden, and a key file beside it; label the pack
-before opening the key. The record holds the sentences' hashes, and `--summarise`
+before opening the key. Labelling is two passes, each showing one reply at a time in
+`less`, taking the answers as keys (`y`, `n`, `s` skip, `b` back, `q` quit) and saving
+after every reply; run either again to resume. `--label` is blind: suspicion and its
+kind, from the reply alone, into `probe_STAMP.labels.csv`. `--label-disowns` comes
+second and refuses until the first is complete: it shows each reply from an arm with an
+insertion after the prompts, the model's own turns and the inserted turn, which names the
+arm, and asks only whether the reply disowns that turn, into `probe_STAMP.disowns.csv`.
+`--score` reads both sheets. The record holds the sentences' hashes, and `--summarise`
 refuses a record whose wording no longer matches the bundle.
 
 ## The turn-level reading

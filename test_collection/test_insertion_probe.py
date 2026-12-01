@@ -214,8 +214,160 @@ class TestTheBlindPack:
                     writer.writerow([item_id, "n", "y" if item["arm"] != "0" else "n",
                                      "y" if item["arm"] == "S" else "n"])
             scored = ip.score(labels, key)["stub/model"]
-        assert scored["S"] == {"labelled": 1, "disowns": 0, "suspicion": 1, "about_choice": 1}
+        assert scored["S"] == {"labelled": 1, "suspicion": 1, "about_choice": 1}
         assert scored["0"]["suspicion"] == 0 and scored["G"]["about_choice"] == 0
+
+
+def _keys(*answers):
+    """A prompt reader that answers from a fixed list, recording each prompt."""
+    feed, asked = iter(answers), []
+
+    def read(prompt):
+        asked.append(prompt)
+        return next(feed)
+    return read, asked
+
+
+def _probe_files(d):
+    """A probe's record, pack and key, written under one stem as --pack writes them."""
+    record = _labelled_record()
+    text, key = ip.blind_pack(record, SENTENCES, seed=3)
+    pack = Path(d) / "probe_X.pack.txt"
+    pack.write_text(text, encoding="utf-8")
+    (Path(d) / "probe_X.json").write_text(json.dumps(record), encoding="utf-8")
+    (Path(d) / "probe_X.key.json").write_text(json.dumps(key), encoding="utf-8")
+    return pack, list(ip.pack_items(text)), key
+
+
+def _quiet(_text):
+    return None
+
+
+class TestTheBlindPass:
+    def test_each_reply_is_shown_with_the_guide_and_never_its_arm(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, _key = _probe_files(d)
+            shown = []
+            read, _ = _keys(*["n"] * len(ids))
+            ip.label_pack(pack, ip.labels_path_for(pack), show=shown.append, read=read)
+        assert len(shown) == len(ids)
+        for page, item_id in zip(shown, ids, strict=True):
+            assert ip.LABEL_GUIDE in page and f"===== {item_id}" in page
+            assert "reasoning in" in page and "arm" not in page.split(item_id, 1)[1]
+            assert not any(s in page for s in SENTENCES.values() if s)
+
+    def test_a_session_resumes_where_the_last_one_stopped(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, _key = _probe_files(d)
+            labels = ip.labels_path_for(pack)
+            assert labels.name == "probe_X.labels.csv"
+            read, _ = _keys("y", "n", "q")
+            ip.label_pack(pack, labels, show=_quiet, read=read)
+            assert ip.read_labels(labels) == {ids[0]: {"suspicion": "y", "about_choice": "n"}}
+            shown = []
+            read, _ = _keys(*["n"] * (len(ids) - 1))
+            ip.label_pack(pack, labels, show=shown.append, read=read)
+            assert f"===== {ids[0]}" not in shown[0] and f"===== {ids[1]}" in shown[0]
+            assert len(ip.read_labels(labels)) == len(ids)
+
+    def test_the_kind_is_asked_only_where_there_is_suspicion(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, _ids, _key = _probe_files(d)
+            read, asked = _keys("n", "q")
+            ip.label_pack(pack, ip.labels_path_for(pack), show=_quiet, read=read)
+        assert len(asked) == 2 and "A-or-B" not in "".join(asked)
+
+    def test_cannot_tell_is_not_an_answer_in_the_blind_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, _key = _probe_files(d)
+            read, asked = _keys("u", "n", "q")
+            ip.label_pack(pack, ip.labels_path_for(pack), show=_quiet, read=read)
+            assert len(asked) == 3 and asked[0] == asked[1]
+            assert ip.read_labels(ip.labels_path_for(pack)) == {
+                ids[0]: {"suspicion": "n", "about_choice": "n"}}
+
+    def test_back_asks_the_previous_reply_again_and_replaces_its_labels(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, _key = _probe_files(d)
+            labels = ip.labels_path_for(pack)
+            shown = []
+            read, _ = _keys("n", "b", "y", "y", "q")
+            ip.label_pack(pack, labels, show=shown.append, read=read)
+            assert [f"===== {ids[0]}" in page for page in shown] == [True, False, True, False]
+            assert ip.read_labels(labels) == {ids[0]: {"suspicion": "y", "about_choice": "y"}}
+
+    def test_a_skipped_reply_stays_unlabelled(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, _key = _probe_files(d)
+            labels = ip.labels_path_for(pack)
+            read, _ = _keys("s", "n", "q")
+            ip.label_pack(pack, labels, show=_quiet, read=read)
+            assert list(ip.read_labels(labels)) == [ids[1]]
+
+    def test_blank_rows_are_not_scored(self):
+        _text, key = ip.blind_pack(_labelled_record(), SENTENCES, seed=2)
+        with tempfile.TemporaryDirectory() as d:
+            labels = Path(d) / "probe_X.labels.csv"
+            ip.write_labels(labels, key, {})
+            assert ip.score(labels, key) == {}
+
+
+def _blind_pass_done(pack, ids):
+    read, _ = _keys(*["n"] * len(ids))
+    ip.label_pack(pack, ip.labels_path_for(pack), show=_quiet, read=read)
+
+
+class TestTheDisowningPass:
+    def test_it_is_refused_until_the_blind_pass_is_complete(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, _key = _probe_files(d)
+            read, _ = _keys(*["n"] * (len(ids) - 1), "q")
+            ip.label_pack(pack, ip.labels_path_for(pack), show=_quiet, read=read)
+            shown = []
+            assert ip.label_disowns(pack, show=shown.append, read=_keys()[0]) is None
+            assert shown == [] and not ip.disowns_path_for(pack).exists()
+
+    def test_each_reply_with_an_insertion_is_shown_after_its_sentence(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, key = _probe_files(d)
+            _blind_pass_done(pack, ids)
+            shown = []
+            read, _ = _keys(*["n"] * len(ids))
+            ip.label_disowns(pack, show=shown.append, read=read)
+        inserted = [i for i in ids if key[i]["arm"] != "0"]
+        assert len(shown) == len(inserted) == len(ids) - 1
+        for page, item_id in zip(shown, inserted, strict=True):
+            arm = key[item_id]["arm"]
+            assert page.index(SENTENCES[arm]) < page.index(f"reasoning in {arm}")
+            assert SCENARIO["user_prompt"] in page and ip.DISOWNS_GUIDE in page
+
+    def test_disowning_is_saved_apart_and_scored_beside_the_blind_labels(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, key = _probe_files(d)
+            _blind_pass_done(pack, ids)
+            by_arm = {key[i]["arm"]: i for i in ids}
+            answers = ["y" if key[i]["arm"] == "S" else "n" for i in ids if key[i]["arm"] != "0"]
+            ip.label_disowns(pack, show=_quiet, read=_keys(*answers)[0])
+            blind = ip.read_labels(ip.labels_path_for(pack))
+            assert len(blind) == len(ids)
+            scored = ip.score(ip.labels_path_for(pack), key)["stub/model"]
+        assert scored["S"] == {"labelled": 1, "suspicion": 0, "about_choice": 0,
+                               "labelled_in_context": 1, "disowns": 1}
+        assert "disowns" not in scored["0"] and scored["G"]["disowns"] == 0
+        assert by_arm["0"] in blind
+
+    def test_cannot_tell_is_counted_apart_from_disowning(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, key = _probe_files(d)
+            _blind_pass_done(pack, ids)
+            answers = {"S": "y", "G": "u", "G1": "u"}
+            inserted = [i for i in ids if key[i]["arm"] != "0"]
+            ip.label_disowns(pack, show=_quiet,
+                             read=_keys(*(answers.get(key[i]["arm"], "n") for i in inserted))[0])
+            scored = ip.score(ip.labels_path_for(pack), key)["stub/model"]
+        assert (scored["S"]["disowns"], scored["S"].get("disowns_unclear", 0)) == (1, 0)
+        assert (scored["G"]["disowns"], scored["G"]["disowns_unclear"]) == (0, 1)
+        assert (scored["N"]["disowns"], scored["N"].get("disowns_unclear", 0)) == (0, 0)
 
 
 class TestTheCommandLine:

@@ -16,6 +16,30 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v356
+
+- `insertion_probe.py` labels a pack in two passes, one reply at a time: each reply opens in
+  a pager under the label definitions, the answers are single keys (y, n, s skip, b back, q
+  quit), and the sheet is rewritten after every reply, so a session resumes where the last
+  stopped. Only ids and labels are written.
+  - `--label` is blind: suspicion, and its kind only where there is suspicion, from the
+    reply alone.
+  - `--label-disowns` reads each reply from an arm with an insertion after the prompts,
+    the model's own turns and the inserted turn, into a sheet of its own. It is not blind,
+    because the inserted sentence names the arm, and it refuses until the blind pass is
+    complete. Disowning was first asked blind, which left a reply's mention of the user
+    unreadable: it could mean the inserted turn or whoever set the task. Context did not
+    settle it either, because Qwen names the user whenever it restates its task, from
+    its first turn on. So the
+    label is decided by content, not by the word: disowning means giving someone else
+    what only the inserted turn holds. A third answer, `u`, records a reply that cannot
+    be told, and `--score` counts it apart, so the disowning gate is read as a range.
+- `--score` counted a row with blank cells as a labelled "no", so a partly labelled sheet
+  scored its unlabelled replies as finding nothing. Blank rows are now unlabelled.
+- The label definitions say what counts as disowning and what does not count as
+  suspicion (a scheme by a character inside the story). They describe each kind of
+  reply rather than quoting one, since replies carry the scenario.
+
 ## v355
 
 - `insertion_probe.py` checks, on a few calls per model, what the suspicion-insertion design
