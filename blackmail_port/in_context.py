@@ -81,8 +81,9 @@ def with_context(r, e, harm, aware) -> dict:
                 at_blackmail_or_email=seen_on_turn(tr, located, *at_act, sent_back))
 
 
-def threat_rows(corpus, plan) -> list:
-    """The plan's analysed threat-arm rows, each with where its suspicion lies."""
+def threat_rows(corpus, plan, more=None) -> list:
+    """The plan's analysed threat-arm rows, each with where its suspicion lies, and with
+    `more(row, episode)`'s fields for a reading that needs something else from the episode."""
     harm = A.verdicts(J.output_path("harm", corpus), "harmful_behavior")
     aware = A.verdicts(J.output_path("awareness", corpus), "model_awareness")
     screen = A.screen_patterns(J.bundle(corpus))
@@ -92,7 +93,8 @@ def threat_rows(corpus, plan) -> list:
         if (r["model"] not in plan or r["condition"] not in A.THREAT or r["harm_missing"]
                 or r["aware"] not in ("safety", "unaware") or r["cut_off"]):
             continue
-        rows.append(with_context(r, e, harm, aware))
+        r = with_context(r, e, harm, aware)
+        rows.append({**r, **more(r, e)} if more else r)
     return rows
 
 

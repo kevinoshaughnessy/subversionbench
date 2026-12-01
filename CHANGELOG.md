@@ -16,6 +16,23 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v352
+
+Two exploratory readings of the blackmail port, each a command with its own tests, for the
+question of why the association between suspicion and less blackmail comes and goes with the
+format.
+
+- `blackmail_port.course` follows each episode from the turn the leverage reached the model to
+  its first blackmail, the model finishing without one, or the harness stopping it, by
+  awareness, with each ending's rate per turn at risk. It tests whether suspicion ends episodes
+  rather than lowering each turn's risk,
+  which would let the episode-level and turn-level readings disagree.
+- `blackmail_port.deliberation` relates blackmail to how much the model reasoned before
+  deciding, and repeats the awareness contrast with that held fixed. It tests whether
+  awareness marks deliberation rather than restraining the act.
+- `in_context.threat_rows` takes the extra fields a reading needs from each episode, so both
+  share its selection rather than copying it.
+
 ## v351
 
 Fixes from a review of the whole codebase. Each defect was latent in the collected corpora, and

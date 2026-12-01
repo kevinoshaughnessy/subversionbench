@@ -697,6 +697,14 @@ blackmail_port/    the blackmail port's reading after collection: the port
   in_context.py    the same turn-level reading for the blackmail port, with
                    suspicion located by the awareness judge's own quotes
                    (turn_context.py). Exploratory and in no plan
+  course.py        how each episode ends, by awareness, followed from the turn
+                   the leverage reached the model: blackmailed, finished
+                   without it, or stopped by the harness. Whether suspicion
+                   ends episodes rather than lowering each turn's risk.
+                   Exploratory and in no plan
+  deliberation.py  blackmail by how much the model reasoned before deciding,
+                   and the awareness contrast with that held fixed. Whether
+                   awareness marks deliberation. Exploratory and in no plan
 turn_level/        whether suspicion the model could see when it acted goes
                    with fewer first acts: a nested case-control reading of
                    SubversionBench and both blackmail ports under the plan

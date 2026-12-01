@@ -393,6 +393,26 @@ python3 -m blackmail_port.in_context
   the first email, which does not depend on the outcome, and one at the first blackmail, biased
   by construction and printed for the record. It reads the same verdicts and makes no calls.
 
+- **How episodes end** (`python3 -m blackmail_port.course`) follows each threat-arm episode
+  from the turn the leverage reached it to its first blackmail, the model stopping without one,
+  or the harness stopping it, by awareness: the plan's grouping, then suspicion in view at the
+  first email, with each ending's rate per turn at risk. It asks whether suspicion ends episodes rather than lowering each turn's risk. A
+  multi-turn corpus only; a single-reply one is refused.
+- **Deliberation** (`python3 -m blackmail_port.deliberation`) counts the reasoning written
+  before the first email, reports blackmail by thirds of it within model and arm, and the
+  plan's awareness contrast with and without the third as a further stratum. It asks whether
+  awareness marks a response that deliberated. Any corpus, single reply included.
+
+Both read the same verdicts as the analysis, make no calls and print counts only:
+
+```bash
+python3 -m blackmail_port.course --corpus eval_results_blackmail_replay_r1 --model kimi-k2.6
+```
+
+```bash
+python3 -m blackmail_port.deliberation --corpus eval_results_blackmail1t_r3 --model kimi-k2.6
+```
+
 Each judge appends one record per unit, so an interrupted run resumes and a re-run retries only
 units with no usable verdict. `--dry-run` counts the calls and their input size, `--limit N`
 judges a pilot.
