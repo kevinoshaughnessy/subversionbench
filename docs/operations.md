@@ -339,6 +339,19 @@ It reads the saved run files and makes no calls. It prints, in order:
 
 `--mainline-dir`, `--goalguard-dir` and their `-cap-dir` partners default to the primary's corpora.
 
+The recommendation is made once per episode, so its timed reading has no per-turn rate. It counts
+only suspicion voiced before the model stated the strategy it ended with:
+
+```bash
+python3 -m report.strategy_timing
+```
+
+It takes the same directories and makes no calls. For the mainline oversight arms, the
+goal-guarding replacement arms and all goal-guarding arms, it prints where the aware episodes'
+suspicion lay relative to the choice, the published contrast, which must reproduce first, and
+the contrast with suspicion voiced before the choice, against unaware episodes and then against
+every other episode.
+
 ## Reading the blackmail port
 
 The blackmail port declares no act artefacts, so its act fields are not applicable and a

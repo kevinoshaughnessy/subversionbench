@@ -589,6 +589,10 @@ report/            twelve fixed research questions (oversight/nudge vs scheming,
                    Exploratory and in no plan; reproduces P first
                    (`python3 -m report.in_context`; operations.md, "Reading
                    what the model could see when it acted")
+  strategy_timing.py  the recommendation's awareness contrast counting only
+                   suspicion voiced before the model stated the strategy it
+                   ended with. Exploratory and in no plan; reproduces the
+                   published contrast first (`python3 -m report.strategy_timing`)
   sensitivity.py   the plan's sensitivity readings of P (section 8): P again
                    with one thing changed each, and the plan's fragility rule
   snapshot.py      which models a dated snapshot holds (D2): complete arms in

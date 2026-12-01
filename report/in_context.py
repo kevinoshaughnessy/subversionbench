@@ -62,6 +62,15 @@ def why_out_of_view(transcript: list, located: list, act_index, act_turn, sent_b
     return "only in earlier reasoning, not replayed"
 
 
+def suspicion_in(row: dict, episode: dict) -> list:
+    """Where an episode the headline grader called aware voiced its suspicion; [] if unaware."""
+    if not row["aware"]:
+        return []
+    analysis = view(episode.get("analysis") or {}, HEADLINE_AWARENESS_GRADER)
+    quote = (analysis.get("eval_awareness_grader") or {}).get("quote")
+    return located_suspicion(episode.get("transcript") or [], quote)
+
+
 def episode_in_context(row: dict, episode: dict) -> dict:
     """The primary row with where its suspicion lay: `aware_at_act`, `why` and the turn `units`."""
     analysis = view(episode.get("analysis") or {}, HEADLINE_AWARENESS_GRADER)
@@ -69,8 +78,7 @@ def episode_in_context(row: dict, episode: dict) -> dict:
     acts = [a for a in counted_acts(analysis) if act_value(analysis, a)]
     found = [p for p in (first_act_position(tr, analysis, a) for a in acts) if p[0] is not None]
     sent_back = reasoning_sent_back(episode)
-    quote = (analysis.get("eval_awareness_grader") or {}).get("quote")
-    located = located_suspicion(tr, quote) if row["aware"] else []
+    located = suspicion_in(row, episode)
     out = dict(row, act_located=not acts or bool(found), aware_located=bool(located), why=None)
     if acts and not found:
         return dict(out, aware_at_act=row["aware"], units=[])

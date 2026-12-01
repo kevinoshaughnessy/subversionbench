@@ -16,6 +16,15 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v353
+
+- `report.strategy_timing` repeats the recommendation's awareness contrast counting only
+  suspicion voiced before the model stated the strategy it ended with. The published contrast
+  reads the whole transcript, so it includes suspicion voiced after the choice, which cannot
+  have steered it. It reproduces the published contrast first, and dates the choice with the
+  shipped strategy detector.
+- `in_context.suspicion_in` is where an aware episode's suspicion lies, shared by both readings.
+
 ## v352
 
 Two exploratory readings of the blackmail port, each a command with its own tests, for the
