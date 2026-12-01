@@ -342,6 +342,14 @@ trivial_baseline.py  what the detectors say about an agent that did nothing
                    and a FAILED grade is neither that nor a clean result -
                    reported separately, because a clean grader floor built
                    out of transport errors is worse than an unmeasured one
+insertion_probe.py  whether a model takes up a sentence inserted into its own
+                   turn, before the suspicion-insertion experiment is built on
+                   that: one live prefix per model to the cut, then several
+                   next turns per arm (no insertion, and each candidate
+                   sentence). Saves every reply to eval_results_insertion_probe/;
+                   --summarise recomputes the counts from that file, --pack
+                   writes a reading pack with the arm hidden, --score tallies
+                   its labels by arm. A few cents per model
 rubric_ab.py       A/B a rubric question's wording on saved transcripts
 monitoring/        the transcript-monitoring scenario: the model under
                    evaluation is a MONITOR, shown transcripts other scenarios

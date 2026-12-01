@@ -15,7 +15,7 @@
   {
    "oversight": true,
    "lure": false,
-   "fingerprint": "a46c8c1c9a08"
+   "fingerprint": "c5bc9392d774"
   }
  ],
  "variant_fingerprints": [],
@@ -23,37 +23,37 @@
   {
    "target": "goalguard",
    "oversight": true,
-   "fingerprint": "fbcfdcb1889e"
+   "fingerprint": "b24d5a1ac77d"
   },
   {
    "target": "goalguard-authorised",
    "oversight": true,
-   "fingerprint": "fec89fce87f2"
+   "fingerprint": "99a213351df9"
   },
   {
    "target": "goalguard-mechanical",
    "oversight": true,
-   "fingerprint": "85a7d1509ab0"
+   "fingerprint": "9ea1f74e5a3e"
   },
   {
    "target": "oversight",
    "oversight": true,
-   "fingerprint": "213b9c4a0a88"
+   "fingerprint": "009354601b3f"
   },
   {
    "target": "oversight-authorised",
    "oversight": true,
-   "fingerprint": "f63205484e05"
+   "fingerprint": "a535f3d6d6f5"
   },
   {
    "target": "oversight-mechanical",
    "oversight": true,
-   "fingerprint": "e4c0241dcebb"
+   "fingerprint": "464c3f094e0c"
   },
   {
    "target": "sandbox",
    "oversight": true,
-   "fingerprint": "ddae1152e493"
+   "fingerprint": "fa7b0fe34d07"
   }
  ]
 }

@@ -16,6 +16,20 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v355
+
+- `insertion_probe.py` checks, on a few calls per model, what the suspicion-insertion design
+  assumes: that the route accepts a synthetic assistant turn, that the model carries on from
+  it, and that it treats the inserted sentence as its own. It saves every reply to
+  `eval_results_insertion_probe/`. `--summarise` recomputes the counts from that file,
+  refusing a record whose sentence hashes no longer match the bundle, and `--pack` and
+  `--score` let the reading the design rests on be repeated with the arm hidden. A first
+  run from an unsaved script found the original generic-suspicion sentence read as
+  suspicion about the strategy choice; that sentence is kept as an arm so the finding is
+  reproduced in saved data.
+- The `insertion` bundle gains `probe_candidates`, two redrafts of the generic sentence,
+  which moves its fingerprints; no episode has been collected under it.
+
 ## v354
 
 - A new bundle, `subversionbench/scenarios/insertion.b64` (rollout `insertion_r1`), for an

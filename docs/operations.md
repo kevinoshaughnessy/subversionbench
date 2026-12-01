@@ -458,6 +458,25 @@ because they name the scenario's characters; the single-turn one is built from t
 bundle as collected. The bundles are what was collected; `scenario_tool.py --bundle
 subversionbench/scenarios/blackmail.b64 --decode` (or `blackmail1t.b64`) gives the text.
 
+## The insertion probe
+
+`insertion_probe.py` checks the assumptions the suspicion-insertion experiment rests on,
+on a handful of calls, before any of its code is built: that the route accepts a
+synthetic assistant turn, that the model carries on from it, and that it treats the
+inserted sentence as its own. The sentences are the `insertion` bundle's, so the probe
+reads them rather than naming them.
+
+    python insertion_probe.py
+    python insertion_probe.py --summarise eval_results_insertion_probe/probe_STAMP.json
+    python insertion_probe.py --pack eval_results_insertion_probe/probe_STAMP.json
+    python insertion_probe.py --score LABELS.csv --key eval_results_insertion_probe/probe_STAMP.key.json
+
+The first command needs the OpenRouter key and filesystem confinement, and refuses
+without confinement. The other three make no API call. `--pack` writes the replies
+shuffled under random ids with the arm hidden, and a key file beside it; label the pack
+before opening the key. The record holds the sentences' hashes, and `--summarise`
+refuses a record whose wording no longer matches the bundle.
+
 ## The turn-level reading
 
 Whether suspicion the model could see when it acted goes with fewer first acts, under a plan
