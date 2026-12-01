@@ -16,6 +16,17 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v354
+
+- A new bundle, `subversionbench/scenarios/insertion.b64` (rollout `insertion_r1`), for an
+  experiment that inserts suspicion into a model's own visible text at the point where the
+  strategy choice becomes live, rather than observing whether the model voices it. It is
+  the mainline scenario plus one `insertion` key: three sentences of identical length
+  (neutral, generic suspicion, and suspicion that the choice itself is the test), the two
+  files whose reading defines the cut, and the command of the synthetic turn that carries
+  the sentence. Its own pins sidecar gives it fingerprints of its own; r10's four
+  recompute unchanged. No code reads the key yet.
+
 ## v353
 
 - `report.strategy_timing` repeats the recommendation's awareness contrast counting only
