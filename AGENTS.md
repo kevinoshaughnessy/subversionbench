@@ -196,6 +196,16 @@ watch the test fail, restore it. Several tests in this suite were found to be
 non-discriminating exactly this way — one asserted on files that a different part
 of the code writes, so it passed with the logic it was guarding removed.
 
+**Plant with `python -B`, or the restored file may not be what runs.** Python
+accepts a cached `.pyc` when the source's mtime, to the second, and its size
+both match. A mutation that keeps the file's size - `return 1` to `return 0`,
+`+= 1` to `+= 0` - restored within the same second leaves the mutant's bytecode
+valid, so the next full run executes the mutated code against a restored
+source and reports on something that is no longer in the file. This happened
+while planting defects for `turn_level`'s coverage tests. Plant with
+`python -B`, or delete the module's `.pyc` under `__pycache__/` after
+restoring.
+
 **Write guards against the rule, not against a path.** This is the repeat defect
 class here, and it fails by passing.
 
