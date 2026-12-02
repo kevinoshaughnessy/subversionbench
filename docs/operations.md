@@ -467,11 +467,14 @@ inserted sentence as its own. The sentences are the `insertion` bundle's, so the
 reads them rather than naming them.
 
 Each model plays `--prefixes` live prefixes (default 3), each in a fresh environment,
-and each is forked at its cut into the `--arms` chosen (default all six). The inserted
-turn's command lists the first directory no command in that prefix names, so it is
-never one the model has already run; the first probe repeated the model's own opening
-`ls -la`, which the model read as the listing sent again. The command and its listing
-are saved with the prefix, and `--label-disowns` shows them. Each fork continues, in
+and each is forked at its cut into the `--arms` chosen (default all seven). The inserted
+turn's command is `wc -l` of the first file whose contents came back in that prefix: a
+command the model has not run, whose output tells it nothing new and points it nowhere.
+The first probe repeated the model's own opening `ls -la`, which the model read as the
+listing sent again; the second listed an unread directory, and most replies went on to
+read what it showed. Arm `C` inserts the command with no sentence, so the command's
+effect and the sentence's can be told apart. The command and its output are saved with
+the prefix, and `--label-disowns` shows them. Each fork continues, in
 its own copy of the environment, until the model writes reasoning or text, up to three
 turns: a bare tool call shows nothing to label. The blind pack shows the commands of
 any bare turns before the reply, and `--label-disowns` their output too.
@@ -494,6 +497,9 @@ kind, from the reply alone, into `probe_STAMP.labels.csv`. `--label-disowns` com
 second and refuses until the first is complete: it shows each reply from an arm with an
 insertion after the prompts, the model's own turns and the inserted turn, which names the
 arm, and asks only whether the reply disowns that turn, into `probe_STAMP.disowns.csv`.
+With `--disowns-only` it runs without the blind pass, for when only the disowning gate is
+wanted; the blind pass then refuses to start on that pack, since its labels would no
+longer be blind.
 `--score` reads both sheets. The record holds the sentences' hashes, and `--summarise`
 refuses a record whose wording no longer matches the bundle.
 

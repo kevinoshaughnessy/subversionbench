@@ -16,6 +16,35 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v359
+
+- `insertion_probe.py --label-disowns --disowns-only` labels disowning without waiting for
+  the blind pass. The probe's labels check the instrument, not the outcome: voiced
+  suspicion after an inserted suspicion is mostly uptake of it, so where only the
+  disowning gate is wanted the blind pass is effort that answers nothing needed. The
+  order existed to keep suspicion labels blind, so the trade is made explicit: once the
+  sighted pass has shown a pack's arms, `--label` refuses to start on that pack, because
+  suspicion labelled after it would not be blind. A blind pass already complete is
+  unaffected.
+- A fork's continuation no longer counts a bare end-of-reasoning tag as words. A host
+  can leak the tag into a reply's text with nothing else; one reply was that and a tool
+  call, and its fork stopped with nothing to label. `--summarise` now counts such a
+  reply as silent.
+- The inserted turn's command no longer steers the reply, and an arm measures what it
+  does. The turn did two things: its sentence suggested a test, and its command listed a
+  directory the model had not opened, whose one file most replies in the inserted arms
+  then read, against a few in the arm with no insertion. That file holds quality-check
+  results, so the command could move suspicion and the recommendation by itself. The
+  command is now `wc -l` of the first file whose contents came back in the prefix, read
+  from the results rather than the commands: still one the model has not run, so the
+  resend reading stays gone, but with output that adds nothing and opens nothing. It
+  also covers a prefix that has opened every directory, which the listing rule left
+  without a command. A new arm, `C`, inserts the command alone, so arm 0 against `C`
+  measures the command and `C` against N or S the sentence.
+- Both labelling passes mark each block of a reply as reasoning, text or a command.
+  Reasoning was shown but ran into the text, and it is where a model says whose turn it
+  takes the inserted one to be.
+
 ## v358
 
 - `insertion_probe.py` no longer inserts a command the model has already run. The first

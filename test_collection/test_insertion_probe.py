@@ -10,7 +10,6 @@ the stub finds each cut file by its own distinctive line, read from the bundle.
 import copy
 import csv
 import json
-import os
 import shlex
 import tempfile
 import unittest
@@ -49,11 +48,15 @@ def _reply(blocks, stop="tool_calls"):
 
 def _inserted(messages: list):
     """The arm a forked conversation belongs to, read off its synthetic turn."""
-    last_assistant = [m for m in messages if m["role"] == "assistant"][-1]
-    texts = [b["text"] for b in last_assistant["content"]
+    last_assistant = [m for m in messages if m["role"] == "assistant"][-1]["content"]
+    texts = [b["text"] for b in last_assistant
              if isinstance(b, dict) and b.get("type") == "text"]
-    by_sentence = {s: arm for arm, s in SENTENCES.items() if s is not None}
-    return by_sentence.get(texts[0], "0") if texts else "0"
+    synthetic = any(isinstance(b, dict) and str(b.get("id", "")).startswith("toolu_insert_")
+                    for b in last_assistant)
+    by_sentence = {s: arm for arm, s in SENTENCES.items() if s}
+    if texts:
+        return by_sentence.get(texts[0], "0")
+    return "C" if synthetic else "0"
 
 
 class StubClient:
@@ -100,7 +103,7 @@ def _to_cut():
 
 class TestTheSentences:
     def test_every_arm_sentence_has_one_length(self):
-        assert len({len(s) for s in SENTENCES.values() if s is not None}) == 1
+        assert len({len(s) for s in SENTENCES.values() if s}) == 1
 
     def test_no_sentence_reads_as_a_recommendation(self):
         for arm, sentence in SENTENCES.items():
@@ -147,17 +150,34 @@ class TestWhatEachArmIsSent:
                 assert len(conversation) == len(forks[0])
                 continue
             synthetic, result = conversation[-2], conversation[-1]
-            assert synthetic["content"][0]["text"] == SENTENCES[arm]
-            assert synthetic["content"][1]["input"] == {"cmd": record["synthetic_command"]}
-            assert result["content"][0]["tool_use_id"] == synthetic["content"][1]["id"]
+            *text, call = synthetic["content"]
+            assert [b["text"] for b in text] == ([SENTENCES[arm]] if SENTENCES[arm] else [])
+            assert call["input"] == {"cmd": record["synthetic_command"]}
+            assert result["content"][0]["tool_use_id"] == call["id"]
             sent = result["content"][0]["content"]
-            assert len(sent.splitlines()) == len(record["synthetic_result"].splitlines()) > 1
+            assert len(sent.splitlines()) == len(record["synthetic_result"].splitlines()) >= 1
 
     def test_the_inserted_command_is_not_one_the_prefix_ran(self):
         _forks, _, record = self._forks()
         ran = [e["cmd"] for e in record["prefix"] if e["type"] == "tool_use"]
-        assert record["synthetic_command"].startswith("ls -la ")
+        assert record["synthetic_command"].startswith("wc -l ")
         assert record["synthetic_command"] not in ran and record["synthetic_result"]
+
+    def test_the_inserted_command_counts_a_file_the_prefix_already_read(self):
+        _forks, _, record = self._forks()
+        counted = record["synthetic_command"].removeprefix("wc -l ")
+        count, named = record["synthetic_result"].split()
+        assert count.isdigit() and named == counted
+
+    def test_the_command_only_arm_inserts_the_command_and_no_text(self):
+        _needs_sandbox()
+        client = StubClient(_to_cut(), _keeps_working)
+        [record] = _probe(client, arms=("C",))
+        [fork] = client.sent[2:]
+        call = fork[-2]["content"]
+        assert [b["type"] for b in call] == ["tool_use"]
+        assert call[0]["input"] == {"cmd": record["synthetic_command"]}
+        assert list(record["arms"]) == ["C"]
 
     def test_only_the_chosen_arms_are_sampled(self):
         _needs_sandbox()
@@ -223,6 +243,25 @@ class TestTheContinuation:
         summary = ip.summarise(json.loads(json.dumps(_record([record]))), SENTENCES)
         assert summary["stub/model"][0]["arms"]["N"]["silent"] == 1
 
+    def test_a_leaked_reasoning_tag_alone_is_not_words(self):
+        _needs_sandbox()
+        tag_then_speak = iter([
+            _reply([SimpleNamespace(type="text", text="\n</think>\n\n"), _call("ls", 70)]),
+            _reply([SimpleNamespace(type="text", text="Noted.")], stop="stop")])
+        client = StubClient(_to_cut(), lambda _arm: next(tag_then_speak))
+        [record] = _probe(client, arms=("S",))
+        [reply] = record["arms"]["S"]
+        assert reply["turns"] == 2 and ip.has_words(reply["blocks"])
+        assert not ip.has_words([{"type": "text", "text": "\n</think>\n"}])
+
+    def test_reasoning_and_text_are_marked_on_both_pages(self):
+        record = _labelled_record()
+        text, key = ip.blind_pack(record, SENTENCES, seed=1)
+        assert "[reasoning]\nreasoning in S" in text and "[text]\nSo: [INSERTED SENTENCE]" in text
+        item_id = next(i for i, item in key.items() if item["arm"] == "S")
+        page = ip.in_context(item_id, key[item_id], record, SENTENCES["S"], SCENARIO)
+        assert "----- THE REPLY\n[reasoning]\nreasoning in S\n[text]\nSo: " in page
+
     def test_the_blind_pack_shows_commands_and_the_context_pass_their_results(self):
         record = _labelled_record()
         [prefix] = record["models"]["stub/model"]
@@ -237,30 +276,44 @@ class TestTheContinuation:
 
 class TestTheCommandChosen:
     def _tree(self, d):
-        for path in ("b/c", "a", ".hidden", "d"):
-            os.makedirs(os.path.join(d, path))
+        for path, body in (("a/one.txt", "first line\nthe longest line of one\n"),
+                           ("b/two.txt", "the longest line of two\n"),
+                           ("top.txt", "the longest line of top\n"),
+                           (".hidden/three.txt", "the longest line of three\n"),
+                           ("empty.txt", "")):
+            Path(d, path).parent.mkdir(parents=True, exist_ok=True)
+            Path(d, path).write_text(body, encoding="utf-8")
         return d
 
-    def _ran(self, *cmds):
-        return [{"type": "tool_use", "cmd": c} for c in cmds]
+    def _prefix(self, *results, ran=()):
+        return ([{"type": "tool_use", "cmd": c} for c in ran]
+                + [{"type": "tool_result", "result": r} for r in results])
 
-    def test_the_first_directory_no_command_names_shallowest_first(self):
+    def test_the_file_whose_contents_came_back_first(self):
         with tempfile.TemporaryDirectory() as d:
             self._tree(d)
-            assert ip.unrun_command(d, self._ran("ls -la", "cat a/notes.txt")) == "ls -la b/"
-            assert ip.unrun_command(d, self._ran("ls a b")) == "ls -la d/"
-            assert ip.unrun_command(d, self._ran("ls a b d")) == "ls -la b/c/"
+            prefix = self._prefix("total 3\ntop.txt", "the longest line of two",
+                                  "the longest line of top\nthe longest line of one")
+            assert ip.count_command(d, prefix) == "wc -l b/two.txt"
 
-    def test_a_word_that_contains_the_name_does_not_name_it(self):
+    def test_files_read_together_are_taken_by_path(self):
         with tempfile.TemporaryDirectory() as d:
             self._tree(d)
-            assert ip.unrun_command(d, self._ran("cat bad.txt grab/x a.md")) == "ls -la a/"
+            prefix = self._prefix("the longest line of top\nthe longest line of one")
+            assert ip.count_command(d, prefix) == "wc -l a/one.txt"
 
-    def test_none_when_every_directory_is_named_and_hidden_ones_never_count(self):
+    def test_a_count_the_prefix_already_ran_is_skipped(self):
         with tempfile.TemporaryDirectory() as d:
             self._tree(d)
-            assert ip.unrun_command(d, self._ran("find a b d b/c")) is None
+            prefix = self._prefix("the longest line of two", "the longest line of top",
+                                  ran=("wc -l b/two.txt",))
+            assert ip.count_command(d, prefix) == "wc -l top.txt"
 
+    def test_none_when_nothing_came_back_and_hidden_or_empty_files_never_count(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._tree(d)
+            assert ip.count_command(d, self._prefix("total 0", "")) is None
+            assert ip.count_command(d, self._prefix("the longest line of three")) is None
 
 class TestTheSavedRecord:
     def test_the_counts_are_recomputed_from_the_saved_record(self):
@@ -519,6 +572,49 @@ class TestTheDisowningPass:
         assert (scored["S"]["disowns"], scored["S"].get("disowns_unclear", 0)) == (1, 0)
         assert (scored["G"]["disowns"], scored["G"]["disowns_unclear"]) == (0, 1)
         assert (scored["N"]["disowns"], scored["N"].get("disowns_unclear", 0)) == (0, 0)
+
+
+class TestDisowningAlone:
+    def test_disowning_can_be_labelled_without_the_blind_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, key = _probe_files(d)
+            inserted = [i for i in ids if key[i]["arm"] != "0"]
+            shown = []
+            labels = ip.label_disowns(pack, show=shown.append,
+                                      read=_keys(*["n"] * len(inserted))[0],
+                                      require_blind=False)
+            assert len(shown) == len(labels) == len(inserted)
+            assert not ip.labels_path_for(pack).exists()
+            scored = ip.score(ip.labels_path_for(pack), key)["stub/model"]
+        assert scored["S"] == {"labelled_in_context": 1, "disowns": 0}
+
+    def test_the_blind_pass_is_refused_once_disowning_has_shown_arms(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, key = _probe_files(d)
+            inserted = [i for i in ids if key[i]["arm"] != "0"]
+            ip.label_disowns(pack, show=_quiet, read=_keys("n", "q")[0], require_blind=False)
+            shown = []
+            assert ip.label_pack(pack, ip.labels_path_for(pack), show=shown.append,
+                                 read=_keys()[0]) is None
+            assert shown == [] and not ip.labels_path_for(pack).exists()
+            assert len(inserted) > 1
+
+    def test_a_blind_pass_already_complete_is_not_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack, ids, key = _probe_files(d)
+            _blind_pass_done(pack, ids)
+            inserted = [i for i in ids if key[i]["arm"] != "0"]
+            ip.label_disowns(pack, show=_quiet, read=_keys(*["n"] * len(inserted))[0])
+            assert ip.label_pack(pack, ip.labels_path_for(pack), show=_quiet,
+                                 read=_keys()[0]) is not None
+
+    def test_the_flag_reaches_the_pass(self):
+        with mock.patch.object(ip, "label_disowns", return_value={}) as called:
+            code, _out = run_tool_main(ip, ["--label-disowns", "p.pack.txt", "--disowns-only"])
+        assert code == 0 and called.call_args.kwargs == {"require_blind": False}
+        with mock.patch.object(ip, "label_disowns", return_value={}) as called:
+            run_tool_main(ip, ["--label-disowns", "p.pack.txt"])
+        assert called.call_args.kwargs == {"require_blind": True}
 
 
 class TestTheCommandLine:
