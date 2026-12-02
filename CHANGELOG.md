@@ -16,6 +16,12 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v361
+
+- The disowning page closes the inserted sentence with `[END INSERTED]`. Where the
+  model's own turn had no text, the sentence sat directly above the model's own command
+  and read as one inserted turn, as the earlier inserted commands did.
+
 ## v360
 
 - `insertion_probe.py` no longer inserts a command. The inserted turn did two things -

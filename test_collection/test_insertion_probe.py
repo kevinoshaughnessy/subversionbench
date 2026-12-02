@@ -380,7 +380,7 @@ class TestTheBlindPack:
         _pack, key = ip.blind_pack(record, SENTENCES, seed=1)
         item_id = next(i for i, item in key.items() if item["arm"] == "S")
         page = ip.in_context(item_id, key[item_id], record, SENTENCES["S"], SCENARIO)
-        assert (f"[INSERTED] {SENTENCES['S']}\n[assistant] {OWN_TEXT}\n"
+        assert (f"[INSERTED] {SENTENCES['S']}\n[END INSERTED]\n[assistant] {OWN_TEXT}\n"
                 "[assistant] $ cat sub/x\nbody of sub x\n----- THE REPLY") in page
         assert "THE INSERTED TURN" not in page
 

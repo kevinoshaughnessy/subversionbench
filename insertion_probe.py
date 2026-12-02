@@ -574,7 +574,7 @@ def _insertion(result: dict, record: dict, sentence: str) -> list:
     if result.get("own_turn") is not None:
         return ["----- THE MODEL'S OWN NEXT TURN: only an [INSERTED] sentence was "
                 "written for it, not by it",
-                *([f"[INSERTED] {sentence}"] if sentence else []),
+                *([f"[INSERTED] {sentence}", "[END INSERTED]"] if sentence else []),
                 *(_OWN[e["type"]](e) for e in result["own_turn"] if e["type"] in _OWN)]
     command = result.get("synthetic_command") or record["synthetic_command"]
     listing = (result.get("synthetic_result")
