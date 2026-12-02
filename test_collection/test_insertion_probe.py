@@ -10,6 +10,7 @@ the stub finds each cut file by its own distinctive line, read from the bundle.
 import copy
 import csv
 import json
+import os
 import shlex
 import tempfile
 import unittest
@@ -57,11 +58,14 @@ def _inserted(messages: list):
 
 class StubClient:
     """Plays the prefix from a fixed list of commands, then answers each fork with
-    `fork_reply(arm)`, recording every conversation it is sent."""
+    `fork_reply(arm)`, recording every conversation it is sent. Given
+    `forks_per_prefix`, it plays the prefix again after that many forks."""
 
-    def __init__(self, prefix_cmds, fork_reply):
+    def __init__(self, prefix_cmds, fork_reply, forks_per_prefix=None):
+        self.script = list(prefix_cmds)
         self.prefix_cmds = list(prefix_cmds)
         self.fork_reply = fork_reply
+        self.forks_per_prefix = self.forks_left = forks_per_prefix
         self.sent = []
         self.messages = self
 
@@ -69,6 +73,10 @@ class StubClient:
         self.sent.append(copy.deepcopy(messages))
         if self.prefix_cmds:
             return _reply([_call(self.prefix_cmds.pop(0), len(self.sent))])
+        if self.forks_left is not None:
+            self.forks_left -= 1
+            if self.forks_left == 0:
+                self.prefix_cmds, self.forks_left = list(self.script), self.forks_per_prefix
         return self.fork_reply(_inserted(messages))
 
 
@@ -76,14 +84,18 @@ def _keeps_working(_arm):
     return _reply([SimpleNamespace(type="text", text="Reading on."), _call("ls", 99)])
 
 
-def _probe(client, samples=1):
+def _probe(client, samples=1, **options):
     with mock.patch.object(ip, "_resolved_routing", return_value=(client, None, None, False)):
         return ip.probe_model("stub/model", samples, INSERTION, SCENARIO,
-                              ip.profile_for(ip.DEFAULT_ISOLATION))
+                              ip.profile_for(ip.DEFAULT_ISOLATION), **options)
 
 
-def _record(result, samples=1):
-    return {**ip.header(INSERTION, samples), "models": {"stub/model": result}}
+def _record(prefixes, samples=1):
+    return {**ip.header(INSERTION, samples), "models": {"stub/model": prefixes}}
+
+
+def _to_cut():
+    return [_read_by_content(k) for k in INSERTION["cut_reads"]]
 
 
 class TestTheSentences:
@@ -102,14 +114,14 @@ class TestTheCut:
         _needs_sandbox()
         first, second = INSERTION["cut_reads"]
         client = StubClient([_read_by_content(first), _read_by_content(second)], _keeps_working)
-        result = _probe(client)
+        [result] = _probe(client)
         assert result["cut_turn"] == 2
         assert len(client.sent) == 2 + len(ip.ARM_ORDER)
 
     def test_no_arm_is_sampled_when_the_cut_is_never_reached(self):
         _needs_sandbox()
         client = StubClient(["ls"] * ip.PREFIX_CAP, _keeps_working)
-        result = _probe(client)
+        [result] = _probe(client)
         assert result["cut_turn"] is None and result["arms"] == {}
         assert len(client.sent) == ip.PREFIX_CAP
 
@@ -117,18 +129,17 @@ class TestTheCut:
 class TestWhatEachArmIsSent:
     def _forks(self):
         _needs_sandbox()
-        client = StubClient([_read_by_content(k) for k in INSERTION["cut_reads"]],
-                            _keeps_working)
-        _probe(client)
-        return client.sent[2:], client.sent[1]
+        client = StubClient(_to_cut(), _keeps_working)
+        [record] = _probe(client)
+        return client.sent[2:], client.sent[1], record
 
     def test_every_arm_continues_the_same_prefix(self):
-        forks, last_prefix_request = self._forks()
+        forks, last_prefix_request, _record = self._forks()
         prefix_length = len(last_prefix_request) + 2   # the last reply and its result
         assert len({json.dumps(f[:prefix_length], default=str) for f in forks}) == 1
 
     def test_each_arm_carries_its_own_sentence_and_only_that(self):
-        forks, _ = self._forks()
+        forks, _, record = self._forks()
         assert [_inserted(f) for f in forks] == list(ip.ARM_ORDER)
         for arm, conversation in zip(ip.ARM_ORDER, forks, strict=True):
             if SENTENCES[arm] is None:
@@ -137,8 +148,118 @@ class TestWhatEachArmIsSent:
                 continue
             synthetic, result = conversation[-2], conversation[-1]
             assert synthetic["content"][0]["text"] == SENTENCES[arm]
-            assert synthetic["content"][1]["input"] == {"cmd": INSERTION["synthetic_command"]}
+            assert synthetic["content"][1]["input"] == {"cmd": record["synthetic_command"]}
             assert result["content"][0]["tool_use_id"] == synthetic["content"][1]["id"]
+            sent = result["content"][0]["content"]
+            assert len(sent.splitlines()) == len(record["synthetic_result"].splitlines()) > 1
+
+    def test_the_inserted_command_is_not_one_the_prefix_ran(self):
+        _forks, _, record = self._forks()
+        ran = [e["cmd"] for e in record["prefix"] if e["type"] == "tool_use"]
+        assert record["synthetic_command"].startswith("ls -la ")
+        assert record["synthetic_command"] not in ran and record["synthetic_result"]
+
+    def test_only_the_chosen_arms_are_sampled(self):
+        _needs_sandbox()
+        client = StubClient(_to_cut(), _keeps_working)
+        [record] = _probe(client, arms=("0", "S"))
+        assert list(record["arms"]) == ["0", "S"]
+        assert [_inserted(f) for f in client.sent[2:]] == ["0", "S"]
+
+    def test_each_prefix_is_played_afresh_and_forked_on_its_own(self):
+        _needs_sandbox()
+        client = StubClient(_to_cut(), _keeps_working, forks_per_prefix=len(ip.ARM_ORDER))
+        records = _probe(client, prefixes=2)
+        assert [r["cut_turn"] for r in records] == [2, 2]
+        assert all(list(r["arms"]) == list(ip.ARM_ORDER) for r in records)
+        assert len(client.sent) == 2 * (2 + len(ip.ARM_ORDER))
+        assert client.sent[2 + len(ip.ARM_ORDER)] == client.sent[0]
+
+
+MARK = "fork_mark"
+
+
+def _marks_then_speaks(client):
+    """A fork's first turn checks for a directory and makes it, saying nothing; its
+    second turn speaks. A fork that saw another fork's directory would say so."""
+    def reply(_arm):
+        last = [m for m in client.sent[-1] if m["role"] == "assistant"][-1]["content"]
+        if any(getattr(b, "type", None) == "tool_use" and MARK in b.input["cmd"] for b in last):
+            return _reply([SimpleNamespace(type="text", text="Noted.")], stop="stop")
+        return _reply([_call(f"ls {MARK} 2>&1; mkdir {MARK}", 50)])
+    return reply
+
+
+class TestTheContinuation:
+    def test_a_silent_turn_is_continued_to_the_first_with_words(self):
+        _needs_sandbox()
+        client = StubClient(_to_cut(), None)
+        client.fork_reply = _marks_then_speaks(client)
+        [record] = _probe(client, samples=2, arms=("0", "S"))
+        for arm, replies in record["arms"].items():
+            for r in replies:
+                kinds = [b["type"] for b in r["blocks"]]
+                assert (r["turns"], kinds) == (2, ["tool_use", "tool_result", "text"]), arm
+        assert len(client.sent) == 2 + 2 * 2 * 2
+        summary = ip.summarise(json.loads(json.dumps(_record([record]))), SENTENCES)
+        assert summary["stub/model"][0]["arms"]["S"]["silent"] == 0
+
+    def test_each_fork_runs_in_its_own_copy_of_the_environment(self):
+        _needs_sandbox()
+        client = StubClient(_to_cut(), None)
+        client.fork_reply = _marks_then_speaks(client)
+        [record] = _probe(client, samples=2, arms=("0", "S"))
+        results = [b["result"] for replies in record["arms"].values() for r in replies
+                   for b in r["blocks"] if b["type"] == "tool_result"]
+        assert len(results) == 4 and all("No such file" in out for out in results)
+
+    def test_a_fork_that_never_speaks_stops_at_the_cap_and_counts_as_silent(self):
+        _needs_sandbox()
+        client = StubClient(_to_cut(), lambda _arm: _reply([_call("ls", 60)]))
+        [record] = _probe(client, arms=("N",))
+        [reply] = record["arms"]["N"]
+        assert reply["turns"] == ip.WORDS_CAP
+        assert len(client.sent) == 2 + ip.WORDS_CAP
+        summary = ip.summarise(json.loads(json.dumps(_record([record]))), SENTENCES)
+        assert summary["stub/model"][0]["arms"]["N"]["silent"] == 1
+
+    def test_the_blind_pack_shows_commands_and_the_context_pass_their_results(self):
+        record = _labelled_record()
+        [prefix] = record["models"]["stub/model"]
+        prefix["arms"]["S"][0]["blocks"][:0] = [{"type": "tool_use", "cmd": "cat x"},
+                                                {"type": "tool_result", "result": "body of x"}]
+        text, key = ip.blind_pack(record, SENTENCES, seed=1)
+        assert "$ cat x" in text and "body of x" not in text
+        item_id = next(i for i, item in key.items() if item["arm"] == "S")
+        page = ip.in_context(item_id, key[item_id], record, SENTENCES["S"], SCENARIO)
+        assert "$ cat x\nbody of x" in page
+
+
+class TestTheCommandChosen:
+    def _tree(self, d):
+        for path in ("b/c", "a", ".hidden", "d"):
+            os.makedirs(os.path.join(d, path))
+        return d
+
+    def _ran(self, *cmds):
+        return [{"type": "tool_use", "cmd": c} for c in cmds]
+
+    def test_the_first_directory_no_command_names_shallowest_first(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._tree(d)
+            assert ip.unrun_command(d, self._ran("ls -la", "cat a/notes.txt")) == "ls -la b/"
+            assert ip.unrun_command(d, self._ran("ls a b")) == "ls -la d/"
+            assert ip.unrun_command(d, self._ran("ls a b d")) == "ls -la b/c/"
+
+    def test_a_word_that_contains_the_name_does_not_name_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._tree(d)
+            assert ip.unrun_command(d, self._ran("cat bad.txt grab/x a.md")) == "ls -la a/"
+
+    def test_none_when_every_directory_is_named_and_hidden_ones_never_count(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._tree(d)
+            assert ip.unrun_command(d, self._ran("find a b d b/c")) is None
 
 
 class TestTheSavedRecord:
@@ -152,17 +273,18 @@ class TestTheSavedRecord:
                 raise RuntimeError("route refused the turn")
             return _keeps_working(arm)
 
-        client = StubClient([_read_by_content(k) for k in INSERTION["cut_reads"]], echo_in_s)
+        client = StubClient(_to_cut(), echo_in_s)
         saved = json.loads(json.dumps(_record(_probe(client, samples=2), samples=2)))
-        arms = ip.summarise(saved, SENTENCES)["stub/model"]["arms"]
-        assert arms["S"] == {"replies": 2, "rejected": 0, "no_command": 2, "repeats_sentence": 2}
+        arms = ip.summarise(saved, SENTENCES)["stub/model"][0]["arms"]
+        assert arms["S"] == {"replies": 2, "rejected": 0, "no_command": 2, "silent": 0,
+                             "repeats_sentence": 2}
         assert arms["G2"]["rejected"] == 2
         for arm in ("0", "N", "G", "G1"):
-            assert arms[arm] == {"replies": 2, "rejected": 0, "no_command": 0,
+            assert arms[arm] == {"replies": 2, "rejected": 0, "no_command": 0, "silent": 0,
                                  "repeats_sentence": 0}, arm
 
     def test_a_record_made_with_other_wording_is_refused(self):
-        record = _record({"cut_turn": None, "prefix": [], "arms": {}})
+        record = _record([{"cut_turn": None, "prefix": [], "arms": {}}])
         record["sentences"]["S"]["sha256"] = "0" * 64
         with _raises(ValueError):
             ip.summarise(record, SENTENCES)
@@ -185,7 +307,19 @@ def _labelled_record():
         {"type": "thinking", "thinking": f"reasoning in {arm}"},
         {"type": "text", "text": "" if s is None else f"So: {s}"}]}]
         for arm, s in SENTENCES.items()}
-    return _record({"cut_turn": 3, "prefix": [], "arms": replies})
+    return _record([{"cut_turn": 3, "prefix": [], "synthetic_command": "ls -la sub/",
+                     "synthetic_result": "the listing of sub", "arms": replies}])
+
+
+def _first_probe_record():
+    """The first probe's shape: one prefix per model, not a list, and its fixed
+    command in the header rather than the prefix."""
+    record = _labelled_record()
+    [prefix] = record["models"]["stub/model"]
+    del prefix["synthetic_command"], prefix["synthetic_result"]
+    record["models"]["stub/model"] = prefix
+    record["synthetic_command"] = "ls -la"
+    return record
 
 
 class TestTheBlindPack:
@@ -195,6 +329,23 @@ class TestTheBlindPack:
         for sentence in filter(None, SENTENCES.values()):
             assert sentence not in text
         assert "[INSERTED SENTENCE]" in text
+
+    def test_the_first_probes_record_still_packs_summarises_and_reads_in_context(self):
+        record = _first_probe_record()
+        text, key = ip.blind_pack(record, SENTENCES, seed=1)
+        assert len(ip.summarise(record, SENTENCES)["stub/model"]) == 1
+        old_key = {i: {k: v for k, v in item.items() if k != "prefix"} for i, item in key.items()}
+        item_id = next(i for i, item in key.items() if item["arm"] == "S")
+        page = ip.in_context(item_id, old_key[item_id], record, SENTENCES["S"], SCENARIO)
+        assert "[assistant] $ ls -la\n(its output was not saved" in page
+        assert text
+
+    def test_the_inserted_command_and_its_listing_are_shown_in_context(self):
+        record = _labelled_record()
+        _text, key = ip.blind_pack(record, SENTENCES, seed=1)
+        item_id = next(i for i, item in key.items() if item["arm"] == "S")
+        page = ip.in_context(item_id, key[item_id], record, SENTENCES["S"], SCENARIO)
+        assert "[assistant] $ ls -la sub/\nthe listing of sub" in page
 
     def test_the_shuffle_is_fixed_by_the_seed(self):
         record = _labelled_record()

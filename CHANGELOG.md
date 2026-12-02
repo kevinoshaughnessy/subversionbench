@@ -16,6 +16,27 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v358
+
+- `insertion_probe.py` no longer inserts a command the model has already run. The first
+  probe's synthetic turn ran the bundle's fixed `ls -la`, which both models had run as
+  their first command, and most of the replies that clearly disowned the turn read it as
+  that listing sent again. The command now lists the first directory, shallowest first,
+  that no command in the prefix names, as a whole path. It is chosen per prefix and is
+  the same in every arm forked from it, so the arms stay a matched comparison. The
+  command and its listing are saved with the prefix, and `--label-disowns` shows the
+  listing where it could only describe it before.
+- `--prefixes` plays several live prefixes per model, each in a fresh environment, so a
+  finding is not one prefix's; `--arms` samples only the arms named. A model's record is
+  now a list of prefixes. The first probe's record, one prefix per model with its
+  command in the header, still summarises, packs to the same key and reads in context.
+- A fork is sampled to the first turn with reasoning or text, up to three turns, rather
+  than for one turn. Qwen3.6 makes a bare tool call on about half its reading turns,
+  with or without an inserted turn, and a bare call can show neither suspicion nor
+  disowning: labelled "no", it would have passed the disowning gate for saying nothing.
+  Each fork runs in its own copy of the environment, so one sample's commands cannot
+  change what another sees. `--summarise` counts the forks that never spoke.
+
 ## v357
 
 - z-ai/glm-5.4 has a price and a release date, so `grader_ab` can cost it and the trends

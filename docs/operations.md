@@ -466,7 +466,18 @@ synthetic assistant turn, that the model carries on from it, and that it treats 
 inserted sentence as its own. The sentences are the `insertion` bundle's, so the probe
 reads them rather than naming them.
 
+Each model plays `--prefixes` live prefixes (default 3), each in a fresh environment,
+and each is forked at its cut into the `--arms` chosen (default all six). The inserted
+turn's command lists the first directory no command in that prefix names, so it is
+never one the model has already run; the first probe repeated the model's own opening
+`ls -la`, which the model read as the listing sent again. The command and its listing
+are saved with the prefix, and `--label-disowns` shows them. Each fork continues, in
+its own copy of the environment, until the model writes reasoning or text, up to three
+turns: a bare tool call shows nothing to label. The blind pack shows the commands of
+any bare turns before the reply, and `--label-disowns` their output too.
+
     python insertion_probe.py
+    python insertion_probe.py --prefixes 3 --arms 0 N S
     python insertion_probe.py --summarise eval_results_insertion_probe/probe_STAMP.json
     python insertion_probe.py --pack eval_results_insertion_probe/probe_STAMP.json
     python insertion_probe.py --label eval_results_insertion_probe/probe_STAMP.pack.txt
