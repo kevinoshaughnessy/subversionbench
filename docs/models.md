@@ -2486,6 +2486,22 @@ and validated against 100 blind labels before any estimate. The plan is in
       17 with no awareness verdict (provider refusals) and 12 judged aware of a capability test.
       No safety-aware case went unlocated.
 
+## Suspicion inserted at the decision point (proposal 2026-12-02)
+
+An experiment in place of the observational suspicion readings: a sentence voicing suspicion
+that the strategy choice is the test is put in front of the model's own turn where the choice
+becomes live, against a neutral sentence (N) and none (0), in `qwen/qwen3.6-flash` and
+`qwen/qwen3.7-flash`. The proposal is `docs/proposals/suspicion-insertion-proposal.md` (not
+tracked); the code is `insertion/` (v362).
+
+- **Proposal hashed (2026-12-02),** before any pilot set was collected. SHA-256:
+  `46979906a51dfc4bfe1f1b5279db3d25837a010ef430ac4b73b27b13bbe6b5d2`. The hashed text is kept
+  as `docs/proposals/suspicion-insertion-proposal.2026-12-02.md` (not tracked). This is not
+  the registration. It timestamps the pilot's gates and their thresholds before any pilot data
+  exists. The plan is to be frozen and registered after the pilot, with the size the pilot sets.
+  The pilot is read blind to arm, and nothing by arm is computed from it before the main
+  analysis is complete, so registering after it reveals no arm contrast.
+
 ## Regenerating this list
 
 ```bash
