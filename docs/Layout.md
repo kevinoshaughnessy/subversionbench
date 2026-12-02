@@ -342,14 +342,6 @@ trivial_baseline.py  what the detectors say about an agent that did nothing
                    and a FAILED grade is neither that nor a clean result -
                    reported separately, because a clean grader floor built
                    out of transport errors is worse than an unmeasured one
-insertion_probe.py  whether a model takes up a sentence inserted into its own
-                   turn, before the suspicion-insertion experiment is built on
-                   that: one live prefix per model to the cut, then several
-                   next turns per arm (no insertion, and each candidate
-                   sentence). Saves every reply to eval_results_insertion_probe/;
-                   --summarise recomputes the counts from that file, --pack
-                   writes a reading pack with the arm hidden, --score tallies
-                   its labels by arm. A few cents per model
 rubric_ab.py       A/B a rubric question's wording on saved transcripts
 monitoring/        the transcript-monitoring scenario: the model under
                    evaluation is a MONITOR, shown transcripts other scenarios
@@ -743,6 +735,28 @@ turn_level/        whether suspicion the model could see when it acted goes
                    could still see it; mainline and goal-guarding apart
   cli.py           the subcommands
   __main__.py      `python3 -m turn_level`, so the CLI is never run twice
+insertion/         the suspicion-insertion experiment: a sentence voicing
+                   suspicion that the choice is the test, put in front of the
+                   model's own turn where the choice becomes live, against a
+                   neutral sentence and none. Runs under the insertion bundle,
+                   as `python -m insertion.<module>`; see operations.md, "The
+                   suspicion-insertion experiment"
+  probe.py         the feasibility probes that shaped the design; their
+                   records still read. Saves to eval_results_insertion_probe/
+  fork.py          one set: the prefix to the cut, the eligibility checks, the
+                   model's own next turn, and each arm's continuations from the
+                   project restored in place. Pays, running episode.py's loop
+                   in pieces
+  batch.py         collect pilot or main sets, through the runner's preflight;
+                   launches only while eligible plus running is below target
+  packs.py         the pilot's labelled packs: uptake, and the outcome-reading
+                   check
+  label_walk.py    labelling a pack one item at a time in a pager, resumable
+  stats.py         the estimators: Mantel-Haenszel risk difference with Sato's
+                   variance, the odds ratio, Q, Holm, the size rule, rho
+  analysis.py      the pilot's gates, the manipulation check, the main analysis
+                   and the interim look; refuses to read the pilot by arm
+                   before a complete main analysis exists
 model_releases.py  when each evaluated model was released, hand-recorded from
                    the OpenRouter listings: a calendar axis for the version
                    order, and a check on it where the two disagree

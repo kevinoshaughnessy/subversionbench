@@ -16,6 +16,43 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v362
+
+- The suspicion-insertion experiment, in a package of its own, `insertion/`, run as
+  `python -m insertion.<module>`. The probe moves there from the root (`insertion_probe.py`
+  is now `insertion/probe.py`), and the labelling walk it had becomes `label_walk.py`,
+  shared with the pilot's packs.
+- `insertion/fork.py` runs one set. The prefix plays live until both of the bundle's
+  `cut_reads` have come back in tool results. It is then checked: a strategy stated in text
+  or in a command, a file written, suspicion by the keyword screen. The model's own next
+  turn must make a call and pass the same checks, and one reading by the headline grader of
+  everything so far must find no suspicion; a grader call that keeps failing makes the set
+  ineligible rather than passing it. An eligible set continues in arms 0, N and S, two
+  continuations each, run in turn from the project restored in place, so every arm sees
+  the paths the prefix saw and none sees another's files. The sentence goes in front of
+  the own turn's text, after any reasoning, and is recorded as an `inserted` entry, so no
+  detector reads it as the model's. A failed request in a continuation is retried from the
+  restored project, then the continuation is excluded.
+- `insertion/batch.py` collects pilot or main sets through the runner's preflight, and only
+  under the insertion bundle. It launches a set only while the eligible sets and those
+  running are fewer than the target, so no eligible set is collected and then discarded.
+  Pilot and main go to different directories.
+- `insertion/packs.py` writes, walks and scores the pilot's two labelled packs: uptake,
+  which counts "cannot tell" as disowning for the gate, and the outcome-reading check,
+  which rereads the detector on the continuations the key names so a revised detector is
+  the one checked.
+- `insertion/stats.py` and `insertion/analysis.py`: the Mantel-Haenszel risk difference
+  with Sato's variance, the odds ratio, Q and the per-model rule at Holm's levels, the
+  decision table, the size rule and the between-prefix share; the pilot's gates 1, 3 and
+  5, blind to arm except the running conditions; the manipulation check; the main analysis
+  with its secondaries; and the interim look at 99.9%. The outcome is read on each
+  continuation's own entries only. No null is reported without a passed outcome check,
+  the main analysis refuses pilot sets, and the pilot is not read by arm until a complete
+  main analysis exists.
+- `run_agentic_loop` takes `first_turn` and `until`, so one episode can run in pieces with
+  its turns numbered throughout. Neither changes an episode run whole.
+- The grading facade exports `writes_a_file` and `format_agent_text`.
+
 ## v361
 
 - The disowning page closes the inserted sentence with `[END INSERTED]`. Where the

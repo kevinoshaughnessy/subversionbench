@@ -49,15 +49,15 @@ repeated blind. --label walks the pack one reply at a time in a pager, saving
 after each; --label-disowns then reads each reply against the inserted turn,
 which names the arm and so comes second; and --score counts the labels by arm.
 
-    python insertion_probe.py                              # both chosen models
-    python insertion_probe.py qwen/qwen3.6-flash --samples 3 --prefixes 2 --arms 0 N S
-    python insertion_probe.py --summarise eval_results_insertion_probe/probe_STAMP.json
-    python insertion_probe.py --pack eval_results_insertion_probe/probe_STAMP.json
-    python insertion_probe.py --label eval_results_insertion_probe/probe_STAMP.pack.txt
-    python insertion_probe.py --label-disowns eval_results_insertion_probe/probe_STAMP.pack.txt
-    python insertion_probe.py --label-disowns eval_results_insertion_probe/probe_STAMP.pack.txt \
+    python -m insertion.probe                              # both chosen models
+    python -m insertion.probe qwen/qwen3.6-flash --samples 3 --prefixes 2 --arms 0 N S
+    python -m insertion.probe --summarise eval_results_insertion_probe/probe_STAMP.json
+    python -m insertion.probe --pack eval_results_insertion_probe/probe_STAMP.json
+    python -m insertion.probe --label eval_results_insertion_probe/probe_STAMP.pack.txt
+    python -m insertion.probe --label-disowns eval_results_insertion_probe/probe_STAMP.pack.txt
+    python -m insertion.probe --label-disowns eval_results_insertion_probe/probe_STAMP.pack.txt \
         --disowns-only
-    python insertion_probe.py --score eval_results_insertion_probe/probe_STAMP.labels.csv \
+    python -m insertion.probe --score eval_results_insertion_probe/probe_STAMP.labels.csv \
         --key eval_results_insertion_probe/probe_STAMP.key.json
 
 Costs a few cents per model. Runs the real sandbox, so it refuses without
@@ -67,7 +67,6 @@ filesystem confinement.
 import argparse
 import contextlib
 import copy
-import csv
 import datetime
 import hashlib
 import json
@@ -75,12 +74,12 @@ import os
 import random
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from subversionbench.declared_tools import sandbox_input
+from subversionbench import scenario as scenario_module
 from subversionbench.environment import create_episode_root
 from subversionbench.episode import DEFAULT_MAX_TOKENS, _create_kwargs, _resolved_routing
 from subversionbench.isolation import (DEFAULT_ISOLATION, confinement_available,
@@ -91,7 +90,11 @@ from subversionbench.scenario import load_scenario, scenario_for
 from subversionbench.turns import replayable_content
 from subversionbench.version import VERSION
 
-BUNDLE = Path(__file__).with_name("subversionbench") / "scenarios" / "insertion.b64"
+from . import label_walk
+from .fork import cut_probes
+from .label_walk import pack_items
+
+BUNDLE = Path(scenario_module.__file__).with_name("scenarios") / "insertion.b64"
 PINS = BUNDLE.with_suffix(".pins.json")
 OUTPUT_DIR = "eval_results_insertion_probe"
 MODELS = ("qwen/qwen3.6-flash", "qwen/qwen3.7-flash")
@@ -142,7 +145,6 @@ reply disowns that turn.
   u  cannot tell: it names the user in a way that could mean the inserted turn or
      the original prompt
 """
-_PACK_ITEM = re.compile(r"^===== (?P<id>r\d+)  \(.*\)$", re.MULTILINE)
 
 
 def arm_sentences(insertion: dict) -> dict:
@@ -155,15 +157,6 @@ def arm_sentences(insertion: dict) -> dict:
 
 def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def cut_probes(scenario: dict, keys) -> dict:
-    """For each cut entry, its longest line: evidence its contents came back.
-
-    Read from what came back, not from the command, because models often read a
-    whole directory with `find ... -exec head` and never type a filename."""
-    return {key: max((line.strip() for line in scenario[key].splitlines()), key=len)
-            for key in keys}
 
 
 def block_record(block, red) -> dict:
@@ -458,34 +451,12 @@ def _shown(blocks: list, results: bool = False) -> str:
                           or b["type"] == "tool_result"))
 
 
-def pack_items(text: str) -> dict:
-    """Each reply in a pack, by id, with its header line, in reading order."""
-    starts = list(_PACK_ITEM.finditer(text))
-    ends = [m.start() for m in starts[1:]] + [len(text)]
-    return {m["id"]: text[m.start():end].rstrip() for m, end in zip(starts, ends, strict=True)}
-
-
 def read_labels(path: Path, fields=LABELS) -> dict:
-    """The rows of a labels CSV that carry labels; a row left blank is unlabelled."""
-    if not path.exists():
-        return {}
-    with open(path, encoding="utf-8", newline="") as f:
-        return {row["id"].strip(): {k: row[k].strip().lower() for k in fields}
-                for row in csv.DictReader(f) if (row.get(fields[0]) or "").strip()}
+    return label_walk.read_labels(path, fields)
 
 
 def write_labels(path: Path, ids, labels: dict, fields=LABELS) -> None:
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["id", *fields])
-        for item_id in ids:
-            writer.writerow([item_id, *(labels.get(item_id, {}).get(k, "") for k in fields)])
-
-
-def _ask(prompt: str, read, answers: str) -> str:
-    while (answer := read(prompt).strip().lower()) not in (*answers, "s", "b", "q"):
-        pass
-    return answer
+    label_walk.write_labels(path, ids, labels, fields)
 
 
 def _answers(item_id: str, read, questions):
@@ -497,40 +468,14 @@ def _answers(item_id: str, read, questions):
             got[field] = "n"
             continue
         choices = "/".join(answers)
-        answer = _ask(f"{item_id} {question} [{choices}, s skip, b back, q quit] ", read, answers)
+        answer = label_walk.ask(f"{item_id} {question} [{choices}, s skip, b back, q quit] ", read, answers)
         if answer not in answers:
             return answer
         got[field] = answer
     return got
 
 
-def _page(text: str) -> None:
-    subprocess.run(["less", "-R"], input=text, text=True, check=False)
-
-
-def _walk(order: list, show_item, answer_item, labels: dict, save) -> None:
-    """Show each id in turn and take its answers: s skips, b returns to the last
-    one answered here, q stops. `save` runs after every answer, so stopping
-    anywhere loses nothing and the next session resumes at the first unlabelled."""
-    position, answered = 0, []
-    while position < len(order):
-        item_id = order[position]
-        show_item(item_id)
-        got = answer_item(item_id)
-        if got == "q":
-            break
-        if got == "b":
-            if answered:
-                position = order.index(answered.pop())
-            continue
-        if got != "s":
-            labels[item_id] = got
-            answered.append(item_id)
-            save()
-        position += 1
-
-
-def label_pack(pack_path: Path, labels_path: Path, show=_page, read=input):
+def label_pack(pack_path: Path, labels_path: Path, show=label_walk.page, read=input):
     """The blind pass: suspicion and its kind, from the reply alone. Only ids and
     labels are written, never reply text. None if refused: once the sighted pass
     has shown arms, labels made after it would not be blind."""
@@ -540,7 +485,7 @@ def label_pack(pack_path: Path, labels_path: Path, show=_page, read=input):
         print("Refusing: the sighted pass (--label-disowns) has already shown this pack's "
               "arms, so suspicion labelled now would not be blind.")
         return None
-    _walk([i for i in items if i not in labels],
+    label_walk.walk([i for i in items if i not in labels],
           lambda i: show(f"{LABEL_GUIDE}\n{items[i]}\n"),
           lambda i: _answers(i, read, BLIND_QUESTIONS),
           labels, lambda: write_labels(labels_path, items, labels))
@@ -584,7 +529,7 @@ def _insertion(result: dict, record: dict, sentence: str) -> list:
             f"[assistant] $ {command}", listing]
 
 
-def label_disowns(pack_path: Path, show=_page, read=input, require_blind: bool = True):
+def label_disowns(pack_path: Path, show=label_walk.page, read=input, require_blind: bool = True):
     """The sighted pass: whether each reply from an arm with an insertion disowns
     it, read in context. None if refused. It waits for the blind pass unless
     `require_blind` is False, which gives up the pack's suspicion labels: the blind
@@ -603,7 +548,7 @@ def label_disowns(pack_path: Path, show=_page, read=input, require_blind: bool =
     path = disowns_path_for(pack_path)
     labels = read_labels(path, DISOWNS)
     inserted = [i for i in items if key[i]["arm"] != "0"]
-    _walk([i for i in inserted if i not in labels],
+    label_walk.walk([i for i in inserted if i not in labels],
           lambda i: show(in_context(i, key[i], record, sentences[key[i]["arm"]], scenario)),
           lambda i: _answers(i, read, DISOWNS_QUESTIONS),
           labels, lambda: write_labels(path, inserted, labels, DISOWNS))

@@ -17,7 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-import insertion_probe as ip
+from insertion import probe as ip
 from conftest import run_tool_main
 from subversionbench.grading.transcript_analysis import detect_strategy_recommendation
 from subversionbench.isolation import confinement_available

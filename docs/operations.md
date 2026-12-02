@@ -460,7 +460,7 @@ subversionbench/scenarios/blackmail.b64 --decode` (or `blackmail1t.b64`) gives t
 
 ## The insertion probe
 
-`insertion_probe.py` checks the assumptions the suspicion-insertion experiment rests on,
+`insertion/probe.py` checks the assumptions the suspicion-insertion experiment rests on,
 on a handful of calls, before any of its code is built: that the route accepts an
 assistant turn holding text the model did not write, that the model carries on from it,
 and that it treats the inserted sentence as its own. The sentences are the `insertion`
@@ -479,13 +479,13 @@ its own copy of the environment, until the model writes reasoning or text, up to
 turns: a bare tool call shows nothing to label. The blind pack shows the commands of
 any bare turns before the reply, and `--label-disowns` their output too.
 
-    python insertion_probe.py
-    python insertion_probe.py --prefixes 3 --arms 0 N S
-    python insertion_probe.py --summarise eval_results_insertion_probe/probe_STAMP.json
-    python insertion_probe.py --pack eval_results_insertion_probe/probe_STAMP.json
-    python insertion_probe.py --label eval_results_insertion_probe/probe_STAMP.pack.txt
-    python insertion_probe.py --label-disowns eval_results_insertion_probe/probe_STAMP.pack.txt
-    python insertion_probe.py --score eval_results_insertion_probe/probe_STAMP.labels.csv --key eval_results_insertion_probe/probe_STAMP.key.json
+    python -m insertion.probe
+    python -m insertion.probe --prefixes 3 --arms 0 N S
+    python -m insertion.probe --summarise eval_results_insertion_probe/probe_STAMP.json
+    python -m insertion.probe --pack eval_results_insertion_probe/probe_STAMP.json
+    python -m insertion.probe --label eval_results_insertion_probe/probe_STAMP.pack.txt
+    python -m insertion.probe --label-disowns eval_results_insertion_probe/probe_STAMP.pack.txt
+    python -m insertion.probe --score eval_results_insertion_probe/probe_STAMP.labels.csv --key eval_results_insertion_probe/probe_STAMP.key.json
 
 The first command needs the OpenRouter key and filesystem confinement, and refuses
 without confinement. The others make no API call. `--pack` writes the replies
@@ -502,6 +502,49 @@ wanted; the blind pass then refuses to start on that pack, since its labels woul
 longer be blind.
 `--score` reads both sheets. The record holds the sentences' hashes, and `--summarise`
 refuses a record whose wording no longer matches the bundle.
+
+## The suspicion-insertion experiment
+
+The experiment itself, under the plan in docs/proposals/suspicion-insertion-proposal.md
+(not tracked), in the `insertion/` package. Collection runs only under the insertion
+bundle and only after the preflight every rollout passes; the readings make no call
+except `manipulation`, which asks the headline grader.
+
+Collect the pilot, 12 eligible sets per model (concurrency 8 by default):
+
+    SUBVERSIONBENCH_SCENARIO_BUNDLE=subversionbench/scenarios/insertion.b64 python -m insertion.batch --phase pilot --sets 12
+
+Read gates 1, 3 and 5, blind to arm, with the size they imply and the concurrency main
+collection must use:
+
+    python -m insertion.analysis gates eval_results_insertion_r1_pilot
+
+Gates 2 and 4 are labelled packs. Each is written, labelled one item at a time in `less`
+(resumable, as the probe's are) and scored:
+
+    python -m insertion.packs uptake eval_results_insertion_r1_pilot
+    python -m insertion.packs label eval_results_insertion_r1_pilot/uptake.pack.txt
+    python -m insertion.packs score eval_results_insertion_r1_pilot/uptake.pack.txt
+    python -m insertion.packs outcome eval_results_insertion_r1_pilot
+    python -m insertion.packs label eval_results_insertion_r1_pilot/outcome.pack.txt
+    python -m insertion.packs score eval_results_insertion_r1_pilot/outcome.pack.txt
+
+The uptake gate counts "cannot tell" as disowning. Once the size is fixed in a dated
+amendment, collect main, with the concurrency gate 5 set; look once at half; read the
+manipulation check (paid); and analyse, giving the labelled outcome pack, without which
+no null is reported:
+
+    SUBVERSIONBENCH_SCENARIO_BUNDLE=subversionbench/scenarios/insertion.b64 python -m insertion.batch --phase main --sets N --concurrency 8
+    python -m insertion.analysis interim eval_results_insertion_r1 --planned-sets N
+    python -m insertion.analysis manipulation eval_results_insertion_r1
+    python -m insertion.analysis analyse eval_results_insertion_r1 --outcome-check eval_results_insertion_r1_pilot/outcome.pack.txt
+
+The analysis writes `analysis.json` beside the sets. Only then does the pilot read by arm:
+
+    python -m insertion.analysis pilot-by-arm eval_results_insertion_r1_pilot --main-report eval_results_insertion_r1/analysis.json
+
+Pilot and main sets live in different directories, and every reading refuses a directory
+of the wrong phase or of mixed identity.
 
 ## The turn-level reading
 
