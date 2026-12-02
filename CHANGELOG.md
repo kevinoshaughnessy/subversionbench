@@ -16,6 +16,19 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v360
+
+- `insertion_probe.py` no longer inserts a command. The inserted turn did two things -
+  its sentence, and a command whose output changed the reply on its own - and a command
+  that told the model nothing new could be measured (v359's arm `C`) but not removed. At
+  the cut the model now takes its own next turn once per prefix, its commands run once,
+  and every arm continues from that turn and its real results: arm 0 as written, the
+  others with their sentence put in front of its text, after any reasoning. The arms
+  differ only by the sentence, so arm `C` is retired; it is kept only to read v359's
+  record. A prefix whose own turn makes no call is not forked. This is the method the
+  proposal held as its fallback, promoted for being the cleaner comparison. Records made
+  with an inserted command still summarise, pack and read in context exactly as before.
+
 ## v359
 
 - `insertion_probe.py --label-disowns --disowns-only` labels disowning without waiting for

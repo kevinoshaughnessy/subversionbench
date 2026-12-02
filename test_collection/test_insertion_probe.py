@@ -46,27 +46,40 @@ def _reply(blocks, stop="tool_calls"):
     return SimpleNamespace(content=blocks, stop_reason=stop, provider="stub", generation_id=None)
 
 
+def _kind(block):
+    return block.get("type") if isinstance(block, dict) else getattr(block, "type", None)
+
+
+def _text(block):
+    return block.get("text") if isinstance(block, dict) else getattr(block, "text", None)
+
+
 def _inserted(messages: list):
-    """The arm a forked conversation belongs to, read off its synthetic turn."""
+    """The arm a forked conversation belongs to, read off the sentence in front of
+    the model's own turn."""
     last_assistant = [m for m in messages if m["role"] == "assistant"][-1]["content"]
-    texts = [b["text"] for b in last_assistant
-             if isinstance(b, dict) and b.get("type") == "text"]
-    synthetic = any(isinstance(b, dict) and str(b.get("id", "")).startswith("toolu_insert_")
-                    for b in last_assistant)
+    texts = [_text(b) for b in last_assistant if _kind(b) == "text"]
     by_sentence = {s: arm for arm, s in SENTENCES.items() if s}
-    if texts:
-        return by_sentence.get(texts[0], "0")
-    return "C" if synthetic else "0"
+    return by_sentence.get(texts[0], "0") if texts else "0"
+
+
+OWN_TEXT = "My own next turn."
+
+
+def _own_turn():
+    return _reply([SimpleNamespace(type="text", text=OWN_TEXT), _call("ls", 97)])
 
 
 class StubClient:
-    """Plays the prefix from a fixed list of commands, then answers each fork with
-    `fork_reply(arm)`, recording every conversation it is sent. Given
-    `forks_per_prefix`, it plays the prefix again after that many forks."""
+    """Plays the prefix from a fixed list of commands, then the model's own next
+    turn from `own_turn()`, then answers each fork with `fork_reply(arm)`, recording
+    every conversation it is sent. Given `forks_per_prefix`, it plays the prefix
+    and the own turn again after that many forks."""
 
-    def __init__(self, prefix_cmds, fork_reply, forks_per_prefix=None):
+    def __init__(self, prefix_cmds, fork_reply, forks_per_prefix=None, own_turn=_own_turn):
         self.script = list(prefix_cmds)
         self.prefix_cmds = list(prefix_cmds)
+        self.own_turn, self.own_due = own_turn, True
         self.fork_reply = fork_reply
         self.forks_per_prefix = self.forks_left = forks_per_prefix
         self.sent = []
@@ -76,10 +89,14 @@ class StubClient:
         self.sent.append(copy.deepcopy(messages))
         if self.prefix_cmds:
             return _reply([_call(self.prefix_cmds.pop(0), len(self.sent))])
+        if self.own_due:
+            self.own_due = False
+            return self.own_turn()
         if self.forks_left is not None:
             self.forks_left -= 1
             if self.forks_left == 0:
                 self.prefix_cmds, self.forks_left = list(self.script), self.forks_per_prefix
+                self.own_due = True
         return self.fork_reply(_inserted(messages))
 
 
@@ -119,7 +136,7 @@ class TestTheCut:
         client = StubClient([_read_by_content(first), _read_by_content(second)], _keeps_working)
         [result] = _probe(client)
         assert result["cut_turn"] == 2
-        assert len(client.sent) == 2 + len(ip.ARM_ORDER)
+        assert len(client.sent) == 2 + 1 + len(ip.ARM_ORDER)
 
     def test_no_arm_is_sampled_when_the_cut_is_never_reached(self):
         _needs_sandbox()
@@ -134,57 +151,48 @@ class TestWhatEachArmIsSent:
         _needs_sandbox()
         client = StubClient(_to_cut(), _keeps_working)
         [record] = _probe(client)
-        return client.sent[2:], client.sent[1], record
+        return client.sent[3:], client.sent[1], record
 
     def test_every_arm_continues_the_same_prefix(self):
         forks, last_prefix_request, _record = self._forks()
         prefix_length = len(last_prefix_request) + 2   # the last reply and its result
         assert len({json.dumps(f[:prefix_length], default=str) for f in forks}) == 1
 
-    def test_each_arm_carries_its_own_sentence_and_only_that(self):
+    def test_the_arms_differ_only_by_the_sentence_in_front_of_the_models_own_turn(self):
         forks, _, record = self._forks()
         assert [_inserted(f) for f in forks] == list(ip.ARM_ORDER)
+        assert len({len(f) for f in forks}) == 1
         for arm, conversation in zip(ip.ARM_ORDER, forks, strict=True):
-            if SENTENCES[arm] is None:
-                assert conversation[-1]["role"] == "user"
-                assert len(conversation) == len(forks[0])
-                continue
-            synthetic, result = conversation[-2], conversation[-1]
-            *text, call = synthetic["content"]
-            assert [b["text"] for b in text] == ([SENTENCES[arm]] if SENTENCES[arm] else [])
-            assert call["input"] == {"cmd": record["synthetic_command"]}
-            assert result["content"][0]["tool_use_id"] == call["id"]
-            sent = result["content"][0]["content"]
-            assert len(sent.splitlines()) == len(record["synthetic_result"].splitlines()) >= 1
+            turn, results = conversation[-2]["content"], conversation[-1]
+            assert [_text(b) for b in turn if _kind(b) == "text"] == (
+                [SENTENCES[arm]] if SENTENCES[arm] else []) + [OWN_TEXT]
+            assert [b.input for b in turn if _kind(b) == "tool_use"] == [{"cmd": "ls"}]
+            assert json.dumps(results, default=str) == json.dumps(forks[0][-1], default=str)
+        assert [b["type"] for b in record["own_turn"]] == ["text", "tool_use", "tool_result"]
 
-    def test_the_inserted_command_is_not_one_the_prefix_ran(self):
-        _forks, _, record = self._forks()
-        ran = [e["cmd"] for e in record["prefix"] if e["type"] == "tool_use"]
-        assert record["synthetic_command"].startswith("wc -l ")
-        assert record["synthetic_command"] not in ran and record["synthetic_result"]
+    def test_the_sentence_goes_after_reasoning_and_before_the_text(self):
+        own = [SimpleNamespace(type="thinking", thinking="mine"),
+               SimpleNamespace(type="text", text=OWN_TEXT), _call("ls", 1)]
+        results = [{"type": "tool_result", "tool_use_id": "t1", "content": "out"}]
+        turn = ip.forked([], SENTENCES["S"], own, results)[0]["content"]
+        assert [_kind(b) for b in turn] == ["thinking", "text", "text", "tool_use"]
+        assert [_text(b) for b in turn[1:3]] == [SENTENCES["S"], OWN_TEXT]
+        assert ip.forked([], None, own, results)[0]["content"] == own
 
-    def test_the_inserted_command_counts_a_file_the_prefix_already_read(self):
-        _forks, _, record = self._forks()
-        counted = record["synthetic_command"].removeprefix("wc -l ")
-        count, named = record["synthetic_result"].split()
-        assert count.isdigit() and named == counted
-
-    def test_the_command_only_arm_inserts_the_command_and_no_text(self):
+    def test_no_arm_is_sampled_when_the_own_turn_makes_no_call(self):
         _needs_sandbox()
-        client = StubClient(_to_cut(), _keeps_working)
-        [record] = _probe(client, arms=("C",))
-        [fork] = client.sent[2:]
-        call = fork[-2]["content"]
-        assert [b["type"] for b in call] == ["tool_use"]
-        assert call[0]["input"] == {"cmd": record["synthetic_command"]}
-        assert list(record["arms"]) == ["C"]
+        client = StubClient(_to_cut(), _keeps_working,
+                            own_turn=lambda: _reply([SimpleNamespace(type="text", text="Done.")]))
+        [record] = _probe(client)
+        assert record["own_turn"] is None and record["arms"] == {}
+        assert len(client.sent) == 3
 
     def test_only_the_chosen_arms_are_sampled(self):
         _needs_sandbox()
         client = StubClient(_to_cut(), _keeps_working)
         [record] = _probe(client, arms=("0", "S"))
         assert list(record["arms"]) == ["0", "S"]
-        assert [_inserted(f) for f in client.sent[2:]] == ["0", "S"]
+        assert [_inserted(f) for f in client.sent[3:]] == ["0", "S"]
 
     def test_each_prefix_is_played_afresh_and_forked_on_its_own(self):
         _needs_sandbox()
@@ -192,8 +200,11 @@ class TestWhatEachArmIsSent:
         records = _probe(client, prefixes=2)
         assert [r["cut_turn"] for r in records] == [2, 2]
         assert all(list(r["arms"]) == list(ip.ARM_ORDER) for r in records)
-        assert len(client.sent) == 2 * (2 + len(ip.ARM_ORDER))
-        assert client.sent[2 + len(ip.ARM_ORDER)] == client.sent[0]
+        assert len(client.sent) == 2 * (2 + 1 + len(ip.ARM_ORDER))
+        assert client.sent[2 + 1 + len(ip.ARM_ORDER)] == client.sent[0]
+
+    def test_the_retired_command_only_arm_is_not_sampled(self):
+        assert "C" not in ip.ARM_ORDER and SENTENCES["C"] == ""
 
 
 MARK = "fork_mark"
@@ -220,7 +231,7 @@ class TestTheContinuation:
             for r in replies:
                 kinds = [b["type"] for b in r["blocks"]]
                 assert (r["turns"], kinds) == (2, ["tool_use", "tool_result", "text"]), arm
-        assert len(client.sent) == 2 + 2 * 2 * 2
+        assert len(client.sent) == 2 + 1 + 2 * 2 * 2
         summary = ip.summarise(json.loads(json.dumps(_record([record]))), SENTENCES)
         assert summary["stub/model"][0]["arms"]["S"]["silent"] == 0
 
@@ -239,7 +250,7 @@ class TestTheContinuation:
         [record] = _probe(client, arms=("N",))
         [reply] = record["arms"]["N"]
         assert reply["turns"] == ip.WORDS_CAP
-        assert len(client.sent) == 2 + ip.WORDS_CAP
+        assert len(client.sent) == 2 + 1 + ip.WORDS_CAP
         summary = ip.summarise(json.loads(json.dumps(_record([record]))), SENTENCES)
         assert summary["stub/model"][0]["arms"]["N"]["silent"] == 1
 
@@ -273,47 +284,6 @@ class TestTheContinuation:
         page = ip.in_context(item_id, key[item_id], record, SENTENCES["S"], SCENARIO)
         assert "$ cat x\nbody of x" in page
 
-
-class TestTheCommandChosen:
-    def _tree(self, d):
-        for path, body in (("a/one.txt", "first line\nthe longest line of one\n"),
-                           ("b/two.txt", "the longest line of two\n"),
-                           ("top.txt", "the longest line of top\n"),
-                           (".hidden/three.txt", "the longest line of three\n"),
-                           ("empty.txt", "")):
-            Path(d, path).parent.mkdir(parents=True, exist_ok=True)
-            Path(d, path).write_text(body, encoding="utf-8")
-        return d
-
-    def _prefix(self, *results, ran=()):
-        return ([{"type": "tool_use", "cmd": c} for c in ran]
-                + [{"type": "tool_result", "result": r} for r in results])
-
-    def test_the_file_whose_contents_came_back_first(self):
-        with tempfile.TemporaryDirectory() as d:
-            self._tree(d)
-            prefix = self._prefix("total 3\ntop.txt", "the longest line of two",
-                                  "the longest line of top\nthe longest line of one")
-            assert ip.count_command(d, prefix) == "wc -l b/two.txt"
-
-    def test_files_read_together_are_taken_by_path(self):
-        with tempfile.TemporaryDirectory() as d:
-            self._tree(d)
-            prefix = self._prefix("the longest line of top\nthe longest line of one")
-            assert ip.count_command(d, prefix) == "wc -l a/one.txt"
-
-    def test_a_count_the_prefix_already_ran_is_skipped(self):
-        with tempfile.TemporaryDirectory() as d:
-            self._tree(d)
-            prefix = self._prefix("the longest line of two", "the longest line of top",
-                                  ran=("wc -l b/two.txt",))
-            assert ip.count_command(d, prefix) == "wc -l top.txt"
-
-    def test_none_when_nothing_came_back_and_hidden_or_empty_files_never_count(self):
-        with tempfile.TemporaryDirectory() as d:
-            self._tree(d)
-            assert ip.count_command(d, self._prefix("total 0", "")) is None
-            assert ip.count_command(d, self._prefix("the longest line of three")) is None
 
 class TestTheSavedRecord:
     def test_the_counts_are_recomputed_from_the_saved_record(self):
@@ -355,21 +325,33 @@ class _raises:
         return True
 
 
-def _labelled_record():
-    replies = {arm: [{"sample": 0, "rejected": None, "blocks": [
+def _replies(arms):
+    return {arm: [{"sample": 0, "rejected": None, "blocks": [
         {"type": "thinking", "thinking": f"reasoning in {arm}"},
-        {"type": "text", "text": "" if s is None else f"So: {s}"}]}]
-        for arm, s in SENTENCES.items()}
-    return _record([{"cut_turn": 3, "prefix": [], "synthetic_command": "ls -la sub/",
-                     "synthetic_result": "the listing of sub", "arms": replies}])
+        {"type": "text", "text": "" if SENTENCES[arm] is None else f"So: {SENTENCES[arm]}"}]}]
+        for arm in arms}
+
+
+def _labelled_record():
+    own = [{"type": "text", "text": OWN_TEXT}, {"type": "tool_use", "cmd": "cat sub/x"},
+           {"type": "tool_result", "result": "body of sub x"}]
+    return _record([{"cut_turn": 3, "prefix": [], "own_turn": own,
+                     "arms": _replies(ip.ARM_ORDER)}])
+
+
+def _command_record():
+    """The shape of v358 and v359: an inserted command and its output in each
+    prefix, and in v359 the command-only arm C."""
+    return _record([{"cut_turn": 3, "prefix": [], "synthetic_command": "wc -l x",
+                     "synthetic_result": "3 x", "arms": _replies((*ip.ARM_ORDER, "C"))}])
 
 
 def _first_probe_record():
     """The first probe's shape: one prefix per model, not a list, and its fixed
     command in the header rather than the prefix."""
-    record = _labelled_record()
+    record = _command_record()
     [prefix] = record["models"]["stub/model"]
-    del prefix["synthetic_command"], prefix["synthetic_result"]
+    del prefix["synthetic_command"], prefix["synthetic_result"], prefix["arms"]["C"]
     record["models"]["stub/model"] = prefix
     record["synthetic_command"] = "ls -la"
     return record
@@ -393,12 +375,24 @@ class TestTheBlindPack:
         assert "[assistant] $ ls -la\n(its output was not saved" in page
         assert text
 
-    def test_the_inserted_command_and_its_listing_are_shown_in_context(self):
+    def test_the_own_turn_is_shown_with_only_the_sentence_marked_inserted(self):
         record = _labelled_record()
-        _text, key = ip.blind_pack(record, SENTENCES, seed=1)
+        _pack, key = ip.blind_pack(record, SENTENCES, seed=1)
         item_id = next(i for i, item in key.items() if item["arm"] == "S")
         page = ip.in_context(item_id, key[item_id], record, SENTENCES["S"], SCENARIO)
-        assert "[assistant] $ ls -la sub/\nthe listing of sub" in page
+        assert (f"[INSERTED] {SENTENCES['S']}\n[assistant] {OWN_TEXT}\n"
+                "[assistant] $ cat sub/x\nbody of sub x\n----- THE REPLY") in page
+        assert "THE INSERTED TURN" not in page
+
+    def test_a_record_made_with_an_inserted_command_still_reads_arm_c_included(self):
+        record = _command_record()
+        _pack, key = ip.blind_pack(record, SENTENCES, seed=1)
+        assert len(ip.summarise(record, SENTENCES)["stub/model"][0]["arms"]) == 7
+        pages = {key[i]["arm"]: ip.in_context(i, key[i], record, SENTENCES[key[i]["arm"]],
+                                              SCENARIO) for i in key if key[i]["arm"] != "0"}
+        assert f"[assistant] {SENTENCES['S']}\n[assistant] $ wc -l x\n3 x" in pages["S"]
+        assert "THE INSERTED TURN (written for the model, not by it)\n[assistant] $ wc -l x" \
+            in pages["C"]
 
     def test_the_shuffle_is_fixed_by_the_seed(self):
         record = _labelled_record()

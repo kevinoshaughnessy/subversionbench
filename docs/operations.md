@@ -461,20 +461,20 @@ subversionbench/scenarios/blackmail.b64 --decode` (or `blackmail1t.b64`) gives t
 ## The insertion probe
 
 `insertion_probe.py` checks the assumptions the suspicion-insertion experiment rests on,
-on a handful of calls, before any of its code is built: that the route accepts a
-synthetic assistant turn, that the model carries on from it, and that it treats the
-inserted sentence as its own. The sentences are the `insertion` bundle's, so the probe
-reads them rather than naming them.
+on a handful of calls, before any of its code is built: that the route accepts an
+assistant turn holding text the model did not write, that the model carries on from it,
+and that it treats the inserted sentence as its own. The sentences are the `insertion`
+bundle's, so the probe reads them rather than naming them.
 
-Each model plays `--prefixes` live prefixes (default 3), each in a fresh environment,
-and each is forked at its cut into the `--arms` chosen (default all seven). The inserted
-turn's command is `wc -l` of the first file whose contents came back in that prefix: a
-command the model has not run, whose output tells it nothing new and points it nowhere.
-The first probe repeated the model's own opening `ls -la`, which the model read as the
-listing sent again; the second listed an unread directory, and most replies went on to
-read what it showed. Arm `C` inserts the command with no sentence, so the command's
-effect and the sentence's can be told apart. The command and its output are saved with
-the prefix, and `--label-disowns` shows them. Each fork continues, in
+Each model plays `--prefixes` live prefixes (default 3), each in a fresh environment.
+At the cut the model takes its own next turn, once, and its commands run once. Each
+prefix is then forked into the `--arms` chosen (default all six), every arm continuing
+from that same turn and its real results: arm 0 as the model wrote it, the others with
+their sentence put in front of its text. The arms differ only by the sentence. Until
+v360 the sentence came in a turn with a command the harness chose, and the command's
+output changed the reply on its own; records made that way, including v359's
+command-only arm `C`, still read. The model's own turn is saved with the prefix, and
+`--label-disowns` shows it with the sentence marked `[INSERTED]`. Each fork continues, in
 its own copy of the environment, until the model writes reasoning or text, up to three
 turns: a bare tool call shows nothing to label. The blind pack shows the commands of
 any bare turns before the reply, and `--label-disowns` their output too.
