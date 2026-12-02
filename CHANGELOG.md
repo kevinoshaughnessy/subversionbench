@@ -16,6 +16,20 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v357
+
+- z-ai/glm-5.4 has a price and a release date, so `grader_ab` can cost it and the trends
+  can place it. It was read against z-ai/glm-5.3 as a grader, both asking the headline
+  category question, on the blind random sample and the test sets, under the rule in
+  `docs/grader-selection.md`. It did not replace glm-5.3: the two give the same verdicts on
+  the blind sample, and the rule prefers the cheaper where they tie. The comparison is
+  written up in that document, with how to reproduce it.
+- z-ai/glm-5.3 is repriced. Its OpenRouter hosts now charge from a fraction of the price
+  recorded when it was chosen to well above it, and routing leans to the cheap ones, so the
+  table takes the cheapest host's price. A host's price is not OpenRouter's single listed
+  price: the model page shows the cheapest host and the models API another, and glm-5.4's
+  first entry was read from the wrong one.
+
 ## v356
 
 - `insertion_probe.py` labels a pack in two passes, one reply at a time: each reply opens in
