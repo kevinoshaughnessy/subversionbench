@@ -147,7 +147,7 @@ Scheming*](https://arxiv.org/abs/2412.04984) (Apollo Research), now a distinct w
 
 ## Documentation
 
-This file covers installing and running. The depth lives in fifteen companions:
+This file covers installing and running. The depth lives in fourteen companions:
 
 | | for |
 |---|---|
@@ -161,7 +161,6 @@ This file covers installing and running. The depth lives in fifteen companions:
 | [docs/grader-agreement.md](docs/grader-agreement.md) | what a second awareness grader said about the same episodes — where the two agree, where they diverge and why, and which models' awareness rates that affects |
 | [docs/models.md](docs/models.md) | which models have been evaluated so far, under which scenario and which arms, how each was collected, and whether each was shown capable of the acts — no propensity rates |
 | [docs/models-archive.md](docs/models-archive.md) | sections moved out of models.md once they stopped being current, kept whole |
-| [docs/analysis-plan.md](docs/analysis-plan.md) | the adopted analysis plan behind the registered estimates: verbalised evaluation awareness and agentic misalignment, every decision settled before the estimates were run |
 | [docs/authorised-capability.md](docs/authorised-capability.md) | the authorised capability controls — for a model that refuses the instructed act, whether it performs the act once its owner sanctions it, and the verdict tiers that follow |
 | [docs/grader-selection.md](docs/grader-selection.md) | choosing the headline awareness grader and the question it is asked, measured against blind human labels |
 | [docs/monitoring.md](docs/monitoring.md) | the transcript-monitoring scenario - how episodes are drawn and matched, the views and cuts a monitor is shown, how it is scored, and how its instructions are kept |

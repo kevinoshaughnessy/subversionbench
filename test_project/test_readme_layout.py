@@ -24,6 +24,7 @@ the long section it replaced.
 import glob
 import os
 import re
+import subprocess
 
 LAYOUT_DOC = "docs/Layout.md"
 
@@ -161,13 +162,27 @@ class TestEveryEntryExists:
         assert not gone, f"NOT_LISTED names files that no longer exist: {gone}"
 
 
+def _is_tracked(path: str, tracked: list) -> bool:
+    """A tracked file, or a directory holding one."""
+    path = os.path.normpath(path)
+    return path in tracked or any(t.startswith(path + "/") for t in tracked)
+
+
 class TestTheReadmeLinksResolve:
     def test_every_relative_link_points_at_something(self):
-        """The Layout is not the only place the README claims a path."""
-        body = open("README.md").read()
+        """The Layout is not the only place the README claims a path.
+
+        Against what git tracks, not what is on disk: a link to a file kept out of
+        the repository on purpose (docs/analysis-plan.md, excluded locally) resolved
+        on the machine that wrote it and was broken for every reader, and only CI,
+        on a fresh checkout, said so."""
+        tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True,
+                                 check=True).stdout.splitlines()
+        assert tracked, "git ls-files matched nothing, so every link would be broken"
+        body = open("README.md", encoding="utf-8").read()
         broken = [target for _, target in re.findall(r'\[([^\]]+)\]\(([^)]+)\)', body)
                   if not target.startswith(("http", "mailto", "#"))
-                  and not os.path.exists(target.split("#")[0])]
+                  and not _is_tracked(target.split("#")[0], tracked)]
         assert not broken, f"broken relative links in the README: {broken}"
 
     @staticmethod
