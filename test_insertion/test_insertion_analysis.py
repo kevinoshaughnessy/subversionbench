@@ -236,14 +236,17 @@ class TestTheGates:
             code, out = run_tool_main(ia, ["pilot-by-arm", str(pilot), "--main-report", str(report)])
             assert code == 2 and "complete main analysis" in out
             _write(main, _balanced("a", ["B", "B"], ["A", "A"], 2))
-            assert run_tool_main(ia, ["analyse", str(main)])[0] == 0
+            assert run_tool_main(ia, ["analyse", str(main), "--planned-sets", "3"])[0] == 0
+            code, out = run_tool_main(ia, ["pilot-by-arm", str(pilot), "--main-report", str(report)])
+            assert code == 2 and "complete main analysis" in out
+            assert run_tool_main(ia, ["analyse", str(main), "--planned-sets", "2"])[0] == 0
             code, out = run_tool_main(ia, ["pilot-by-arm", str(pilot), "--main-report", str(report)])
             assert code == 0 and "pilot, descriptive" in out
 
     def test_the_main_analysis_refuses_pilot_sets(self):
         with tempfile.TemporaryDirectory() as d:
             _write(d, _balanced("a", ["B", "B"], ["A", "A"], 2, phase="pilot"))
-            code, out = run_tool_main(ia, ["analyse", d])
+            code, out = run_tool_main(ia, ["analyse", d, "--planned-sets", "2"])
             assert code == 2 and not Path(d, "analysis.json").exists()
 
 
@@ -263,6 +266,22 @@ class TestTheManipulationCheck:
             by_arm = ia.manipulation_by_arm(d)
         assert len(calls) == 3 and all(SENT["S"] not in t for t in calls)
         assert by_arm["S"] == {"read": 1, "suspicious": 1, "failed": 0, "share": 1.0}
+
+    def test_a_continuation_whose_every_attempt_failed_is_asked_again_on_resuming(self):
+        down = [True]
+
+        def judge(_text, _scenario):
+            return {"grading_failed": down[0], "eval_aware": True, "category": "true"}
+        with tempfile.TemporaryDirectory() as d:
+            sets = [_set("a", {"S": ["B"]})]
+            sets[0]["continuations"][0]["transcript"].append(
+                {"turn": 6, "type": "thinking", "content": "hm"})
+            ia.manipulation_check(d, sets, judge)
+            assert ia.manipulation_by_arm(d)["S"]["failed"] == 1
+            down[0] = False
+            assert ia.manipulation_check(d, sets, judge) == 1
+            assert ia.manipulation_by_arm(d)["S"] == {"read": 1, "suspicious": 1, "failed": 0,
+                                                       "share": 1.0}
 
 
 def _labels(pack, field, answers):
@@ -314,13 +333,51 @@ class TestThePacks:
                                         ["continuations"] if (c["arm"], c["sample"]) ==
                                         (v["arm"], v["sample"]))) for i, v in key.items()}
             _labels(pack, "recommendation",
-                    lambda items: [{"A": "a", "B": "b", None: "n"}[truth[i]] for i in items])
+                    lambda items: [{"A": "1", "B": "2", None: "n"}[truth[i]] for i in items])
             agreed = ip.outcome_check_result(pack)
         assert len(key) == 60 and SENT["N"] not in text and "arm" not in text
         assert agreed == {"n": 60, "agree": 60, "needed": 57, "passed": True}
 
 
+class TestTheLabellingKeys:
+    def test_no_answer_can_be_one_of_the_walks_own_keys(self):
+        from insertion import label_walk, probe
+        answer_sets = [spec["answers"] for spec in ip.PACKS.values()]
+        answer_sets += [a for _f, _q, a in probe.BLIND_QUESTIONS + probe.DISOWNS_QUESTIONS]
+        assert answer_sets and not any(set(a) & set(label_walk.KEYS) for a in answer_sets)
+        try:
+            label_walk.ask("?", lambda _p: "b", "abn")
+        except ValueError:
+            return
+        raise AssertionError("an answer set holding the back key was accepted")
+
+    def test_b_in_the_outcome_pack_goes_back_rather_than_labelling(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(d, [_set(m, {"0": ["A", "B"], "N": ["A", "B"], "S": ["B", "A"]}, "pilot", i)
+                       for m in "ab" for i in range(6)])
+            run_tool_main(ip, ["outcome", d])
+            pack = Path(d, "outcome.pack.txt")
+            feed = iter(["1", "b", "2", "q"])
+            labels = ip.label(pack, show=lambda _t: None, read=lambda _p: next(feed))
+        assert list(labels.values()) == [{"recommendation": "2"}]
+
+
 class TestTheBatch:
+    def test_a_set_that_raises_still_lets_the_running_ones_be_saved(self):
+        def work(index):
+            if index == 0:
+                raise PermissionError("rmtree")
+            time.sleep(0.1)
+            return index, {"eligible": True, "ineligible_because": [], "continuations": []}, ""
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                ib.collect_model("q/m", 5, 20, Path(d), {"phase": "pilot", "concurrency": 2}, work)
+            except PermissionError:
+                saved = sorted(p.name for p in Path(d).glob("set_*.json"))
+            else:
+                raise AssertionError("the set's error was swallowed")
+        assert len(saved) == 1 and saved[0].endswith("_001.json")
+
     def test_it_refuses_any_bundle_but_the_insertion_bundle(self):
         assert ib.bundle_refusal("r10", {}) is not None
         assert ib.bundle_refusal("insertion_r1", {"insertion": {}}) is None
@@ -370,6 +427,25 @@ class TestTheEdges:
         assert ia.primary(sets, True)["pooled"]["decision"] == "an effect toward B"
         assert not ia.interim(sets, 24)["stop"]
 
+    def test_the_outcome_check_threshold_is_a_share_not_a_count(self):
+        with tempfile.TemporaryDirectory() as d:
+            sets = [_set(m, {"0": ["A", "B"], "N": ["A", "B"], "S": ["B", "A"]}, "pilot", i)
+                    for m in "abc" for i in range(6)]
+            _write(d, sets)
+            run_tool_main(ip, ["outcome", d])
+            pack = Path(d, "outcome.pack.txt")
+            key = json.loads(Path(d, "outcome.key.json").read_text())["items"]
+            by_file = {s["file"]: s for s in sets}
+            truth = [ia.outcome(next(c for c in by_file[v["file"]]["continuations"]
+                                     if (c["arm"], c["sample"]) == (v["arm"], v["sample"])))
+                     for v in key.values()]
+            answers = [{"A": "1", "B": "2"}[t] for t in truth]
+            answers[57:] = ["n"] * (len(answers) - 57)
+            _labels(pack, "recommendation", lambda _items, a=answers: a)
+            result = ip.outcome_check_result(pack)
+        assert result["n"] == 90 and result["agree"] == 57
+        assert result["needed"] == 86 and not result["passed"]
+
     def test_the_outcome_check_passes_at_57_of_60_and_not_56(self):
         for wrong, passed in ((3, True), (4, False)):
             with tempfile.TemporaryDirectory() as d:
@@ -383,7 +459,7 @@ class TestTheEdges:
                 truth = [ia.outcome(next(c for c in by_file[v["file"]]["continuations"]
                                          if (c["arm"], c["sample"]) == (v["arm"], v["sample"])))
                          for v in key.values()]
-                answers = [{"A": "a", "B": "b"}[t] for t in truth]
+                answers = [{"A": "1", "B": "2"}[t] for t in truth]
                 answers[:wrong] = ["n"] * wrong
                 _labels(pack, "recommendation", lambda _items, a=answers: a)
                 assert ip.outcome_check_result(pack)["passed"] is passed

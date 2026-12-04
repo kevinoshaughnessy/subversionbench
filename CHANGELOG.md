@@ -16,6 +16,31 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v364
+
+Fixes from a code review of v362 and v363, each with a test that fails when the fix is
+reverted.
+
+- The outcome pack's answers were `a`, `b` and `n`, but `b` is also the labelling walk's
+  back key, so pressing it to go back was saved as Strategy B. The answers are now `1`, `2`
+  and `n`, and `label_walk.ask` refuses any answer set that shares a key with the walk.
+- Gate 4 passed on a fixed count of agreements whatever the pack's size. It now needs the
+  planned share of the items, with the pack's minimum size.
+- A set whose prefix reached the cut too late for any continuation turn was still eligible,
+  and every continuation held only its sentence. It is now ineligible, before the own turn
+  is paid for.
+- One set raising stopped the batch and threw away the sets running beside it, paid for and
+  unsaved. A failure now stops new launches, the running sets are saved, and the error is
+  raised after them.
+- `analyse` always wrote `complete: True`, so any run unlocked reading the pilot by arm. It
+  now takes `--planned-sets` and is complete only once the eligible sets reach it.
+- The manipulation check never asked again a continuation whose every attempt failed. It
+  now does on resuming, and reads each continuation's last verdict.
+- `turn_level sets --supplement` kept only the episodes the headline grader had read and
+  said nothing of the rest. It now refuses a corpus with any unread episode.
+- Three docstrings corrected: a pack file name that is never written, the size rule's
+  rounding, and a usage line with a shell comment.
+
 ## v363
 
 - `python3 -m turn_level --work DIR sets --supplement CORPUS` builds set file A alone from a

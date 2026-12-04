@@ -47,9 +47,10 @@ recomputed from that file by --summarise, and --pack writes a reading pack with 
 replies shuffled and their arm hidden, so the reading the design rests on can be
 repeated blind. --label walks the pack one reply at a time in a pager, saving
 after each; --label-disowns then reads each reply against the inserted turn,
-which names the arm and so comes second; and --score counts the labels by arm.
+which names the arm and so comes second; and --score counts the labels by arm. With no
+model named, it probes both chosen models.
 
-    python -m insertion.probe                              # both chosen models
+    python -m insertion.probe
     python -m insertion.probe qwen/qwen3.6-flash --samples 3 --prefixes 2 --arms 0 N S
     python -m insertion.probe --summarise eval_results_insertion_probe/probe_STAMP.json
     python -m insertion.probe --pack eval_results_insertion_probe/probe_STAMP.json

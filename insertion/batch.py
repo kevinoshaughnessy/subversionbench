@@ -113,14 +113,17 @@ def collect_set(model: str, insertion: dict, run: dict, scenario: dict, run_set_
 def collect_model(model: str, target: int, max_sets: int, out_dir: Path, base: dict,
                   work) -> dict:
     """Launch sets until `target` are eligible or `max_sets` have started; save each.
-    `work(index)` returns one set's record and the narration it printed."""
+    `work(index)` returns one set's record and the narration it printed. A set that raises
+    stops new launches; the sets already running are waited for and saved, since they are
+    paid for, and the first error is raised after them."""
     stamp = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
     slug = model.replace("/", "_")
     tally = {"started": 0, "eligible": 0, "ineligible": 0}
-    running = set()
+    running, error = set(), None
     with concurrent.futures.ThreadPoolExecutor(base["concurrency"]) as pool:
         while True:
-            while (len(running) < base["concurrency"] and tally["started"] < max_sets
+            while (error is None and len(running) < base["concurrency"]
+                   and tally["started"] < max_sets
                    and tally["eligible"] + len(running) < target):
                 running.add(pool.submit(work, tally["started"]))
                 tally["started"] += 1
@@ -129,7 +132,13 @@ def collect_model(model: str, target: int, max_sets: int, out_dir: Path, base: d
             done, running = concurrent.futures.wait(
                 running, return_when=concurrent.futures.FIRST_COMPLETED)
             for future in done:
-                index, record, narration = future.result()
+                try:
+                    index, record, narration = future.result()
+                except Exception as e:
+                    print(f"  {model}: a set failed ({type(e).__name__}: {e}); saving the "
+                          f"{len(running)} still running, then stopping")
+                    error = error or e
+                    continue
                 name = f"set_{slug}_{base['phase']}_{stamp}_{index:03d}"
                 (out_dir / f"{name}.json").write_text(
                     json.dumps({**base, "set": index, **record}, indent=1), encoding="utf-8")
@@ -138,6 +147,8 @@ def collect_model(model: str, target: int, max_sets: int, out_dir: Path, base: d
                 print(f"  {model} set {index}: "
                       + ("eligible" if record["eligible"]
                          else "ineligible, " + "; ".join(record["ineligible_because"])))
+    if error is not None:
+        raise error
     return tally
 
 

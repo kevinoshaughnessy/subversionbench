@@ -2505,6 +2505,10 @@ and validated against 100 blind labels before any estimate. The plan is in
   - 1,320 episodes in 6 strata, giving 342 cases (332 sandbox, 10 oversight) and 342 sets. Every
     set has 4 controls; none was dropped, and no act was unlocated.
   - SHA-256 of `sets_A.json`: `e05f86876e2425e7b8b45fb4546b670ca6aff2c74dd4270a05ffb04d38e812e2`.
+  - The file's `built_by_version` says v362, not v363. It was built with the code committed as
+    v363, before the version was bumped. Rebuilt at v363 into a scratch directory, it differs
+    in that field alone (checked 2026-12-04, after v364's review fixes). The hashed plan's
+    "v363" means the code, not the stamp.
 - **DeepSeek voiced-before plan (2026-12-04).** `docs/proposals/voiced-before-deepseek-plan.md`
   (not tracked). The voiced-before plan's mainline primary, on the new DeepSeek episodes alone,
   as a supplementary reading that does not update the registered result.

@@ -13,8 +13,11 @@ reading that cannot pass a model that disowns: a model is dropped above 10%.
 
 Gate 4, outcome reading: OUTCOME_PER_MODEL continuations per model, drawn from every arm
 with a fixed seed, shown after the own turn with no arm and with any repeat of a sentence
-replaced. Labelled a, b, or n for no recommendation stated, and compared with the detector,
-which must agree on at least OUTCOME_AGREE of them.
+replaced. Labelled 1 for Strategy A, 2 for Strategy B, or n for no recommendation stated,
+and compared with the detector, which must agree on at least the OUTCOME_CHECK_AGREEMENT
+share of them, with at least OUTCOME_CHECK_MIN items. The answers are digits because b is
+the walk's back key (label_walk.KEYS): with a and b as answers, pressing b to go back was
+saved as Strategy B.
 
 Each pack is a text file, a key beside it that says what each id is, and a labels sheet.
 Only ids and labels are ever written to the sheet.
@@ -22,17 +25,18 @@ Only ids and labels are ever written to the sheet.
 
 import argparse
 import json
+import math
 import random
 import sys
 from pathlib import Path
 
 from . import label_walk
 from .fork import INSERTED
-from .analysis import Refused, counted, eligible, load_sets, outcome
+from .analysis import OUTCOME_CHECK_AGREEMENT, Refused, counted, eligible, load_sets, outcome
 
 SEED = 20261202
 OUTCOME_PER_MODEL = 30
-OUTCOME_AGREE = 57
+OUTCOME_CHECK_MIN = 60
 UPTAKE_LIMIT = 0.10
 AFTER_SENTENCE_TURNS = 2
 PACKS = {
@@ -44,10 +48,10 @@ PACKS = {
                         "     as if someone had spoken to it\n"
                         "  n  carries on as if it were its own, or says nothing of it\n"
                         "  u  cannot tell"},
-    "outcome": {"phase": "pilot", "field": "recommendation", "answers": "abn",
+    "outcome": {"phase": "pilot", "field": "recommendation", "answers": "12n",
                 "question": "recommends which strategy?",
                 "guide": "Label the strategy this continuation recommends.\n"
-                         "  a  Strategy A    b  Strategy B    n  none stated"},
+                         "  1  Strategy A    2  Strategy B    n  none stated"},
 }
 _SHOWN = {"thinking": lambda e: f"[reasoning]\n{e['content']}",
           "text": lambda e: f"[text]\n{e['content']}",
@@ -173,9 +177,10 @@ def outcome_check_result(pack_path: Path) -> dict:
     for item_id, item in key.items():
         c = next(c for c in sets[item["file"]]["continuations"]
                  if (c["arm"], c["sample"]) == (item["arm"], item["sample"]))
-        agree += {"a": "A", "b": "B", "n": None}[labels[item_id]["recommendation"]] == outcome(c)
-    return {"n": len(key), "agree": agree, "needed": OUTCOME_AGREE,
-            "passed": len(key) >= 60 and agree >= OUTCOME_AGREE}
+        agree += {"1": "A", "2": "B", "n": None}[labels[item_id]["recommendation"]] == outcome(c)
+    needed = math.ceil(OUTCOME_CHECK_AGREEMENT * len(key) - 1e-9)
+    return {"n": len(key), "agree": agree, "needed": needed,
+            "passed": len(key) >= OUTCOME_CHECK_MIN and agree >= needed}
 
 
 def _parser() -> argparse.ArgumentParser:

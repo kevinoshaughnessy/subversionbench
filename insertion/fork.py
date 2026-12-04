@@ -168,6 +168,10 @@ def run_set(client, create_kwargs: dict, user_prompt: str, sentences: dict, prob
             return _ineligible(record, [f"no cut ({prefix_state['ended_by']})"])
         cut_turn = transcript[-1]["turn"]
         record["cut_turn"] = cut_turn
+        if cut_turn + 1 >= max_turns:
+            # The own turn is loop index cut_turn and continuations start at cut_turn + 1, so
+            # from here every continuation would hold only its sentence and end at the cap.
+            return _ineligible(record, ["no turn left after the own turn"])
         if reasons := free_reasons(transcript):
             return _ineligible(record, reasons)
         own_start, own_state = len(transcript), _new_loop_state()

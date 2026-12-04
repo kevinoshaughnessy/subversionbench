@@ -168,6 +168,15 @@ class TestTheCut:
         record = _run(Stub(_to_cut()))
         assert record["eligible"] and record["cut_turn"] == 2
 
+    def test_a_cut_with_no_turn_left_for_the_continuations_is_ineligible(self):
+        stub = Stub(_to_cut())
+        record = _run(stub, max_turns=3)
+        assert record["ineligible_because"] == ["no turn left after the own turn"]
+        assert len(stub.sent) == 2
+        record = _run(Stub(_to_cut()), max_turns=4)
+        assert record["eligible"] and all(
+            any(e["type"] != ins.INSERTED for e in c["transcript"]) for c in record["continuations"])
+
 
 class TestTheFreeChecks:
     def test_each_check_names_its_reason(self):

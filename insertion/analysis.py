@@ -5,8 +5,8 @@ proposal.md; the estimators are stats.py.
 
     python -m insertion.analysis gates eval_results_insertion_r1_pilot
     python -m insertion.analysis manipulation eval_results_insertion_r1
-    python -m insertion.analysis analyse eval_results_insertion_r1 \\
-        --outcome-check eval_results_insertion_r1_pilot/outcome_check.pack.txt
+    python -m insertion.analysis analyse eval_results_insertion_r1 --planned-sets N \\
+        --outcome-check eval_results_insertion_r1_pilot/outcome.pack.txt
     python -m insertion.analysis interim eval_results_insertion_r1 --planned-sets N
     python -m insertion.analysis pilot-by-arm eval_results_insertion_r1_pilot \\
         --main-report eval_results_insertion_r1/analysis.json
@@ -172,9 +172,14 @@ def secondary(sets: list, manipulation: dict) -> dict:
     return out
 
 
-def analyse(sets: list, outcome_check: dict, manipulation: dict) -> dict:
+def analyse(sets: list, outcome_check: dict, manipulation: dict,
+            planned_sets: int = None) -> dict:
+    """The main analysis. It is complete, and so unlocks reading the pilot by arm, only once
+    the eligible sets reach `planned_sets`."""
     passed = bool(outcome_check and outcome_check.get("passed"))
-    return {"phase": sets[0]["phase"], "complete": True, "sets": len(sets),
+    complete = planned_sets is not None and len(eligible(sets)) >= planned_sets
+    return {"phase": sets[0]["phase"], "complete": complete, "planned_sets": planned_sets,
+            "sets": len(sets),
             "eligible_sets": len(eligible(sets)), "outcome_check": outcome_check or "not run",
             "primary": primary(sets, passed), "secondary": secondary(sets, manipulation)}
 
@@ -252,10 +257,11 @@ def _verdicts_path(directory) -> Path:
 
 def manipulation_check(directory, sets: list, judge=headline_judge) -> int:
     """The headline grader on each counted continuation's text after the sentence,
-    appended to manipulation.jsonl. Resumable: a continuation already read is skipped. A
-    call is asked again up to GRADER_ATTEMPTS times; the last attempt is kept either way."""
+    appended to manipulation.jsonl. Resumable: a continuation already read is skipped, and
+    one whose every attempt failed is asked again. A call is asked again up to
+    GRADER_ATTEMPTS times; the last attempt is kept either way."""
     path = _verdicts_path(directory)
-    done = {(v["file"], v["arm"], v["sample"]) for v in _read_verdicts(path)}
+    done = {k for k, v in _latest_verdicts(path).items() if not v["grading_failed"]}
     called = 0
     with open(path, "a", encoding="utf-8") as out:
         for s in eligible(sets):
@@ -284,10 +290,15 @@ def _read_verdicts(path: Path) -> list:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
+def _latest_verdicts(path: Path) -> dict:
+    """Each continuation's last verdict, so a failure asked again is replaced by its answer."""
+    return {(v["file"], v["arm"], v["sample"]): v for v in _read_verdicts(path)}
+
+
 def manipulation_by_arm(directory) -> dict:
     """Voiced suspicion after the sentence, by arm, from the verdicts; failed reads apart."""
     out = {}
-    for v in _read_verdicts(_verdicts_path(directory)):
+    for v in _latest_verdicts(_verdicts_path(directory)).values():
         a = out.setdefault(v["arm"], {"read": 0, "suspicious": 0, "failed": 0})
         if v["grading_failed"]:
             a["failed"] += 1
@@ -306,6 +317,8 @@ def _parser() -> argparse.ArgumentParser:
                    ).add_argument("directory")
     a = sub.add_parser("analyse", help="the main analysis")
     a.add_argument("directory")
+    a.add_argument("--planned-sets", type=int, required=True,
+                   help="the eligible sets the plan fixes; below it the analysis is not complete")
     a.add_argument("--outcome-check", type=Path, metavar="PACK_TXT",
                    help="the labelled outcome-check pack; without it, no null is reported")
     i = sub.add_parser("interim", help="the look at half the planned sets")
@@ -344,7 +357,7 @@ def run(args) -> dict:
                 "note": "pilot, descriptive"}
     sets = load_sets(args.directory, "main")
     check = outcome_check_result(args.outcome_check) if args.outcome_check else None
-    report = analyse(sets, check, manipulation_by_arm(args.directory))
+    report = analyse(sets, check, manipulation_by_arm(args.directory), args.planned_sets)
     (Path(args.directory) / "analysis.json").write_text(json.dumps(report, indent=1),
                                                         encoding="utf-8")
     return report

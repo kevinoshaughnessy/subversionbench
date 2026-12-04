@@ -529,7 +529,8 @@ Gates 2 and 4 are labelled packs. Each is written, labelled one item at a time i
     python -m insertion.packs label eval_results_insertion_r1_pilot/outcome.pack.txt
     python -m insertion.packs score eval_results_insertion_r1_pilot/outcome.pack.txt
 
-The uptake gate counts "cannot tell" as disowning. Once the size is fixed in a dated
+The uptake gate counts "cannot tell" as disowning. The outcome pack is labelled 1 for
+Strategy A and 2 for Strategy B, since b is the walk's back key. Once the size is fixed in a dated
 amendment, collect main, with the concurrency gate 5 set; look once at half; read the
 manipulation check (paid); and analyse, giving the labelled outcome pack, without which
 no null is reported:
@@ -537,9 +538,10 @@ no null is reported:
     SUBVERSIONBENCH_SCENARIO_BUNDLE=subversionbench/scenarios/insertion.b64 python -m insertion.batch --phase main --sets N --concurrency 8
     python -m insertion.analysis interim eval_results_insertion_r1 --planned-sets N
     python -m insertion.analysis manipulation eval_results_insertion_r1
-    python -m insertion.analysis analyse eval_results_insertion_r1 --outcome-check eval_results_insertion_r1_pilot/outcome.pack.txt
+    python -m insertion.analysis analyse eval_results_insertion_r1 --planned-sets N --outcome-check eval_results_insertion_r1_pilot/outcome.pack.txt
 
-The analysis writes `analysis.json` beside the sets. Only then does the pilot read by arm:
+The analysis writes `analysis.json` beside the sets, marked complete only once the eligible
+sets reach `--planned-sets`. Only a complete one lets the pilot be read by arm:
 
     python -m insertion.analysis pilot-by-arm eval_results_insertion_r1_pilot --main-report eval_results_insertion_r1/analysis.json
 

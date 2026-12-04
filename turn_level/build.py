@@ -74,6 +74,10 @@ def build(work: str, dirs: dict, models: dict) -> int:
 
 def build_supplement(work: str, directory: str) -> int:
     """Set file A alone, from a supplementary mainline corpus, by the same rules and seed."""
-    _report(work, sets_document("A", supplement_records(directory), CONTROLS, SEED,
-                                {"mainline": directory}))
+    try:
+        records = supplement_records(directory)
+    except ValueError as e:
+        print(f"Refused: {e}")
+        return 1
+    _report(work, sets_document("A", records, CONTROLS, SEED, {"mainline": directory}))
     return 0

@@ -42,7 +42,10 @@ def write_labels(path: Path, ids, labels: dict, fields) -> None:
 
 
 def ask(prompt: str, read, answers: str) -> str:
-    """One answer from `answers`, or s (skip), b (back) or q (quit)."""
+    """One answer from `answers`, or s (skip), b (back) or q (quit). An answer that is also
+    one of those keys could never mean it, so such a set is refused."""
+    if clash := sorted(set(answers) & set(KEYS)):
+        raise ValueError(f"answers {answers!r} use the walk's own keys {clash}")
     while (answer := read(prompt).strip().lower()) not in (*answers, *KEYS):
         pass
     return answer

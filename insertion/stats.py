@@ -121,7 +121,7 @@ def required_per_arm(p: float, rho: float, margin: float = MARGIN,
                      level: float = 0.95) -> int:
     """Continuations per arm for the interval to fall within the margin with 80% power
     when the true difference is 0: 2 p (1 - p) (1 - rho) (z + z_power)^2 / margin^2.
-    525 at p = 0.5, rho = 0; 263 at rho = 0.5, as the plan's table says."""
+    526 at p = 0.5, rho = 0 (525.4, which the plan's table rounds to 525); 263 at rho = 0.5."""
     return math.ceil(2 * p * (1 - p) * (1 - rho) * (_z(level) + POWER_Z) ** 2 / margin ** 2)
 
 

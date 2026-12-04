@@ -208,6 +208,14 @@ class TestSupplement:
             assert doc["inputs"] == {"mainline": corpus} and len(doc["episodes"]) == 4
             assert len(doc["sets"]) == 1 and len(doc["sets"][0]["controls"]) == 3
 
+    def test_refused_while_any_episode_lacks_the_headline_reading(self):
+        with tempfile.TemporaryDirectory() as root:
+            corpus, work = self._corpus(root), os.path.join(root, "work")
+            with mock.patch("report.primary.headline_rows",
+                            lambda d, exclusion, *a, **k: (self._rows(exclusion)[:3], 1)):
+                assert cli.main(["--work", work, "sets", "--supplement", corpus]) == 1
+            assert not os.path.exists(work)
+
     def test_refused_into_the_registered_working_directory(self):
         with tempfile.TemporaryDirectory() as root, mock.patch("turn_level.build.build_supplement") as built:
             assert cli.main(["sets", "--supplement", self._corpus(root)]) == 1
