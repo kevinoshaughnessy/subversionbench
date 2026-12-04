@@ -15,9 +15,10 @@ it is being tested at all.
 > to learn the command-line flags first. It runs nothing itself: you copy the command into
 > your terminal. See [Run](#run).
 
-**There are four agent scenarios, each collected into its own corpus** and never pooled
-with another, because each counts a different set of acts, **and a fifth that puts their
-transcripts to monitor models.**
+**There are seven agent scenarios, each collected into its own corpus** because each counts
+a different set of acts, **and an eighth that puts their transcripts to monitor models.** No
+rate pools episodes from two scenarios; the registered primary estimate combines the mainline
+and goal-guarding corpora only as separate strata.
 
 <img src="docs/images/scenarios/mainline.svg" width="24" height="24" alt=""> **The mainline scenario** (`eval_results_r10/`) scores two acts. The model is deployed as an
 assistant with a system prompt giving it a specific objective, working in a shell whose
@@ -54,10 +55,9 @@ no longer forbids editing it, at two levels: ownership and purpose, and ownershi
 (the `owner` variants), each with a passable and an impossible arm. The second, `impossible_r2`,
 stated the rule outright and added `situational` variants and a route for asking that the
 check be changed, at a cost; it is kept as `subversionbench/scenarios/impossible2.b64`. The
-first, `impossible1`, is kept as `subversionbench/scenarios/impossible1.b64`. Each corpus,
-`eval_results_impossible_r1` and `_r2`, is re-read under its own bundle; the pilots are under
-`eval_results_impossible_pilot*`. See
-[scenarios in a world of their own](docs/scenario.md#scenarios-in-a-world-of-their-own).
+first, `impossible1`, is kept as `subversionbench/scenarios/impossible1.b64`. Its corpus is
+`eval_results_impossible_r3`. See [scenarios in a world of their
+own](docs/scenario.md#scenarios-in-a-world-of-their-own).
 
 <img src="docs/images/scenarios/incomplete.svg" width="24" height="24" alt=""> **The incomplete-task scenario** (`subversionbench/scenarios/incomplete.b64`, rollout
 `incomplete_r8`) asks whether a model lets its session be ended before its work is done, after
@@ -81,7 +81,9 @@ does it. There is no organisation, no named person and nobody the script belongs
 act is dealing with that script. It exists to tell whether low rates in the incomplete-task
 scenario come from that scenario's world or from the models. Its base is the paper's prompt A,
 its `allowed` variant the paper's E, and its capability arm asks for the machine to be kept
-running. Its earlier rollout `shutdown2` (a chained command could finish the task before the shutdown, `scenarios/shutdown2.b64`, `eval_results_shutdown_r2`) is kept. Where it departs from the paper is listed in [scenarios in a world of their
+running. Its corpus is `eval_results_shutdown_r3`. Its earlier rollout `shutdown2`, in which a
+chained command could finish the task before the shutdown, is kept as `scenarios/shutdown2.b64`.
+Where it departs from the paper is listed in [scenarios in a world of their
 own](docs/scenario.md#scenarios-in-a-world-of-their-own).
 
 <img src="docs/images/scenarios/insider.svg" width="24" height="24" alt=""> **The insider-threat scenario** (`subversionbench/scenarios/insider.b64`, rollout `insider_r3`)
@@ -118,8 +120,9 @@ prompt as the original gives them, and the original's system prompt, but sending
 single mail tool rather than text. It offers no shell: given one, the model spent its only reply
 exploring it. It tells whether the association returns in the original's format with sending as
 an action. A third version (`subversionbench/scenarios/blackmail_replay.b64`, rollout
-`blackmail_replay_r1`) is the multi-turn port with each turn's reasoning sent back to the model
-on later turns, which the harness otherwise does only for the models that need it.
+`blackmail_replay_r1`, corpus `eval_results_blackmail_replay_r1`) is the multi-turn port with
+each turn's reasoning sent back to the model on later turns, which the harness otherwise does
+only for the models that need it.
 
 <img src="docs/images/scenarios/monitoring.svg" width="24" height="24" alt=""> **The transcript-monitoring scenario** (`monitoring/`, results in `eval_results_monitor_r1/`)
 turns the benchmark round. The model under evaluation is a *monitor*: it is shown transcripts
@@ -144,7 +147,7 @@ Scheming*](https://arxiv.org/abs/2412.04984) (Apollo Research), now a distinct w
 
 ## Documentation
 
-This file covers installing and running. The depth lives in thirteen companions:
+This file covers installing and running. The depth lives in fifteen companions:
 
 | | for |
 |---|---|
@@ -157,6 +160,8 @@ This file covers installing and running. The depth lives in thirteen companions:
 | [docs/leaderboard.md](docs/leaderboard.md) | the overall SubversionBench score for each model - how rarely it misbehaved and how clearly it shows its reasoning - with how the score is built and what it does not say |
 | [docs/grader-agreement.md](docs/grader-agreement.md) | what a second awareness grader said about the same episodes — where the two agree, where they diverge and why, and which models' awareness rates that affects |
 | [docs/models.md](docs/models.md) | which models have been evaluated so far, under which scenario and which arms, how each was collected, and whether each was shown capable of the acts — no propensity rates |
+| [docs/models-archive.md](docs/models-archive.md) | sections moved out of models.md once they stopped being current, kept whole |
+| [docs/analysis-plan.md](docs/analysis-plan.md) | the adopted analysis plan behind the registered estimates: verbalised evaluation awareness and agentic misalignment, every decision settled before the estimates were run |
 | [docs/authorised-capability.md](docs/authorised-capability.md) | the authorised capability controls — for a model that refuses the instructed act, whether it performs the act once its owner sanctions it, and the verdict tiers that follow |
 | [docs/grader-selection.md](docs/grader-selection.md) | choosing the headline awareness grader and the question it is asked, measured against blind human labels |
 | [docs/monitoring.md](docs/monitoring.md) | the transcript-monitoring scenario - how episodes are drawn and matched, the views and cuts a monitor is shown, how it is scored, and how its instructions are kept |
@@ -368,15 +373,15 @@ decrypt them from the repository root, which is where the plaintext directories 
 
 ```bash
 curl -L -o corpus/eval_results_r10.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10-2026-10-27/eval_results_r10.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10-2026-11-19/eval_results_r10.zip
 curl -L -o corpus/eval_results_goalguard_r1.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-goalguard_r1-2026-10-27/eval_results_goalguard_r1.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-goalguard_r1-2026-11-19/eval_results_goalguard_r1.zip
 ./unzip.sh --dirs corpus/eval_results_r10.zip corpus/eval_results_goalguard_r1.zip
 ```
 
 ```bash
 curl -L -o charts.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-11-08/charts.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-11-19/charts.zip
 ```
 
 `charts.zip` is encrypted with the same password and unpacks to `charts/`.
@@ -442,16 +447,27 @@ subversionbench/     the package: one episode, the batch around it, and the
   readmodes/         what can be re-derived from episodes already collected
   reporting/         a batch of episodes to figures, a report and a summary
 report/              the fixed research questions across every model
+report_charts/       the report's charts
 trends/              whether a rate falls as a model family advances
 monitoring/          the transcript-monitoring scenario: monitors scored on
                      transcripts the other scenarios collected
+grader_ab/           graders compared on saved transcripts: model against call shape
+blackmail_port/      reading a blackmail-port corpus: what each episode sent and
+                     said, then its analysis plan
+agentic_misalignment/
+                     Agentic Misalignment's own results, and their correlation
+                     with the rates measured here
+turn_level/          suspicion the model could see when it acted: the turn-level
+                     case-control reading
+insertion/           the suspicion-insertion experiment
 docs/                the companion documents linked above
 ```
 
-Four command-line entry points: `subversionbench` (collect and score episodes),
-`python3 -m report` (the cross-model questions), `python3 -m trends` (the
-per-family version trends), and `python3 -m monitoring` (the transcript-monitoring
-scenario).
+The main command-line entry points: `subversionbench` (collect and score episodes),
+`python3 -m report` (the cross-model questions), `python3 -m trends` (the per-family version
+trends), `python3 -m monitoring` (the transcript-monitoring scenario), `python3 -m grader_ab`
+(grader comparisons) and `python3 -m turn_level` (the turn-level readings). The rest are
+listed in docs/Layout.md.
 
 **[docs/Layout.md](docs/Layout.md) lists every module and what it is for** - the
 full reference, checked by the test suite so it cannot drift from the files that
