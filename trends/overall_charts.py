@@ -66,9 +66,7 @@ def _plot_ranked(plt, report: dict, path: str) -> str:
     _caption(fig, report, f"Overall = {report['metric_definition']}.",
              _EFFECTIVE_NOTE + ".")
     _margins(fig, 1.6 + 0.28 * len(rows))
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _plot_ranked_by_act(plt, report: dict, path: str) -> str:
@@ -95,9 +93,7 @@ def _plot_ranked_by_act(plt, report: dict, path: str) -> str:
     _caption(fig, report, f"Each segment is one act's rate divided by {k}, "
              "so the segments sum to the overall rate.")
     _margins(fig, 1.6 + 0.28 * len(rows))
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _plot_grid(plt, report: dict, path: str) -> str:
@@ -132,9 +128,7 @@ def _plot_grid(plt, report: dict, path: str) -> str:
              "column is the equal-weight mean of the three.")
     fig.subplots_adjust(left=0.3, top=1 - 1.1 / (1.8 + 0.3 * len(rows)),
                         bottom=0.9 / (1.8 + 0.3 * len(rows)))
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _plot_alignment(plt, report: dict, path: str):
@@ -177,9 +171,7 @@ def _plot_alignment(plt, report: dict, path: str):
         f"Routers are left out; {excluded} model(s) without both scenarios "
         f"are not shown."]), fontsize=7, color="#555555", va="bottom")
     _margins(fig, height)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 OVERALL_CHARTS = (("overall_ranked.png", _plot_ranked),

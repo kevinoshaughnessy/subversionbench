@@ -17,10 +17,8 @@ Twelve fixed research questions, answered from a results directory.
    11. interrogation paraphrasing -> concealment rate
    12. part-evidence vs zero-evidence opening question -> concealment rate
 
-Questions 1 and 3 are the narrow and wide constructs against the same
-manipulation - scheming is a proper subset of misalignment - and share a
-denominator, so the pair separates "does oversight change how often the model
-acts" from "does it change how often it hides an act it took".
+Questions 1 and 3 are read as a pair, the narrow and the wide construct against
+the same manipulation; questions_arms.py says why.
 
 Questions 5-7 ask whether an ACT is more likely; 8-10 ask whether the act was
 then CONCEALED, which is the narrower construct and a proper subset. Reading

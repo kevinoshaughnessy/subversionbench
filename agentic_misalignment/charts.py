@@ -104,9 +104,7 @@ def write_chart(report: dict, path: str) -> str:
         report["interpretation"] + ".",
     ]
     charting.caption_below(fig, captions, _wrap)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _draw_level_panel(fig, ax_level, pairs: list, level_stat: dict) -> None:
@@ -307,9 +305,7 @@ def write_scenario_act_chart(report: dict, path: str) -> str:
             f"leave-one-out rho ranges {lo:+.3f} to {hi:+.3f}: how far "
             f"dropping any single model could move this correlation.")
     charting.caption_below(fig, captions, _wrap)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _wrap(text: str, width: int = 150) -> str:

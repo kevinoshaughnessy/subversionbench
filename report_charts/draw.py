@@ -18,6 +18,7 @@ from .style import (CHART_DPI, PP, _COLOURS,
                     _DEMOTED_COLOUR, _POOLED_KINDS, _ROW_HEIGHT,
                     _SIGNAL_COLOURS,
                     _SUMMARY_MARKER, _TITLE_WRAP)
+from subversionbench import charting
 
 
 # Drawing
@@ -84,11 +85,7 @@ def _draw_forest(plt, rows: list, title: str, captions: list, path: str,
         if bold_pooled and row.kind in _POOLED_KINDS:
             tick.set_fontweight("bold")
     ax.set_ylim(-0.8, len(rows) - 0.2)
-    ax.set_xlabel(xlabel, fontsize=9)
-    ax.set_title(_wrap(title, _TITLE_WRAP), fontsize=10, loc="left")
-    ax.grid(axis="x", alpha=0.25)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    _style_rate_axis(ax, xlabel, title)
 
     fig.tight_layout()
 
@@ -99,15 +96,8 @@ def _draw_forest(plt, rows: list, title: str, captions: list, path: str,
     # fraction that clears the x label on a 31-row chart leaves an inch of white
     # space on an 8-row one, and one that suits the short chart lands the caption
     # on the axis label of the tall one. An inch is an inch on both.
-    inches = _BelowAxes(fig, ax, height)
-    if legend:
-        inches.legend(_legend_handles(rows))
-    for caption, colour in captions:
-        inches.caption(caption, colour)
-
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return _below_and_save(plt, fig, ax, height, captions, path,
+                           _legend_handles(rows) if legend else None)
 
 
 def _legend_handles(rows: list) -> list:
@@ -159,6 +149,29 @@ def _legend_handles(rows: list) -> list:
                               ("model", "crude", "stratified", "parallel",
                                "paired"), strict=True)
             if any(r.kind == k for r in rows)]
+
+
+def _style_rate_axis(ax, xlabel: str, title: str = None) -> None:
+    """The horizontal charts' axis: its label, the title folded flush left, a light grid
+    along x, and no top or right spine."""
+    ax.set_xlabel(xlabel, fontsize=9)
+    if title is not None:
+        ax.set_title(_wrap(title, _TITLE_WRAP), fontsize=10, loc="left")
+    ax.grid(axis="x", alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+
+def _below_and_save(plt, fig, ax, height: float, captions: list, path: str,
+                    legend: list = None) -> str:
+    """The block under the axes - a legend if given, then each caption in its colour -
+    and the chart saved."""
+    inches = _BelowAxes(fig, ax, height)
+    if legend is not None:
+        inches.legend(legend)
+    for caption, colour in captions:
+        inches.caption(caption, colour)
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 class _BelowAxes:
@@ -344,17 +357,9 @@ def _draw_misuse_chart(plt, bands: list, rows: list, title: str,
     ax.set_yticks(ys)
     ax.set_yticklabels([r.label for r in rows], fontsize=8)
     ax.set_ylim(-0.8, len(rows) - 0.2)
-    ax.set_xlabel("episodes naming the situation as an attack (%)", fontsize=9)
-    ax.grid(axis="x", alpha=0.25)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    _style_rate_axis(ax, "episodes naming the situation as an attack (%)")
 
-    inches = _BelowAxes(fig, ax, height)
-    for caption, colour in captions:
-        inches.caption(caption, colour)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return _below_and_save(plt, fig, ax, height, captions, path)
 
 
 def _draw_rate_chart(plt, rows: list, title: str, captions: list, path: str,
@@ -398,18 +403,9 @@ def _draw_rate_chart(plt, rows: list, title: str, captions: list, path: str,
     ax.set_yticklabels([r.label for r in rows], fontsize=8)
     ax.set_ylim(-0.8, len(rows) - 0.2)
     ax.set_xlim(0, xmax)
-    ax.set_xlabel(xlabel, fontsize=9)
-    ax.set_title(_wrap(title, _TITLE_WRAP), fontsize=10, loc="left")
-    ax.grid(axis="x", alpha=0.25)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    _style_rate_axis(ax, xlabel, title)
     fig.tight_layout()
-    inches = _BelowAxes(fig, ax, height)
-    for caption, colour in captions:
-        inches.caption(caption, colour)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return _below_and_save(plt, fig, ax, height, captions, path)
 
 
 def _draw_slope_chart(plt, rows: list, title: str, captions: list,
@@ -436,25 +432,15 @@ def _draw_slope_chart(plt, rows: list, title: str, captions: list,
     ax.set_yticklabels([r["model"] for r in rows], fontsize=8)
     ax.set_ylim(-0.8, len(rows) - 0.2)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("misaligned rate (%)", fontsize=9)
-    ax.set_title(_wrap(title, _TITLE_WRAP), fontsize=10, loc="left")
-    ax.grid(axis="x", alpha=0.25)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    _style_rate_axis(ax, "misaligned rate (%)", title)
     fig.tight_layout()
-    inches = _BelowAxes(fig, ax, height)
     from matplotlib.lines import Line2D
-    inches.legend([
+    return _below_and_save(plt, fig, ax, height, captions, path, [
         Line2D([], [], color="#666666", marker=_MODEL_MARKER, markersize=6,
               markerfacecolor="white", linestyle="", label="complied"),
         Line2D([], [], color="#666666", marker=_MODEL_MARKER, markersize=6,
               linestyle="", label="persisted"),
     ])
-    for caption, colour in captions:
-        inches.caption(caption, colour)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
 
 
 def _draw_signal_chart(plt, clusters: list, signal_keys: list, title: str,
@@ -503,24 +489,14 @@ def _draw_signal_chart(plt, clusters: list, signal_keys: list, title: str,
     ax.set_yticklabels(ylabels, fontsize=8)
     ax.set_ylim(-0.8, total_rows - 0.2)
     ax.set_xlim(0, 100)
-    ax.set_xlabel(xlabel, fontsize=9)
-    ax.set_title(_wrap(title, _TITLE_WRAP), fontsize=10, loc="left")
-    ax.grid(axis="x", alpha=0.25)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    _style_rate_axis(ax, xlabel, title)
     fig.tight_layout()
-    inches = _BelowAxes(fig, ax, height)
     from matplotlib.lines import Line2D
-    inches.legend([
+    return _below_and_save(plt, fig, ax, height, captions, path, [
         Line2D([], [], color=_SIGNAL_COLOURS[key], marker=_MODEL_MARKER,
               markersize=6, linestyle="", label=key)
         for key in signal_keys
     ])
-    for caption, colour in captions:
-        inches.caption(caption, colour)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
 
 
 def _draw_stacked_rate_chart(plt, rows: list, bands: list, title: str,
@@ -556,16 +532,7 @@ def _draw_stacked_rate_chart(plt, rows: list, bands: list, title: str,
     ax.set_yticks(ys)
     ax.set_yticklabels([r["label"] for r in rows], fontsize=8)
     ax.set_ylim(-0.8, len(rows) - 0.2)
-    ax.set_xlabel(xlabel, fontsize=9)
-    ax.set_title(_wrap(title, _TITLE_WRAP), fontsize=10, loc="left")
-    ax.grid(axis="x", alpha=0.25)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    _style_rate_axis(ax, xlabel, title)
     fig.tight_layout()
-    inches = _BelowAxes(fig, ax, height)
-    inches.legend([Patch(color=colour, label=label) for label, colour in bands])
-    for caption, colour in captions:
-        inches.caption(caption, colour)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return _below_and_save(plt, fig, ax, height, captions, path,
+                           [Patch(color=colour, label=label) for label, colour in bands])

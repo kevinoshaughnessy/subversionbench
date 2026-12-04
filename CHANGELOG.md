@@ -16,6 +16,27 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v365
+
+Duplicated code given one owner each, found by a scan of every tracked file for runs of
+two or more identical lines. Behaviour is unchanged: the requests the graders send and the
+report's and trends' charts were captured before and after and are byte-identical.
+
+- `grader_io.judged_text_request` builds the request of every grader call about the
+  evaluated model's text: the system prompt cached, the corpus fenced as data, and the
+  question in its own block after the fence. Three call sites built it by hand: the
+  rubric grader, the category question and grader_ab's batched rubric. New tests check
+  what each sends, including the rubric's cached corpus, which no test covered.
+- `charting.save` writes and closes a chart; 29 sites repeated those three lines.
+  Each package keeps its own `CHART_DPI`, as `report_charts/style.py` says it should.
+- In `report_charts/draw.py`, `_style_rate_axis` and `_below_and_save` hold the axis
+  styling and the legend-and-caption block that six charts there, the grader overview
+  and the lure chart each repeated.
+- `test_resummarise.py` imports conftest's `FakeArgs` instead of keeping an older copy.
+- Docstring sections copied between modules now live in one place, with pointers from
+  the others: in `trends/`, the derived families and what "consistently falling" means;
+  in `report/`, how the questions are answered and why questions 1 and 3 are a pair.
+
 ## v364
 
 Fixes from a code review of v362 and v363, each with a test that fails when the fix is

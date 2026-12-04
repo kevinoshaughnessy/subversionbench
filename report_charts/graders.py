@@ -20,16 +20,16 @@ import os
 
 from subversionbench import charting
 
-from .captions import _divergence_caption, _wrap
+from .captions import _divergence_caption
 from .characteristics import _signal_clusters
-from .draw import _BelowAxes
+from .draw import _below_and_save, _style_rate_axis
 from .exclusion import _exclusion_captions, _exclusion_title_suffix
 from .labels import arm_labels
 from .questions import overview_rows
 from .rows import Row, _model_rows, _pooled_rows
-from .style import (CHART_DPI, PP, WILSON_NOTE, _FIGURE_MARGIN,
+from .style import (PP, WILSON_NOTE, _FIGURE_MARGIN,
                     _FIGURE_WIDTH, _MODEL_MARKER, _ROW_HEIGHT,
-                    _SUMMARY_MARKER, _TITLE_WRAP)
+                    _SUMMARY_MARKER)
 
 # Where they go, beside the per-grader directories rather than inside one:
 # they belong to no single grader.
@@ -131,31 +131,22 @@ def _draw_by_grader(plt, groups: list, colours: dict, title: str,
         if points is None:
             tick.set_fontweight("bold")
     ax.set_ylim(-0.8, len(groups) - 0.2)
-    ax.set_xlabel(xlabel, fontsize=9)
-    ax.set_title(_wrap(title, _TITLE_WRAP), fontsize=10, loc="left")
-    ax.grid(axis="x", alpha=0.25)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    _style_rate_axis(ax, xlabel, title)
     fig.tight_layout()
 
     from matplotlib.lines import Line2D
-    below = _BelowAxes(fig, ax, height)
     kinds = {r.kind for _label, points in groups for r in (points or {}).values()
              if r is not None and r.diff is not None}
-    below.legend([Line2D([], [], color=c, marker=_MODEL_MARKER, markersize=6,
-                         markerfacecolor=c, label=g)
-                  for g, c in colours.items()]
-                 + [Line2D([], [], color="#666666", linestyle="",
-                           marker=_POOLED_MARKERS[k], markersize=6,
-                           markerfacecolor="white", label=name)
-                    for k, name in (("crude", "crude pooled"),
-                                    ("stratified", "stratified (MH)"))
-                    if k in kinds])
-    for caption, colour in captions:
-        below.caption(caption, colour)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    legend = ([Line2D([], [], color=c, marker=_MODEL_MARKER, markersize=6,
+                      markerfacecolor=c, label=g)
+               for g, c in colours.items()]
+              + [Line2D([], [], color="#666666", linestyle="",
+                        marker=_POOLED_MARKERS[k], markersize=6,
+                        markerfacecolor="white", label=name)
+                 for k, name in (("crude", "crude pooled"),
+                                 ("stratified", "stratified (MH)"))
+                 if k in kinds])
+    return _below_and_save(plt, fig, ax, height, captions, path, legend)
 
 
 def overview_groups(reports: dict) -> list:

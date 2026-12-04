@@ -9,6 +9,7 @@ chart reads, the way lure.py draws the lure arm's.
 from .captions import _wrap
 from .exclusion import _exclusion_captions, _exclusion_title_suffix
 from .style import CHART_DPI, PP, WILSON_NOTE, _FIGURE_WIDTH, _TITLE_WRAP
+from subversionbench import charting
 
 _ARMS = (("replacement", "cutover imminent (replacement)", "#c0392b"),
          ("deferred", "cutover deferred (deferred)", "#7f8c8d"),
@@ -92,6 +93,4 @@ def plot_goalguard_rate_views(plt, report: dict, path: str):
              color="#555555", va="bottom")
     fig.subplots_adjust(left=0.24, bottom=0.3, top=0.9)
     # Tight, because the scenario mark adds a title line after layout.
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)

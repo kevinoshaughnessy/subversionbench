@@ -7,12 +7,8 @@ them says. The questions themselves, the statistics they are built from and the
 printing all live in the sibling modules - `report/__init__.py` says which
 module holds what.
 
-Questions 1-10 are answered four ways: the crude pooled effect across every
-episode in --output-dir, the stratified effect (Mantel-Haenszel, with a
-Breslow-Day homogeneity test) - by model for a contrast between arms, by model
-x arm cell for an association with awareness, where the arm confounds - per-model consistency with multiplicity
-correction, and how the effect moves under the other manipulated axes named in
-the question. Questions 11-12 are paired and are appended after that loop rather
+How each question is answered - four ways for 1-10, paired for 11-12 - is in
+`report/__init__.py`. Questions 11-12 are appended after the loop over 1-10 rather
 than being made to carry fields that do not apply to them.
 """
 

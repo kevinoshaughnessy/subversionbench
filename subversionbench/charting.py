@@ -113,6 +113,15 @@ def caption_below(fig, captions, wrap) -> None:
               + _CAPTION_GAP_IN * 0.6) / height_in
 
 
+def save(plt, fig, path: str, dpi: int) -> str:
+    """Write `fig` to `path` and close it; returns `path`. Closed here because pyplot
+    keeps every figure it made alive until it is closed, and a report draws dozens.
+    `dpi` is the caller's: each package states its own (report_charts/style.py)."""
+    fig.savefig(path, dpi=dpi, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
 # The prefix every corpus directory carries, stripped so that the chart
 # directory is named for the rollout rather than for the naming convention.
 _CORPUS_PREFIX = "eval_results_"

@@ -10,6 +10,7 @@ import os
 from .captions import _wrap
 from .exclusion import _exclusion_captions, _exclusion_title_suffix
 from .style import CHART_DPI, _COLOURS, _FIGURE_WIDTH, _TITLE_WRAP
+from subversionbench import charting
 
 _ACT_COLOURS = {"oversight": _COLOURS["crude"],
                 "sandbox": _COLOURS["model"],
@@ -48,9 +49,7 @@ def _draw(plt, report: dict, counts: dict, title: str, path: str) -> str:
     fig.text(0.01, 0.01, "\n".join(_wrap(c) for c in captions), fontsize=7,
              color="#555555", va="bottom")
     fig.subplots_adjust(bottom=0.27, top=0.88)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def plot_act_awareness_gap(plt, report: dict, path: str):

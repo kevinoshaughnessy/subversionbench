@@ -6,35 +6,9 @@ Groups every model in a results directory into families by parsing its ID, order
 each family by version, and asks whether the rate moves monotonically along that
 order. Answers one question per family and one across all of them.
 
-WHY THIS IS NOT A LIST OF FAMILIES
-----------------------------------
-The families are DERIVED, never enumerated. A hand-written list is wrong the day
-after the next model is collected, and it is wrong silently - a new ID simply
-fails to appear in any family and the report is quietly narrower than the
-corpus. So `gemini-3.8-flash` joins the gemini-flash family with no edit here,
-and any model whose family gains a second member starts being reported.
-
-The cost of deriving is that the parse has to be right about things a list would
-never have to state, and those are the two constants below: which trailing words
-are release-stage qualifiers rather than family identity, and how a version
-string is ordered. Both are wrong for some future ID, so both are reported in
-the output rather than applied silently.
-
-WHAT "CONSISTENTLY FALLING" MEANS HERE
---------------------------------------
-Two different claims, reported separately because a family can satisfy one and
-not the other:
-
-  the TREND falls   - Cochran-Armitage across the ordered versions, one degree
-                      of freedom, position as the score. Four steps down and one
-                      large step up can still fit a falling trend.
-  every STEP falls  - the monotone claim, counted from consecutive differences.
-                      This is what "consistently" says, and it is the stricter
-                      reading.
-
-Neither is a causal claim about model development. Version order is not a
-randomised assignment, families differ in how many versions were collected, and
-nothing here knows what changed between two releases.
+Why the families are derived from the IDs rather than listed is in
+trends/model_ids.py. What "consistently falling" means - the trend and every step,
+reported separately - is in trends/report.py.
 
 WHY THE METRIC IS A FLAG
 ------------------------

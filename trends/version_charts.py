@@ -13,6 +13,7 @@ from .chart_geometry import (_label_layout, _lower_error, _point_label,
 from .chart_style import (CHART_DPI, WILSON_NOTE, WILSON_NOTE_WITH_BRACKETS,
                           _family_colours, axis_label)
 from .metrics import AWARENESS_METRICS
+from subversionbench import charting
 
 
 def _plot_family(plt, family: dict, metric_label: str, den_label: str,
@@ -89,9 +90,7 @@ def _plot_family(plt, family: dict, metric_label: str, den_label: str,
                     va="top", color="#555555")
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _plot_all_families(plt, report: dict, path: str) -> str:
@@ -184,6 +183,4 @@ def _plot_all_families(plt, report: dict, path: str) -> str:
                                 "--version-style",
                 transform=ax.transAxes, fontsize=8, va="top", color="#b34700")
     fig.tight_layout()
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
