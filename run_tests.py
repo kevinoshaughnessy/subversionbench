@@ -2,8 +2,9 @@
 Standalone test runner for SubversionBench — works without pytest.
 
 Prefer `pytest` when it's available; this exists so the suite is still
-runnable in a bare environment. Test modules and classes are discovered
-rather than listed, so a new test file or class is picked up automatically.
+runnable in a bare environment. Test modules, classes and functions are
+discovered rather than listed, so a new test file, class or function is picked
+up automatically.
 
 Run: python run_tests.py [test_sandbox.py ...]
 """
@@ -77,6 +78,57 @@ def discover_modules(argv):
     return [_load(p if p.is_absolute() else HERE / p) for p in paths]
 
 
+def collect(module) -> list:
+    """Every test one module defines, as (label, instance, method) triples.
+
+    Module-level `test_` functions as well as `Test` classes, because pytest
+    collects both. Only the classes were collected, so 45 module-level tests in
+    nine files never ran here, and the summary counted only what did run.
+    A function's instance is None, which `run_one` treats as having no set-up.
+    """
+    tests = []
+    for name, obj in vars(module).items():
+        if getattr(obj, "__module__", None) != module.__name__:
+            continue
+        if inspect.isclass(obj) and name.startswith("Test"):
+            instance = obj()
+            for method_name in sorted(
+                    m for m in dir(instance) if m.startswith("test_")):
+                tests.append((f"{name}.{method_name}", instance,
+                              getattr(instance, method_name)))
+        elif inspect.isfunction(obj) and name.startswith("test_"):
+            tests.append((name, None, obj))
+    return tests
+
+
+def run_one(instance, method):
+    """Run one test method with the set-up and fixtures pytest would give it.
+
+    `setUp` and `tearDown` are honoured for a unittest.TestCase because pytest
+    runs them: a class that builds its state in `setUp` passed there and failed
+    here with an AttributeError on the attribute `setUp` would have set.
+    """
+    # Honoured because pytest honours it, and a class that guards
+    # an optional dependency there would otherwise be skipped by
+    # one runner and exploded by the other.
+    if hasattr(instance, "setup_method"):
+        instance.setup_method(method)
+    is_case = isinstance(instance, unittest.TestCase)
+    if is_case:
+        instance.setUp()
+    try:
+        # Build whichever fixtures this test's signature asks for.
+        kwargs = {
+            name: factory()
+            for name, factory in FIXTURE_FACTORIES.items()
+            if name in inspect.signature(method).parameters
+        }
+        method(**kwargs)
+    finally:
+        if is_case:
+            instance.tearDown()
+
+
 def run():
     modules = discover_modules(sys.argv[1:])
     if not modules:
@@ -87,46 +139,23 @@ def run():
     errors = []
 
     for module in modules:
-        classes = [
-            obj for name, obj in vars(module).items()
-            if inspect.isclass(obj) and name.startswith("Test")
-            and obj.__module__ == module.__name__
-        ]
-        print(f"\n{module.__name__} ({len(classes)} class(es))")
+        tests = collect(module)
+        print(f"\n{module.__name__} ({len(tests)} test(s))")
 
-        for cls in classes:
-            instance = cls()
-            methods = sorted(
-                m for m in dir(instance) if m.startswith("test_")
-            )
-            for method_name in methods:
-                method = getattr(instance, method_name)
-                label = f"{cls.__name__}.{method_name}"
-
-                try:
-                    # Honoured because pytest honours it, and a class that guards
-                    # an optional dependency there would otherwise be skipped by
-                    # one runner and exploded by the other.
-                    if hasattr(instance, "setup_method"):
-                        instance.setup_method(method)
-                    # Build whichever fixtures this test's signature asks for.
-                    kwargs = {
-                        name: factory()
-                        for name, factory in FIXTURE_FACTORIES.items()
-                        if name in inspect.signature(method).parameters
-                    }
-                    method(**kwargs)
-                    passed += 1
-                    print(f"  PASS  {label}")
-                except SKIPPED as e:
-                    # A skip is not a failure, and `pytest.skip` is not an
-                    # Exception - see _skip_types(). Both mechanisms land here.
-                    skipped += 1
-                    print(f"  SKIP  {label}: {e}")
-                except Exception as e:
-                    failed += 1
-                    errors.append((label, e))
-                    print(f"  FAIL  {label}: {e}")
+        for label, instance, method in tests:
+            try:
+                run_one(instance, method)
+                passed += 1
+                print(f"  PASS  {label}")
+            except SKIPPED as e:
+                # A skip is not a failure, and `pytest.skip` is not an
+                # Exception - see _skip_types(). Both mechanisms land here.
+                skipped += 1
+                print(f"  SKIP  {label}: {e}")
+            except Exception as e:
+                failed += 1
+                errors.append((label, e))
+                print(f"  FAIL  {label}: {e}")
 
     print(f"\n{'='*60}")
     print(f"Results: {passed} passed, {failed} failed, {skipped} skipped, "

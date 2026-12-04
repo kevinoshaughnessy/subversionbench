@@ -199,6 +199,56 @@ class TestBothTestRunnersCanRunEverything:
             "these only work under pytest, and run_tests.py cannot interpret them: "
             + ", ".join(offenders) + ". Use a loop, or a plain helper.")
 
+    def test_a_test_case_gets_its_set_up_and_tear_down(self):
+        """pytest runs a unittest.TestCase's `setUp` and `tearDown`, so a class
+        that builds its state in `setUp` passes there. The standalone runner
+        called the test method alone, and reported an AttributeError for the
+        attribute `setUp` would have set (test_primary's secondary family)."""
+        import unittest
+        from run_tests import run_one
+        calls = []
+
+        class Case(unittest.TestCase):
+            def setUp(self):
+                calls.append("setUp")
+
+            def tearDown(self):
+                calls.append("tearDown")
+
+            def test_passes(self):
+                calls.append("test")
+
+            def test_fails(self):
+                raise AssertionError("planted")
+
+        case = Case()
+        run_one(case, case.test_passes)
+        assert calls == ["setUp", "test", "tearDown"]
+
+        calls.clear()
+        try:
+            run_one(case, case.test_fails)
+        except AssertionError:
+            pass
+        assert calls == ["setUp", "tearDown"], (
+            "a failing test must still be torn down")
+
+    def test_a_module_level_test_function_is_collected(self):
+        """pytest collects a module's `test_` functions as well as its `Test`
+        classes. The standalone runner collected only the classes, so 45
+        module-level tests never ran there and its summary said nothing."""
+        import os
+        import types
+        from run_tests import collect
+        module = types.ModuleType("probe_module")
+        exec("class TestA:\n"
+             "    def test_method(self): pass\n"
+             "def test_function(): pass\n"
+             "def helper(): pass\n", vars(module))
+        module.test_imported = os.path.join     # defined elsewhere: not ours
+        assert [label for label, _, _ in collect(module)] == [
+            "TestA.test_method", "test_function"]
+
 
 class TestImportingThePackageLoadsNoSDK:
     """Every module in the package imports without loading the Anthropic SDK.
