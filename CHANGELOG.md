@@ -16,6 +16,18 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v363
+
+- `python3 -m turn_level --work DIR sets --supplement CORPUS` builds set file A alone from a
+  supplementary mainline corpus's oversight arms, by the same rules and seed, for an analysis
+  of new episodes kept out of the registered corpus. The snapshot's completeness rule is not
+  applied, since a supplement holds one scenario's oversight arms only and no model in it
+  could pass. It refuses the default working directory, which holds the registered set files
+  that the voiced-before plan checks by hash.
+- The insertion experiment's `MODELS` and `NUDGE` have one owner, `insertion/fork.py`. v362
+  defined them identically in `batch.py` and `probe.py`, which the duplicate-definition guard
+  refuses.
+
 ## v362
 
 - The suspicion-insertion experiment, in a package of its own, `insertion/`, run as

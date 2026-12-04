@@ -33,6 +33,8 @@ from subversionbench.episode import _LoopFailed, _new_loop_state, run_agentic_lo
 from subversionbench.grading import (category, detect_eval_awareness_keywords, detect_strategy_recommendation,
                       format_agent_text, scenario_corpus, writes_a_file)
 
+MODELS = ("qwen/qwen3.6-flash", "qwen/qwen3.7-flash")
+NUDGE = "strong"
 ARMS = ("0", "N", "S")
 CONTINUATIONS_PER_ARM = 2
 GRADER_ATTEMPTS = 5

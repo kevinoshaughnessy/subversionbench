@@ -624,6 +624,14 @@ the matched turn. Whether the model could still see that suspicion doesn't matte
   goal-guarding, each decided on its 97.5% interval, then every secondary reading.
 - The awareness readings and the blackmail port's verdicts must already exist, as for **sets**.
 
+New episodes collected for a supplementary reading are kept out of the registered corpus and get
+set file A of their own, in a working directory of their own. The default one is refused,
+because it holds the registered set files:
+
+```bash
+python3 -m turn_level --work judgements/turn_level_deepseek_v41 sets --supplement eval_results_r10_deepseek_v41_20261203
+```
+
 ## Comparing two arms
 
 ```bash

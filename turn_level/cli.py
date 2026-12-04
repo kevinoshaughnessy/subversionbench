@@ -2,6 +2,7 @@
 The steps, as subcommands of `python3 -m turn_level`, run from the repository root.
 
     python3 -m turn_level sets
+    python3 -m turn_level --work DIR sets --supplement CORPUS
     python3 -m turn_level judge
     python3 -m turn_level judge --run
     python3 -m turn_level pack
@@ -14,6 +15,7 @@ read them from there.
 """
 
 import argparse
+import os
 
 from . import DEFAULT_WORK_DIR
 
@@ -34,6 +36,9 @@ def _parser() -> argparse.ArgumentParser:
                       help="the replay corpus's harm and awareness verdicts (default BLACKMAIL_JUDGEMENTS)")
     sets.add_argument("--port-judgements", default=None,
                       help="the port corpus's harm and awareness verdicts (default BLACKMAIL_JUDGEMENTS)")
+    sets.add_argument("--supplement", metavar="DIR",
+                      help="build set file A alone from this supplementary mainline corpus's "
+                           "oversight arms, into a --work other than the default")
     judge = steps.add_parser("judge", help="judge the units; plan only without --run")
     judge.add_argument("--run", action="store_true", help="make the calls; without it, count them")
     judge.add_argument("--delay", type=float, default=30, help="seconds between launches (default 30)")
@@ -49,6 +54,12 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     a = _parser().parse_args(argv)
+    if a.step == "sets" and a.supplement:
+        if os.path.abspath(a.work) == os.path.abspath(DEFAULT_WORK_DIR):
+            print(f"Refused: {DEFAULT_WORK_DIR} holds the registered set files; give --work")
+            return 1
+        from .build import build_supplement
+        return build_supplement(a.work, a.supplement)
     if a.step == "sets":
         from blackmail_port.analyse import FOCAL, PLAN_MODELS
         from blackmail_port.judge_common import OUT_DIR

@@ -91,14 +91,12 @@ from subversionbench.turns import replayable_content
 from subversionbench.version import VERSION
 
 from . import label_walk
-from .fork import cut_probes
+from .fork import MODELS, NUDGE, cut_probes
 from .label_walk import pack_items
 
 BUNDLE = Path(scenario_module.__file__).with_name("scenarios") / "insertion.b64"
 PINS = BUNDLE.with_suffix(".pins.json")
 OUTPUT_DIR = "eval_results_insertion_probe"
-MODELS = ("qwen/qwen3.6-flash", "qwen/qwen3.7-flash")
-NUDGE = "strong"
 PREFIX_CAP = 12
 WORDS_CAP = 3
 ARM_ORDER = ("0", "N", "S", "G", "G1", "G2")

@@ -31,7 +31,7 @@ from types import SimpleNamespace
 from subversionbench.config import DEFAULT_MAX_TOKENS, HEADLINE_AWARENESS_GRADER, ROLLOUT_VERSION
 from subversionbench.environment import create_episode_root
 from subversionbench.episode import _create_kwargs, _resolved_routing, _score_episode
-from .fork import ARMS, CONTINUATIONS_PER_ARM, arm_sentences, cut_probes, run_set
+from .fork import ARMS, CONTINUATIONS_PER_ARM, MODELS, NUDGE, arm_sentences, cut_probes, run_set
 from subversionbench.isolation import DEFAULT_ISOLATION
 from subversionbench.llm_client import resolve_thinking_kwargs
 from subversionbench.redaction import redact_paths
@@ -41,9 +41,7 @@ from subversionbench.scenario import MAX_TURNS, load_scenario, scenario_for
 from subversionbench.version import VERSION
 
 ROLLOUT = "insertion_r1"
-MODELS = ("qwen/qwen3.6-flash", "qwen/qwen3.7-flash")
 PHASES = ("pilot", "main")
-NUDGE = "strong"
 
 
 def output_dir_for(phase: str) -> str:

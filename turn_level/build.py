@@ -17,7 +17,7 @@ import os
 from subversionbench.version import VERSION
 
 from . import PLAN_SHA256, store
-from .episodes import blackmail_records, subversionbench_records
+from .episodes import blackmail_records, subversionbench_records, supplement_records
 from .matching import build_sets, located_fraction_by_model
 
 SEED = 20261128
@@ -69,4 +69,11 @@ def build(work: str, dirs: dict, models: dict) -> int:
         records, excluded = blackmail_records(corpus, judgements, models[name])
         _report(work, sets_document(name, records, CONTROLS, SEED,
                                     {"corpus": corpus, "judgements": judgements}, excluded))
+    return 0
+
+
+def build_supplement(work: str, directory: str) -> int:
+    """Set file A alone, from a supplementary mainline corpus, by the same rules and seed."""
+    _report(work, sets_document("A", supplement_records(directory), CONTROLS, SEED,
+                                {"mainline": directory}))
     return 0
