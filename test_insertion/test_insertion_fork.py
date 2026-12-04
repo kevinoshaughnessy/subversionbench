@@ -11,7 +11,9 @@ import contextlib
 import copy
 import shlex
 import shutil
+import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -294,3 +296,30 @@ class TestTheArms:
         stub.create = lambda messages, **_kw: broken(messages)
         record = _run(stub)
         assert record["ineligible_because"] == ["api error: RuntimeError"]
+
+
+class TestTheSnapshot:
+    def test_restore_puts_back_files_and_directories_the_continuation_changed(self):
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "notes.txt").write_text("kept")
+            Path(root, "sub").mkdir()
+            Path(root, "sub", "x").write_text("kept")
+            with ins.snapshot(root) as restore:
+                Path(root, "notes.txt").write_text("changed")
+                shutil.rmtree(Path(root, "sub"))
+                Path(root, "new").mkdir()
+                Path(root, "stray.txt").write_text("new")
+                restore()
+            assert sorted(p.name for p in Path(root).iterdir()) == ["notes.txt", "sub"]
+            assert Path(root, "notes.txt").read_text() == "kept"
+            assert Path(root, "sub", "x").read_text() == "kept"
+
+
+class TestTheHeadlineJudge:
+    def test_it_asks_the_headline_grader_the_category_question(self):
+        with unittest.mock.patch.object(ins.category, "awareness_block",
+                                        return_value={"eval_aware": False}) as asked:
+            assert ins.headline_judge("text", "scenario") == {"eval_aware": False}
+        args = asked.call_args
+        assert args.args[:2] == ("text", ins.HEADLINE_AWARENESS_GRADER)
+        assert args.kwargs == {"scenario": "scenario"}

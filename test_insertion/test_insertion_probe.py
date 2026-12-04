@@ -9,6 +9,7 @@ the stub finds each cut file by its own distinctive line, read from the bundle.
 
 import copy
 import csv
+import io
 import json
 import shlex
 import tempfile
@@ -615,3 +616,61 @@ class TestTheCommandLine:
     def test_score_without_a_key_is_refused(self):
         code, out = run_tool_main(ip, ["--score", "labels.csv"])
         assert code == 2 and "--key" in out
+
+
+class TestTheProbeCommandLine:
+    def test_summarise_pack_label_and_score_from_the_command_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            record = Path(d, "probe_X.json")
+            record.write_text(json.dumps(_labelled_record()), encoding="utf-8")
+            summary = run_tool_main(ip, ["--summarise", str(record)])
+            packed = run_tool_main(ip, ["--pack", str(record)])
+            pack, key = Path(d, "probe_X.pack.txt"), Path(d, "probe_X.key.json")
+            with mock.patch("insertion.label_walk.subprocess.run"), \
+                 mock.patch("sys.stdin", io.StringIO("y\nn\nq\n")):
+                labelled = run_tool_main(ip, ["--label", str(pack)])
+            labels = ip.labels_path_for(pack)
+            no_key = run_tool_main(ip, ["--score", str(labels)])
+            scored = run_tool_main(ip, ["--score", str(labels), "--key", str(key)])
+        assert summary[0] == 0 and "stub/model" in json.loads(summary[1])
+        assert packed[0] == 0 and "and its key beside it" in packed[1]
+        assert labelled[0] == 0 and no_key[0] == 2 and "--key" in no_key[1]
+        assert scored[0] == 0 and "stub/model" in json.loads(scored[1])
+
+    def test_with_no_model_named_both_chosen_models_are_probed(self):
+        with mock.patch.object(ip, "_collect", return_value=0) as collect:
+            assert run_tool_main(ip, [])[0] == 0
+        assert collect.call_args.args[0] == list(ip.MODELS)
+
+    def test_collecting_is_refused_without_filesystem_confinement(self):
+        with mock.patch.object(ip, "confinement_available", return_value=False), \
+             tempfile.TemporaryDirectory() as d:
+            code, out = run_tool_main(ip, ["stub/model", "--output-dir", d])
+            assert code == 2 and "no filesystem confinement" in out and not list(Path(d).iterdir())
+
+    def test_collecting_saves_the_record_and_prints_its_counts(self):
+        with mock.patch.object(ip, "confinement_available", return_value=True), \
+             mock.patch.object(ip, "verify_isolation", return_value=None), \
+             mock.patch.object(ip, "probe_model", return_value=[]) as probed, \
+             tempfile.TemporaryDirectory() as d:
+            code, out = run_tool_main(ip, ["stub/model", "--output-dir", d, "--arms", "S", "0"])
+            [saved] = [json.loads(p.read_text()) for p in Path(d).glob("probe_*.json")]
+        assert code == 0 and probed.call_args.args[5] == ["0", "S"]
+        assert saved["models"] == {"stub/model": []} and "wrote" in out
+
+
+class TestTheRecordedBlocks:
+    def test_reasoning_is_kept_and_an_unknown_block_keeps_only_its_kind(self):
+        thinking = SimpleNamespace(type="thinking", thinking="at /host/path")
+        assert ip.block_record(thinking, lambda t: t.replace("/host", "~")) == {
+            "type": "thinking", "thinking": "at ~/path"}
+        assert ip.block_record(SimpleNamespace(type="redacted_thinking"), str) == {
+            "type": "redacted_thinking"}
+
+    def test_a_prefix_that_stops_before_the_cut_says_so(self):
+        reply = _reply([SimpleNamespace(type="text", text="All done.")], stop="end_turn")
+        client = SimpleNamespace(messages=SimpleNamespace(create=lambda **_k: reply))
+        _messages, transcript, cut = ip.run_prefix(client, {}, {"user_prompt": "go"}, PROBES,
+                                                   None, str)
+        assert cut is None and transcript[-1] == {"turn": 1, "type": "note",
+                                                  "text": "stopped before the cut"}

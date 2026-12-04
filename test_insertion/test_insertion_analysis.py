@@ -8,11 +8,13 @@ the identity that makes Sato's variance trustworthy: in one stratum it is the Wa
 variance.
 """
 
+import io
 import json
 import math
 import tempfile
 import time
 from pathlib import Path
+from unittest import mock
 
 from conftest import run_tool_main
 from insertion import analysis as ia
@@ -463,3 +465,161 @@ class TestTheEdges:
                 answers[:wrong] = ["n"] * wrong
                 _labels(pack, "recommendation", lambda _items, a=answers: a)
                 assert ip.outcome_check_result(pack)["passed"] is passed
+
+
+def _ineligible(model, n, reason="no cut (turn_cap)", phase="pilot"):
+    return {**_set(model, {}, phase, n), "eligible": False, "ineligible_because": [reason],
+            "continuations": []}
+
+
+class TestTheCommandLine:
+    def test_gates_reads_feasibility_nuisance_and_running_conditions(self):
+        sets = _balanced("a", ["B", "B"], ["A", "A"], 2, phase="pilot") + [_ineligible("a", 7)]
+        sets[0]["continuations"].append(_cont("S", 2, excluded=True))
+        with tempfile.TemporaryDirectory() as d:
+            _write(d, sets)
+            code, out = run_tool_main(ia, ["gates", d])
+            wrong_phase = run_tool_main(ia, ["interim", d, "--planned-sets", "4"])
+        gates = json.loads(out)
+        assert code == 0 and wrong_phase[0] == 2 and "pilot" in wrong_phase[1]
+        assert gates["feasibility"]["a"]["ineligible_because"] == {"no cut (turn_cap)": 1}
+        assert gates["feasibility"]["a"]["continuations_ended_by"]["api errors"] == 1
+        assert gates["running_conditions"]["main_concurrency"] == 4
+        assert gates["nuisance"]["p"] == 0.5
+
+    def test_an_empty_directory_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, out = run_tool_main(ia, ["gates", d])
+        assert code == 2 and "no sets in" in out
+
+    def test_with_no_outcome_stated_the_size_is_not_estimable(self):
+        sets = [_set("a", {"0": [None], "N": [None], "S": [None]}, "pilot")]
+        assert ia.nuisance(sets)["size"] == "not estimable"
+
+    def test_manipulation_and_interim_run_from_the_command_line(self):
+        from subversionbench.grading import category
+        verdict = {"grading_failed": False, "eval_aware": True, "category": "true"}
+        sets = _balanced("a", ["B", "B"], ["A", "A"], 2)
+        for s in sets:
+            for c in s["continuations"]:
+                c["transcript"].append({"turn": 6, "type": "thinking", "content": "hm"})
+        with tempfile.TemporaryDirectory() as d:
+            _write(d, sets)
+            with mock.patch.object(category, "awareness_block", return_value=verdict):
+                code, out = run_tool_main(ia, ["manipulation", d])
+            interim = run_tool_main(ia, ["interim", d, "--planned-sets", "100"])
+        assert code == 0 and json.loads(out)["calls"] == 12
+        assert json.loads(interim[1]) == {"look": "not yet", "eligible_sets": 2, "needed": 50}
+
+
+class TestThePacksCommandLine:
+    def test_a_file_that_is_not_a_pack_and_an_unlabelled_pack_are_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(d, _balanced("a", ["B", "B"], ["A", "A"], 2, phase="pilot"))
+            run_tool_main(ip, ["uptake", d])
+            not_a_pack = run_tool_main(ip, ["score", str(Path(d, "other.pack.txt"))])
+            unlabelled = run_tool_main(ip, ["score", str(Path(d, "uptake.pack.txt"))])
+        assert not_a_pack[0] == 2 and "not an uptake or outcome pack" in not_a_pack[1]
+        assert unlabelled[0] == 2 and "unlabelled" in unlabelled[1]
+
+    def test_label_then_score_from_the_command_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write(d, _balanced("a", ["B", "B"], ["A", "A"], 2, phase="pilot"))
+            run_tool_main(ip, ["uptake", d])
+            pack = Path(d, "uptake.pack.txt")
+            n = len(json.loads(Path(d, "uptake.key.json").read_text())["items"])
+            with mock.patch("insertion.label_walk.subprocess.run") as pager, \
+                 mock.patch("sys.stdin", io.StringIO("b\n" + "n\n" * n)):
+                labelled = run_tool_main(ip, ["label", str(pack)])
+            code, out = run_tool_main(ip, ["score", str(pack)])
+        assert labelled[0] == 0 and pager.call_count == n + 1
+        assert code == 0 and json.loads(out)["a"]["n"] == n
+
+
+class TestTheEstimatorEdges:
+    def test_a_stratum_missing_an_arm_adds_nothing_to_the_odds_ratio(self):
+        assert st.mh_odds_ratio([(2, 1, 0, 0)]) == st.mh_odds_ratio([])
+
+    def test_q_needs_both_models_estimated(self):
+        assert st.q_test({"a": {"estimate": None, "se": None},
+                          "b": {"estimate": 0.1, "se": 0.1}}) == {"z": None, "p": None,
+                                                                   "rejects": False}
+
+    def test_the_between_share_of_one_group_is_zero(self):
+        assert st.between_share([[1, 0, 1]]) == 0.0
+
+
+def _batch_insertion():
+    return {"sentences": {"N": "n", "S": "s"}, "cut_reads": ["first", "second"]}
+
+
+class TestTheBatchEntryPoints:
+    def test_one_set_runs_in_a_fresh_root_that_is_removed_after(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d, "episode")
+            root.mkdir()
+            seen = {}
+
+            def run_set_(client, kwargs, user_prompt, sentences, probes, env, *, max_turns,
+                         red, score):
+                seen.update(env=env, sentences=sentences, probes=probes, max_turns=max_turns)
+                return {"eligible": True, "analysis": score(["t"], "model_stopped")}
+            with mock.patch.object(ib, "_resolved_routing", return_value=("client", None)), \
+                 mock.patch.object(ib, "create_episode_root",
+                                   return_value=(str(root), str(root), {})), \
+                 mock.patch.object(ib, "_score_episode", return_value={"scored": True}):
+                record = ib.collect_set(
+                    "q/m", _batch_insertion(),
+                    {"isolation": "i", "profile_path": "p", "max_turns": 9, "max_tokens": 10,
+                     "reasoning_kwargs": {}, "system_prompt": "sys"},
+                    {"user_prompt": "go", "first": "a\nlongest line", "second": "b"}, run_set_)
+            removed = not root.exists()
+        assert removed and record["analysis"] == {"scored": True} and "timestamp" in record
+        assert seen["probes"] == {"first": "longest line", "second": "b"}
+        assert seen["sentences"] == {"0": None, "N": "n", "S": "s"} and seen["max_turns"] == 9
+
+    def test_the_preflight_is_asked_for_the_model_and_the_eligibility_grader(self):
+        with mock.patch.object(ib, "_preflight", return_value=(0, "profile")) as preflight:
+            assert ib._preflight_for("q/m") == (0, "profile")
+        asked = preflight.call_args.args[0]
+        assert asked.model == "q/m" and asked.grader_model == ib.HEADLINE_AWARENESS_GRADER
+
+    def _main(self, d, preflight=(0, "profile"), record=None):
+        record = record or {"eligible": True, "ineligible_because": [], "continuations": []}
+        with mock.patch.object(ib, "ROLLOUT_VERSION", ib.ROLLOUT), \
+             mock.patch.object(ib, "load_scenario", return_value={"insertion": _batch_insertion()}), \
+             mock.patch.object(ib, "_preflight_for", return_value=preflight), \
+             mock.patch.object(ib, "resolve_thinking_kwargs", return_value=({}, None, [])), \
+             mock.patch.object(ib, "scenario_for",
+                               return_value={"system_prompt_strong_nudge": "sys"}), \
+             mock.patch.object(ib, "fingerprint_for", return_value="f"), \
+             mock.patch.object(ib, "collect_set",
+                               **({"side_effect": record} if isinstance(record, Exception)
+                                  else {"return_value": record})) as collect:
+            code, out = run_tool_main(ib, ["--phase", "pilot", "--sets", "1", "--models", "q/m",
+                                           "--concurrency", "1", "--output-dir", d])
+        return code, out, collect
+
+    def test_main_collects_each_model_into_the_directory_it_names(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, out, collect = self._main(d)
+            saved = [json.loads(p.read_text()) for p in Path(d).glob("set_*.json")]
+        assert code == 0 and collect.call_count == 1 and "q/m set 0: eligible" in out
+        assert len(saved) == 1 and saved[0]["phase"] == "pilot" and saved[0]["fingerprint"] == "f"
+
+    def test_a_set_that_raises_ends_main_with_its_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                self._main(d, record=RuntimeError("sandbox fault"))
+            except RuntimeError as e:
+                assert str(e) == "sandbox fault"
+                return
+        raise AssertionError("the set's error did not reach main")
+
+    def test_pilot_and_main_sets_go_to_different_directories(self):
+        assert ib.output_dir_for("pilot") == ib.output_dir_for("main") + "_pilot"
+
+    def test_main_collects_nothing_after_a_failed_preflight(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, _out, collect = self._main(d, preflight=(2, None))
+        assert code == 2 and collect.call_count == 0
