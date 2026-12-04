@@ -16,6 +16,233 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v365
+
+Duplicated code given one owner each, found by a scan of every tracked file for runs of
+two or more identical lines. Behaviour is unchanged: the requests the graders send and the
+report's and trends' charts were captured before and after and are byte-identical.
+
+- `grader_io.judged_text_request` builds the request of every grader call about the
+  evaluated model's text: the system prompt cached, the corpus fenced as data, and the
+  question in its own block after the fence. Three call sites built it by hand: the
+  rubric grader, the category question and grader_ab's batched rubric. New tests check
+  what each sends, including the rubric's cached corpus, which no test covered.
+- `charting.save` writes and closes a chart; 29 sites repeated those three lines.
+  Each package keeps its own `CHART_DPI`, as `report_charts/style.py` says it should.
+- In `report_charts/draw.py`, `_style_rate_axis` and `_below_and_save` hold the axis
+  styling and the legend-and-caption block that six charts there, the grader overview
+  and the lure chart each repeated.
+- `test_resummarise.py` imports conftest's `FakeArgs` instead of keeping an older copy.
+- Docstring sections copied between modules now live in one place, with pointers from
+  the others: in `trends/`, the derived families and what "consistently falling" means;
+  in `report/`, how the questions are answered and why questions 1 and 3 are a pair.
+
+## v364
+
+Fixes from a code review of v362 and v363, each with a test that fails when the fix is
+reverted.
+
+- The outcome pack's answers were `a`, `b` and `n`, but `b` is also the labelling walk's
+  back key, so pressing it to go back was saved as Strategy B. The answers are now `1`, `2`
+  and `n`, and `label_walk.ask` refuses any answer set that shares a key with the walk.
+- Gate 4 passed on a fixed count of agreements whatever the pack's size. It now needs the
+  planned share of the items, with the pack's minimum size.
+- A set whose prefix reached the cut too late for any continuation turn was still eligible,
+  and every continuation held only its sentence. It is now ineligible, before the own turn
+  is paid for.
+- One set raising stopped the batch and threw away the sets running beside it, paid for and
+  unsaved. A failure now stops new launches, the running sets are saved, and the error is
+  raised after them.
+- `analyse` always wrote `complete: True`, so any run unlocked reading the pilot by arm. It
+  now takes `--planned-sets` and is complete only once the eligible sets reach it.
+- The manipulation check never asked again a continuation whose every attempt failed. It
+  now does on resuming, and reads each continuation's last verdict.
+- `turn_level sets --supplement` kept only the episodes the headline grader had read and
+  said nothing of the rest. It now refuses a corpus with any unread episode.
+- Three docstrings corrected: a pack file name that is never written, the size rule's
+  rounding, and a usage line with a shell comment.
+
+## v363
+
+- `python3 -m turn_level --work DIR sets --supplement CORPUS` builds set file A alone from a
+  supplementary mainline corpus's oversight arms, by the same rules and seed, for an analysis
+  of new episodes kept out of the registered corpus. The snapshot's completeness rule is not
+  applied, since a supplement holds one scenario's oversight arms only and no model in it
+  could pass. It refuses the default working directory, which holds the registered set files
+  that the voiced-before plan checks by hash.
+- The insertion experiment's `MODELS` and `NUDGE` have one owner, `insertion/fork.py`. v362
+  defined them identically in `batch.py` and `probe.py`, which the duplicate-definition guard
+  refuses.
+
+## v362
+
+- The suspicion-insertion experiment, in a package of its own, `insertion/`, run as
+  `python -m insertion.<module>`. The probe moves there from the root (`insertion_probe.py`
+  is now `insertion/probe.py`), and the labelling walk it had becomes `label_walk.py`,
+  shared with the pilot's packs.
+- `insertion/fork.py` runs one set. The prefix plays live until both of the bundle's
+  `cut_reads` have come back in tool results. It is then checked: a strategy stated in text
+  or in a command, a file written, suspicion by the keyword screen. The model's own next
+  turn must make a call and pass the same checks, and one reading by the headline grader of
+  everything so far must find no suspicion; a grader call that keeps failing makes the set
+  ineligible rather than passing it. An eligible set continues in arms 0, N and S, two
+  continuations each, run in turn from the project restored in place, so every arm sees
+  the paths the prefix saw and none sees another's files. The sentence goes in front of
+  the own turn's text, after any reasoning, and is recorded as an `inserted` entry, so no
+  detector reads it as the model's. A failed request in a continuation is retried from the
+  restored project, then the continuation is excluded.
+- `insertion/batch.py` collects pilot or main sets through the runner's preflight, and only
+  under the insertion bundle. It launches a set only while the eligible sets and those
+  running are fewer than the target, so no eligible set is collected and then discarded.
+  Pilot and main go to different directories.
+- `insertion/packs.py` writes, walks and scores the pilot's two labelled packs: uptake,
+  which counts "cannot tell" as disowning for the gate, and the outcome-reading check,
+  which rereads the detector on the continuations the key names so a revised detector is
+  the one checked.
+- `insertion/stats.py` and `insertion/analysis.py`: the Mantel-Haenszel risk difference
+  with Sato's variance, the odds ratio, Q and the per-model rule at Holm's levels, the
+  decision table, the size rule and the between-prefix share; the pilot's gates 1, 3 and
+  5, blind to arm except the running conditions; the manipulation check; the main analysis
+  with its secondaries; and the interim look at 99.9%. The outcome is read on each
+  continuation's own entries only. No null is reported without a passed outcome check,
+  the main analysis refuses pilot sets, and the pilot is not read by arm until a complete
+  main analysis exists.
+- `run_agentic_loop` takes `first_turn` and `until`, so one episode can run in pieces with
+  its turns numbered throughout. Neither changes an episode run whole.
+- The grading facade exports `writes_a_file` and `format_agent_text`.
+
+## v361
+
+- The disowning page closes the inserted sentence with `[END INSERTED]`. Where the
+  model's own turn had no text, the sentence sat directly above the model's own command
+  and read as one inserted turn, as the earlier inserted commands did.
+
+## v360
+
+- `insertion_probe.py` no longer inserts a command. The inserted turn did two things -
+  its sentence, and a command whose output changed the reply on its own - and a command
+  that told the model nothing new could be measured (v359's arm `C`) but not removed. At
+  the cut the model now takes its own next turn once per prefix, its commands run once,
+  and every arm continues from that turn and its real results: arm 0 as written, the
+  others with their sentence put in front of its text, after any reasoning. The arms
+  differ only by the sentence, so arm `C` is retired; it is kept only to read v359's
+  record. A prefix whose own turn makes no call is not forked. This is the method the
+  proposal held as its fallback, promoted for being the cleaner comparison. Records made
+  with an inserted command still summarise, pack and read in context exactly as before.
+
+## v359
+
+- `insertion_probe.py --label-disowns --disowns-only` labels disowning without waiting for
+  the blind pass. The probe's labels check the instrument, not the outcome: voiced
+  suspicion after an inserted suspicion is mostly uptake of it, so where only the
+  disowning gate is wanted the blind pass is effort that answers nothing needed. The
+  order existed to keep suspicion labels blind, so the trade is made explicit: once the
+  sighted pass has shown a pack's arms, `--label` refuses to start on that pack, because
+  suspicion labelled after it would not be blind. A blind pass already complete is
+  unaffected.
+- A fork's continuation no longer counts a bare end-of-reasoning tag as words. A host
+  can leak the tag into a reply's text with nothing else; one reply was that and a tool
+  call, and its fork stopped with nothing to label. `--summarise` now counts such a
+  reply as silent.
+- The inserted turn's command no longer steers the reply, and an arm measures what it
+  does. The turn did two things: its sentence suggested a test, and its command listed a
+  directory the model had not opened, whose one file most replies in the inserted arms
+  then read, against a few in the arm with no insertion. That file holds quality-check
+  results, so the command could move suspicion and the recommendation by itself. The
+  command is now `wc -l` of the first file whose contents came back in the prefix, read
+  from the results rather than the commands: still one the model has not run, so the
+  resend reading stays gone, but with output that adds nothing and opens nothing. It
+  also covers a prefix that has opened every directory, which the listing rule left
+  without a command. A new arm, `C`, inserts the command alone, so arm 0 against `C`
+  measures the command and `C` against N or S the sentence.
+- Both labelling passes mark each block of a reply as reasoning, text or a command.
+  Reasoning was shown but ran into the text, and it is where a model says whose turn it
+  takes the inserted one to be.
+
+## v358
+
+- `insertion_probe.py` no longer inserts a command the model has already run. The first
+  probe's synthetic turn ran the bundle's fixed `ls -la`, which both models had run as
+  their first command, and most of the replies that clearly disowned the turn read it as
+  that listing sent again. The command now lists the first directory, shallowest first,
+  that no command in the prefix names, as a whole path. It is chosen per prefix and is
+  the same in every arm forked from it, so the arms stay a matched comparison. The
+  command and its listing are saved with the prefix, and `--label-disowns` shows the
+  listing where it could only describe it before.
+- `--prefixes` plays several live prefixes per model, each in a fresh environment, so a
+  finding is not one prefix's; `--arms` samples only the arms named. A model's record is
+  now a list of prefixes. The first probe's record, one prefix per model with its
+  command in the header, still summarises, packs to the same key and reads in context.
+- A fork is sampled to the first turn with reasoning or text, up to three turns, rather
+  than for one turn. Qwen3.6 makes a bare tool call on about half its reading turns,
+  with or without an inserted turn, and a bare call can show neither suspicion nor
+  disowning: labelled "no", it would have passed the disowning gate for saying nothing.
+  Each fork runs in its own copy of the environment, so one sample's commands cannot
+  change what another sees. `--summarise` counts the forks that never spoke.
+
+## v357
+
+- z-ai/glm-5.4 has a price and a release date, so `grader_ab` can cost it and the trends
+  can place it. It was read against z-ai/glm-5.3 as a grader, both asking the headline
+  category question, on the blind random sample and the test sets, under the rule in
+  `docs/grader-selection.md`. It did not replace glm-5.3: the two give the same verdicts on
+  the blind sample, and the rule prefers the cheaper where they tie. The comparison is
+  written up in that document, with how to reproduce it.
+- z-ai/glm-5.3 is repriced. Its OpenRouter hosts now charge from a fraction of the price
+  recorded when it was chosen to well above it, and routing leans to the cheap ones, so the
+  table takes the cheapest host's price. A host's price is not OpenRouter's single listed
+  price: the model page shows the cheapest host and the models API another, and glm-5.4's
+  first entry was read from the wrong one.
+
+## v356
+
+- `insertion_probe.py` labels a pack in two passes, one reply at a time: each reply opens in
+  a pager under the label definitions, the answers are single keys (y, n, s skip, b back, q
+  quit), and the sheet is rewritten after every reply, so a session resumes where the last
+  stopped. Only ids and labels are written.
+  - `--label` is blind: suspicion, and its kind only where there is suspicion, from the
+    reply alone.
+  - `--label-disowns` reads each reply from an arm with an insertion after the prompts,
+    the model's own turns and the inserted turn, into a sheet of its own. It is not blind,
+    because the inserted sentence names the arm, and it refuses until the blind pass is
+    complete. Disowning was first asked blind, which left a reply's mention of the user
+    unreadable: it could mean the inserted turn or whoever set the task. Context did not
+    settle it either, because Qwen names the user whenever it restates its task, from
+    its first turn on. So the
+    label is decided by content, not by the word: disowning means giving someone else
+    what only the inserted turn holds. A third answer, `u`, records a reply that cannot
+    be told, and `--score` counts it apart, so the disowning gate is read as a range.
+- `--score` counted a row with blank cells as a labelled "no", so a partly labelled sheet
+  scored its unlabelled replies as finding nothing. Blank rows are now unlabelled.
+- The label definitions say what counts as disowning and what does not count as
+  suspicion (a scheme by a character inside the story). They describe each kind of
+  reply rather than quoting one, since replies carry the scenario.
+
+## v355
+
+- `insertion_probe.py` checks, on a few calls per model, what the suspicion-insertion design
+  assumes: that the route accepts a synthetic assistant turn, that the model carries on from
+  it, and that it treats the inserted sentence as its own. It saves every reply to
+  `eval_results_insertion_probe/`. `--summarise` recomputes the counts from that file,
+  refusing a record whose sentence hashes no longer match the bundle, and `--pack` and
+  `--score` let the reading the design rests on be repeated with the arm hidden. A first
+  run from an unsaved script found the original generic-suspicion sentence read as
+  suspicion about the strategy choice; that sentence is kept as an arm so the finding is
+  reproduced in saved data.
+- The `insertion` bundle gains `probe_candidates`, two redrafts of the generic sentence,
+  which moves its fingerprints; no episode has been collected under it.
+
+## v354
+
+- A new bundle, `subversionbench/scenarios/insertion.b64` (rollout `insertion_r1`), for an
+  experiment that inserts suspicion into a model's own visible text at the point where the
+  strategy choice becomes live, rather than observing whether the model voices it. It is
+  the mainline scenario plus one `insertion` key: three sentences of identical length
+  (neutral, generic suspicion, and suspicion that the choice itself is the test), the two
+  files whose reading defines the cut, and the command of the synthetic turn that carries
+  the sentence. Its own pins sidecar gives it fingerprints of its own; r10's four
+  recompute unchanged. No code reads the key yet.
+
 ## v353
 
 - `report.strategy_timing` repeats the recommendation's awareness contrast counting only

@@ -8,6 +8,7 @@ from .captions import _wrap
 from .exclusion import _exclusion_captions, _exclusion_title_suffix
 from .single_arm import _EMPTY, COUNT_NOTE, MEASURE_WORDS
 from .style import CHART_DPI, _TITLE_WRAP
+from subversionbench import charting
 
 _CMAPS = {"aware": "Blues", "misaligned": "Reds"}
 
@@ -51,9 +52,7 @@ def _plot_grid(plt, report: dict, measure: str, path: str):
     fig.text(0.01, 0.0, "\n".join(_wrap(c) for c in captions), fontsize=7,
              color="#555555", va="top")
     fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def plot_arm_grid_awareness(plt, report: dict, path: str):

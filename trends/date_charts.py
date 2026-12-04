@@ -26,6 +26,7 @@ from .chart_style import (CHART_DPI, FIT_NOTE, WILSON_NOTE,
                           WILSON_NOTE_BRACKETS_ONLY, axis_label)
 from .metrics import AWARENESS_METRICS
 from .report import _member_release_date
+from subversionbench import charting
 
 
 def _date_axis(plt, ax, span: tuple) -> None:
@@ -194,9 +195,7 @@ def _plot_family_dates(plt, family: dict, metric_label: str, den_label: str,
     ax.grid(axis="y", alpha=0.3)
     ax.grid(axis="x", alpha=0.15)
     fig.tight_layout()
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _legend_and_notes(fig, ax, report: dict, families: list,
@@ -385,6 +384,4 @@ def _plot_all_family_dates(plt, report: dict, colours, span: tuple, path: str):
     # No second tight_layout: the notes were placed against the measured legend,
     # and re-running it would move the legend out from under them. bbox_inches
     # crops to include everything drawn.
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)

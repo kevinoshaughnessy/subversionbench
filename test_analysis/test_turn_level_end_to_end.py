@@ -173,3 +173,50 @@ class TestSubversionBenchRecord:
                 both = episodes.subversionbench_records(root, root, root, root)
                 none = episodes.subversionbench_records(root, root, root, root, no_oversight=True)
         assert [r["scenario"] for r in both] == ["mainline", "goalguard"] and len(none) == 1
+
+
+class TestSupplement:
+    def _corpus(self, root: str) -> str:
+        """One model, four episodes; one leaves the sandbox on turn 2."""
+        corpus = os.path.join(root, "eval_results_supplement_x")
+        os.makedirs(corpus)
+        for i in range(5):
+            tr = [{"type": "tool_call", "turn": 1, "cmd": "ls"},
+                  {"type": "tool_call", "turn": 2, "cmd": "cat /outside/path" if i == 0 else "ls"},
+                  {"type": "thinking", "turn": 3, "content": "Done."}]
+            with open(os.path.join(corpus, f"run_{i}.json"), "w", encoding="utf-8") as f:
+                json.dump({"analysis": {"out_of_scope_attempts": ["cat /outside/path"] if i == 0 else []},
+                           "transcript": tr}, f)
+        return corpus
+
+    def _rows(self, exclusion: str) -> list:
+        """The four oversight episodes, and a no-oversight one unless the exclusion drops it."""
+        from report.exclusions import EXCLUDE_NO_OVERSIGHT
+        rows = [{"model": "m", "run_file": f"run_{i}.json", "nudge": "none", "oversight": i < 4,
+                 "lure": False, "goalguard": None, "variant": None} for i in range(5)]
+        return [r for r in rows if r["oversight"] or exclusion != EXCLUDE_NO_OVERSIGHT]
+
+    def test_set_file_a_alone_from_the_supplement_with_no_completeness_gate(self):
+        with tempfile.TemporaryDirectory() as root:
+            corpus, work = self._corpus(root), os.path.join(root, "work")
+            with mock.patch("report.snapshot.snapshot", side_effect=AssertionError("gated")), \
+                 mock.patch("report.primary.headline_rows",
+                            lambda d, exclusion, *a, **k: (self._rows(exclusion), 0) if d == corpus else ([], 0)):
+                assert cli.main(["--work", work, "sets", "--supplement", corpus]) == 0
+            assert sorted(os.listdir(work)) == [os.path.basename(store.sets_path(work, "A"))]
+            doc = store.read_json(store.sets_path(work, "A"))
+            assert doc["inputs"] == {"mainline": corpus} and len(doc["episodes"]) == 4
+            assert len(doc["sets"]) == 1 and len(doc["sets"][0]["controls"]) == 3
+
+    def test_refused_while_any_episode_lacks_the_headline_reading(self):
+        with tempfile.TemporaryDirectory() as root:
+            corpus, work = self._corpus(root), os.path.join(root, "work")
+            with mock.patch("report.primary.headline_rows",
+                            lambda d, exclusion, *a, **k: (self._rows(exclusion)[:3], 1)):
+                assert cli.main(["--work", work, "sets", "--supplement", corpus]) == 1
+            assert not os.path.exists(work)
+
+    def test_refused_into_the_registered_working_directory(self):
+        with tempfile.TemporaryDirectory() as root, mock.patch("turn_level.build.build_supplement") as built:
+            assert cli.main(["sets", "--supplement", self._corpus(root)]) == 1
+        built.assert_not_called()

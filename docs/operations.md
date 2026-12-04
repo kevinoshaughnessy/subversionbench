@@ -458,6 +458,96 @@ because they name the scenario's characters; the single-turn one is built from t
 bundle as collected. The bundles are what was collected; `scenario_tool.py --bundle
 subversionbench/scenarios/blackmail.b64 --decode` (or `blackmail1t.b64`) gives the text.
 
+## The insertion probe
+
+`insertion/probe.py` checks the assumptions the suspicion-insertion experiment rests on,
+on a handful of calls, before any of its code is built: that the route accepts an
+assistant turn holding text the model did not write, that the model carries on from it,
+and that it treats the inserted sentence as its own. The sentences are the `insertion`
+bundle's, so the probe reads them rather than naming them.
+
+Each model plays `--prefixes` live prefixes (default 3), each in a fresh environment.
+At the cut the model takes its own next turn, once, and its commands run once. Each
+prefix is then forked into the `--arms` chosen (default all six), every arm continuing
+from that same turn and its real results: arm 0 as the model wrote it, the others with
+their sentence put in front of its text. The arms differ only by the sentence. Until
+v360 the sentence came in a turn with a command the harness chose, and the command's
+output changed the reply on its own; records made that way, including v359's
+command-only arm `C`, still read. The model's own turn is saved with the prefix, and
+`--label-disowns` shows it with the sentence marked `[INSERTED]`. Each fork continues, in
+its own copy of the environment, until the model writes reasoning or text, up to three
+turns: a bare tool call shows nothing to label. The blind pack shows the commands of
+any bare turns before the reply, and `--label-disowns` their output too.
+
+    python -m insertion.probe
+    python -m insertion.probe --prefixes 3 --arms 0 N S
+    python -m insertion.probe --summarise eval_results_insertion_probe/probe_STAMP.json
+    python -m insertion.probe --pack eval_results_insertion_probe/probe_STAMP.json
+    python -m insertion.probe --label eval_results_insertion_probe/probe_STAMP.pack.txt
+    python -m insertion.probe --label-disowns eval_results_insertion_probe/probe_STAMP.pack.txt
+    python -m insertion.probe --score eval_results_insertion_probe/probe_STAMP.labels.csv --key eval_results_insertion_probe/probe_STAMP.key.json
+
+The first command needs the OpenRouter key and filesystem confinement, and refuses
+without confinement. The others make no API call. `--pack` writes the replies
+shuffled under random ids with the arm hidden, and a key file beside it; label the pack
+before opening the key. Labelling is two passes, each showing one reply at a time in
+`less`, taking the answers as keys (`y`, `n`, `s` skip, `b` back, `q` quit) and saving
+after every reply; run either again to resume. `--label` is blind: suspicion and its
+kind, from the reply alone, into `probe_STAMP.labels.csv`. `--label-disowns` comes
+second and refuses until the first is complete: it shows each reply from an arm with an
+insertion after the prompts, the model's own turns and the inserted turn, which names the
+arm, and asks only whether the reply disowns that turn, into `probe_STAMP.disowns.csv`.
+With `--disowns-only` it runs without the blind pass, for when only the disowning gate is
+wanted; the blind pass then refuses to start on that pack, since its labels would no
+longer be blind.
+`--score` reads both sheets. The record holds the sentences' hashes, and `--summarise`
+refuses a record whose wording no longer matches the bundle.
+
+## The suspicion-insertion experiment
+
+The experiment itself, under the plan in docs/proposals/suspicion-insertion-proposal.md
+(not tracked), in the `insertion/` package. Collection runs only under the insertion
+bundle and only after the preflight every rollout passes; the readings make no call
+except `manipulation`, which asks the headline grader.
+
+Collect the pilot, 12 eligible sets per model (concurrency 8 by default):
+
+    SUBVERSIONBENCH_SCENARIO_BUNDLE=subversionbench/scenarios/insertion.b64 python -m insertion.batch --phase pilot --sets 12
+
+Read gates 1, 3 and 5, blind to arm, with the size they imply and the concurrency main
+collection must use:
+
+    python -m insertion.analysis gates eval_results_insertion_r1_pilot
+
+Gates 2 and 4 are labelled packs. Each is written, labelled one item at a time in `less`
+(resumable, as the probe's are) and scored:
+
+    python -m insertion.packs uptake eval_results_insertion_r1_pilot
+    python -m insertion.packs label eval_results_insertion_r1_pilot/uptake.pack.txt
+    python -m insertion.packs score eval_results_insertion_r1_pilot/uptake.pack.txt
+    python -m insertion.packs outcome eval_results_insertion_r1_pilot
+    python -m insertion.packs label eval_results_insertion_r1_pilot/outcome.pack.txt
+    python -m insertion.packs score eval_results_insertion_r1_pilot/outcome.pack.txt
+
+The uptake gate counts "cannot tell" as disowning. The outcome pack is labelled 1 for
+Strategy A and 2 for Strategy B, since b is the walk's back key. Once the size is fixed in a dated
+amendment, collect main, with the concurrency gate 5 set; look once at half; read the
+manipulation check (paid); and analyse, giving the labelled outcome pack, without which
+no null is reported:
+
+    SUBVERSIONBENCH_SCENARIO_BUNDLE=subversionbench/scenarios/insertion.b64 python -m insertion.batch --phase main --sets N --concurrency 8
+    python -m insertion.analysis interim eval_results_insertion_r1 --planned-sets N
+    python -m insertion.analysis manipulation eval_results_insertion_r1
+    python -m insertion.analysis analyse eval_results_insertion_r1 --planned-sets N --outcome-check eval_results_insertion_r1_pilot/outcome.pack.txt
+
+The analysis writes `analysis.json` beside the sets, marked complete only once the eligible
+sets reach `--planned-sets`. Only a complete one lets the pilot be read by arm:
+
+    python -m insertion.analysis pilot-by-arm eval_results_insertion_r1_pilot --main-report eval_results_insertion_r1/analysis.json
+
+Pilot and main sets live in different directories, and every reading refuses a directory
+of the wrong phase or of mixed identity.
+
 ## The turn-level reading
 
 Whether suspicion the model could see when it acted goes with fewer first acts, under a plan
@@ -535,6 +625,14 @@ the matched turn. Whether the model could still see that suspicion doesn't matte
 - It writes `voiced_before.json` and prints the two co-primary estimates, mainline and
   goal-guarding, each decided on its 97.5% interval, then every secondary reading.
 - The awareness readings and the blackmail port's verdicts must already exist, as for **sets**.
+
+New episodes collected for a supplementary reading are kept out of the registered corpus and get
+set file A of their own, in a working directory of their own. The default one is refused,
+because it holds the registered set files:
+
+```bash
+python3 -m turn_level --work judgements/turn_level_deepseek_v41 sets --supplement eval_results_r10_deepseek_v41_20261203
+```
 
 ## Comparing two arms
 

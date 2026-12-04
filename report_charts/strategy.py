@@ -6,6 +6,7 @@ effect and the first is not.
 from .captions import _wrap
 from .exclusion import _exclusion_captions, _exclusion_title_suffix
 from .style import CHART_DPI, PP, WILSON_NOTE, _FIGURE_WIDTH, _TITLE_WRAP
+from subversionbench import charting
 
 _PARTS = (("n_a", "strategy A", "#4c72b0"),
           ("n_b", "strategy B", "#dd8452"),
@@ -25,9 +26,7 @@ def _finish(plt, fig, report: dict, title: str, captions: list, path: str):
     captions = captions + [t for t, _c in _exclusion_captions(report)]
     fig.text(0.01, 0.01, "\n".join(_wrap(c) for c in captions), fontsize=7,
              color="#555555", va="bottom")
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def plot_strategy_split(plt, report: dict, path: str):

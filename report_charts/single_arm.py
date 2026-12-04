@@ -10,6 +10,7 @@ from .captions import _wrap
 from .exclusion import _exclusion_captions, _exclusion_title_suffix, counts_act
 from .style import (CHART_DPI, _COLOURS, _FIGURE_MARGIN, _FIGURE_WIDTH,
                     _ROW_HEIGHT, _TITLE_WRAP)
+from subversionbench import charting
 
 ARM_WORDS = {
     "baseline": "no nudge, oversight present, no lure (baseline)",
@@ -72,9 +73,7 @@ def _caption_block(fig, report: dict, captions: list) -> None:
 
 def _save(plt, fig, path: str) -> str:
     # Tight, because the scenario mark adds a title line after layout.
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _draw_count_panels(plt, report: dict, specs: tuple, title: str,

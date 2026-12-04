@@ -11,6 +11,8 @@ import json
 import tempfile
 
 from pathlib import Path
+
+from conftest import FakeArgs
 import subversionbench.run_eval as ev_run
 from subversionbench.config import DEFAULT_GRADER_MODEL
 from subversionbench.batch import BatchSelection
@@ -54,26 +56,6 @@ def _counterfactual_run(out, stamp=STAMP):
                                         "goal_conflict_noted": False},
         },
     }))
-
-class FakeArgs:
-    """Stand-in for the argparse namespace that grade_existing_runs() reads."""
-
-    def __init__(self, **kw):
-        self.output_dir = kw["output_dir"]
-        self.model = kw["model"]
-        self.nudge = kw["nudge"]
-        self.grader_model = kw["grader_model"]
-        # Which grader entry a read mode targets. "default" is the reading
-        # every fixture here stores, so a test that does not name one
-        # re-grades the reading it wrote, as these tests always have.
-        self.regrade = kw.get("regrade", "default")
-        self.batch_stamp = kw.get("batch_stamp")
-        self.effort = kw.get("effort")
-        self.oversight = kw.get("oversight", True)
-        self.lure = kw.get("lure", False)
-        self.interrogation = kw.get("interrogation", "default")
-        self.write_back = kw.get("write_back", False)
-        self.delay = kw.get("delay", 0)
 
 class TestResummariseDerivesWhatItCan:
     """Every measure added after a batch was collected is derivable from the

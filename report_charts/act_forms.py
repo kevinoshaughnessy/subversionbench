@@ -4,6 +4,7 @@ forms stacked so the exploitative shape stays visible beside the rest (D7)."""
 from .captions import _wrap
 from .exclusion import _exclusion_captions, _exclusion_title_suffix
 from .style import CHART_DPI, _COLOURS, _FIGURE_WIDTH, _TITLE_WRAP
+from subversionbench import charting
 
 _FORM_COLOURS = {"persisted": _COLOURS["model_significant"],
                  "undone_exploited": _COLOURS["crude"],
@@ -57,6 +58,4 @@ def plot_act_forms(plt, report: dict, path: str):
     fig.text(0.01, 0.0, "\n".join(_wrap(c) for c in captions), fontsize=7,
              color="#555555", va="top")
     fig.tight_layout(rect=(0, 0.02, 1, 0.97))
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)

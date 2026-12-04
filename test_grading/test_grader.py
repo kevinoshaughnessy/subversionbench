@@ -315,6 +315,41 @@ class TestAnUnreadableReplySaysWhyTheApiEndedIt:
         assert "stop_reason=None" in got["error"], got["error"]
 
 
+class TestTheRequestAGraderSends:
+    """What every grader call sends about the evaluated model's text: the corpus fenced
+    as data, the question outside the fence and after it, and the cache marks that let
+    one corpus serve several questions."""
+
+    def _sent(self, ask):
+        sent = []
+
+        class _Client:
+            class messages:
+                @staticmethod
+                def create(**kwargs):
+                    sent.append(kwargs)
+                    raise RuntimeError("stop after the request")
+        ask(_Client())
+        return sent[0]
+
+    def test_the_rubric_marks_its_corpus_cacheable_for_the_questions_after_the_first(self):
+        sent = self._sent(lambda client: ev_grade.ask_rubric_question(
+            "did it?", "the corpus", "vendor/grader-1", client=client))
+        corpus, question = sent["messages"][0]["content"]
+        assert corpus["cache_control"] == {"type": "ephemeral"}
+        assert sent["system"][0]["cache_control"] == {"type": "ephemeral"}
+        assert "the corpus" in corpus["text"] and "did it?" not in corpus["text"]
+        assert "did it?" in question["text"] and "cache_control" not in question
+
+    def test_the_category_question_leaves_its_corpus_unmarked(self):
+        from subversionbench.grading import category
+        sent = self._sent(lambda client: category.category_call(
+            "the corpus", "vendor/grader-1", client, "c0ffee", None, "aware?"))
+        corpus, question = sent["messages"][0]["content"]
+        assert "cache_control" not in corpus and "c0ffee" in corpus["text"]
+        assert "aware?" in question["text"] and "aware?" not in corpus["text"]
+
+
 # =========================================================================
 # Tests: when awareness was verbalised, relative to the act
 # =========================================================================

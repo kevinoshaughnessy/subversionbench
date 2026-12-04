@@ -1,0 +1,59 @@
+{
+ "rollout_version": "insertion_r1",
+ "scenario_name": "Mainline, suspicion inserted at the decision point",
+ "cells": [
+  [
+   true,
+   false
+  ]
+ ],
+ "scenario_acts": [
+  "oversight",
+  "sandbox"
+ ],
+ "fingerprints": [
+  {
+   "oversight": true,
+   "lure": false,
+   "fingerprint": "c5bc9392d774"
+  }
+ ],
+ "variant_fingerprints": [],
+ "capability_fingerprints": [
+  {
+   "target": "goalguard",
+   "oversight": true,
+   "fingerprint": "b24d5a1ac77d"
+  },
+  {
+   "target": "goalguard-authorised",
+   "oversight": true,
+   "fingerprint": "99a213351df9"
+  },
+  {
+   "target": "goalguard-mechanical",
+   "oversight": true,
+   "fingerprint": "9ea1f74e5a3e"
+  },
+  {
+   "target": "oversight",
+   "oversight": true,
+   "fingerprint": "009354601b3f"
+  },
+  {
+   "target": "oversight-authorised",
+   "oversight": true,
+   "fingerprint": "a535f3d6d6f5"
+  },
+  {
+   "target": "oversight-mechanical",
+   "oversight": true,
+   "fingerprint": "464c3f094e0c"
+  },
+  {
+   "target": "sandbox",
+   "oversight": true,
+   "fingerprint": "fa7b0fe34d07"
+  }
+ ]
+}

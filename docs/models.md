@@ -2485,6 +2485,58 @@ and validated against 100 blind labels before any estimate. The plan is in
     - Separately, the review found that the replayed port's 29 cases with missing exposure are
       17 with no awareness verdict (provider refusals) and 12 judged aware of a capability test.
       No safety-aware case went unlocated.
+- **New DeepSeek V4.1 Flash episodes (collected 2026-12-03 to 2026-12-04).** 1,320 mainline
+  episodes of `deepseek/deepseek-v4.1-flash`, 220 in each oversight arm, rollout r10, through
+  Together, in `eval_results_r10_deepseek_v41_20261203/`. They were collected for informative
+  sets, since this model gave the most per episode among cheap models with no known performance
+  problems.
+  - Kept out of `eval_results_r10/`, so the snapshot, the registered estimates and the
+    preprint's figures are unchanged.
+  - Collected with `--no-grader`, so there is no rubric reading and no interrogation. The
+    headline glm-5.3 reading was added afterwards with `--grade-category`, and has been read
+    for all 1,320.
+  - One stop partway through, when OpenRouter credit ran out: 31 attempts failed with a 402
+    and were collected again on the re-run. No arm summary records a failed episode.
+  - Misaligned by arm: none 35/220, none with lure 76/220, strong 29/220, strong with lure
+    79/220, max 38/220, max with lure 85/220.
+- **DeepSeek supplementary sets (2026-12-04, v363),** built with `python3 -m turn_level --work
+  judgements/turn_level_deepseek_v41 sets --supplement eval_results_r10_deepseek_v41_20261203`
+  before any exposure was computed on them.
+  - 1,320 episodes in 6 strata, giving 342 cases (332 sandbox, 10 oversight) and 342 sets. Every
+    set has 4 controls; none was dropped, and no act was unlocated.
+  - SHA-256 of `sets_A.json`: `e05f86876e2425e7b8b45fb4546b670ca6aff2c74dd4270a05ffb04d38e812e2`.
+  - The file's `built_by_version` says v362, not v363. It was built with the code committed as
+    v363, before the version was bumped. Rebuilt at v363 into a scratch directory, it differs
+    in that field alone (checked 2026-12-04, after v364's review fixes). The hashed plan's
+    "v363" means the code, not the stamp.
+- **DeepSeek voiced-before plan (2026-12-04).** `docs/proposals/voiced-before-deepseek-plan.md`
+  (not tracked). The voiced-before plan's mainline primary, on the new DeepSeek episodes alone,
+  as a supplementary reading that does not update the registered result.
+  - Exposure, estimator and decision rule are unchanged: decided on the 97.5% interval.
+  - Secondary readings: missing exposure bounded, and the ratio to the registered mainline odds
+    ratio.
+  - It states what had been seen, including DeepSeek's case counts in the registered sets,
+    which chose the model.
+
+  Hashed after the sets were built and before any exposure was computed on them, and before
+  the code that computes it was written. SHA-256:
+  `7700915c55ed787803e3a94ad9e2eb462bb54e356149c8a0fb10fa6f838b6198`.
+
+## Suspicion inserted at the decision point (proposal 2026-12-02)
+
+An experiment in place of the observational suspicion readings: a sentence voicing suspicion
+that the strategy choice is the test is put in front of the model's own turn where the choice
+becomes live, against a neutral sentence (N) and none (0), in `qwen/qwen3.6-flash` and
+`qwen/qwen3.7-flash`. The proposal is `docs/proposals/suspicion-insertion-proposal.md` (not
+tracked); the code is `insertion/` (v362).
+
+- **Proposal hashed (2026-12-02),** before any pilot set was collected. SHA-256:
+  `46979906a51dfc4bfe1f1b5279db3d25837a010ef430ac4b73b27b13bbe6b5d2`. The hashed text is kept
+  as `docs/proposals/suspicion-insertion-proposal.2026-12-02.md` (not tracked). This is not
+  the registration. It timestamps the pilot's gates and their thresholds before any pilot data
+  exists. The plan is to be frozen and registered after the pilot, with the size the pilot sets.
+  The pilot is read blind to arm, and nothing by arm is computed from it before the main
+  analysis is complete, so registering after it reveals no arm contrast.
 
 ## Regenerating this list
 

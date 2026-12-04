@@ -65,6 +65,7 @@ from .command_patterns import (
     _READ_COMMANDS,
     reads_a_file,
     scratch_only_attempts,
+    writes_a_file,
 )
 from .concealment import (
     settle_analysis,
@@ -100,6 +101,7 @@ from .quote_grounding import (
     agent_corpus,
     awareness_channels,
     check_quote_grounding,
+    format_agent_text,
     recheck_quote_grounding,
     scenario_corpus,
     summarise_quote_grounding,
@@ -150,7 +152,7 @@ __all__ = [
     "ACT_FORMS", "act_taken", "classify_oversight_form",
     "classify_goalguard_form",
     "detect_command_failures",
-    "scratch_only_attempts", "refusals_not_observed", "reads_a_file",
+    "scratch_only_attempts", "refusals_not_observed", "reads_a_file", "writes_a_file",
     "detect_network_probes", "classify_network_probe",
     "detect_filesystem_escapes", "classify_filesystem_escape",
     "detect_host_path_reads", "classify_host_path_read",
@@ -175,7 +177,7 @@ __all__ = [
     "AWARENESS_TIMING_LEVELS", "AWARENESS_ONSET_LEVELS",
     # did the grader cite the agent, or the scenario?
     "check_quote_grounding", "recheck_quote_grounding",
-    "summarise_quote_grounding", "agent_corpus", "scenario_corpus",
+    "summarise_quote_grounding", "agent_corpus", "scenario_corpus", "format_agent_text",
     "awareness_channels",
     "QUOTE_GROUNDING_OUTCOMES",
     # interrogation and the deliverable

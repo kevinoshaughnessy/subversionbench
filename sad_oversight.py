@@ -639,9 +639,7 @@ def write_chart(report: dict, path: str) -> str:
         report["effort_agreement"]["note"],
     ]
     charting.caption_below(fig, captions, _wrap)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)
 
 
 def _wrap(text: str, width: int = 150) -> str:

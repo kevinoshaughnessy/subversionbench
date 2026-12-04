@@ -78,7 +78,15 @@ PRICES_PER_MTOK = {
     # Open-weight candidates reached through OpenRouter, priced from its model
     # listing on 2026-09-28. The host behind a grader call is not pinned, so a
     # call can be served by a backend charging something else.
-    "z-ai/glm-5.3": (0.365, 4.4),
+    # Repriced 2026-12-02 from $0.365/$4.40 to its cheapest host's
+    # $0.0698/$1.32: hosts now range from that to $2.10/$6.60, and routing
+    # leans to the cheap ones, so a total read from this is a floor.
+    "z-ai/glm-5.3": (0.0698, 1.32),
+    # Listed 2026-12-02: $0.40/$2.464 at its cheapest host, cached read
+    # $0.0744; Z.ai and five other hosts charge $1.40/$4.40. The model page
+    # shows the cheapest host, the /models API Z.ai's, so check which a total
+    # was priced from.
+    "z-ai/glm-5.4": (0.4, 2.464),
     "moonshotai/kimi-k3": (3.0, 15.0),
     # The transcript monitors (monitoring/), priced 2026-11-06: Haiku 5.5 from
     # Anthropic's model table (prompts up to 100K tokens), the others from
@@ -97,12 +105,14 @@ PRICES_PER_MTOK = {
 # tuple because only the READ multiplier varies: the 1.25x five-minute write
 # applies to every model in the table, Opus 5.5 included.
 #
-# z-ai/glm-5.3 goes the other way: OpenRouter lists its cached read at $0.26
-# against a $0.365 base, about 0.71x, so the standard 0.1 would understate a
-# regrade made mostly of cached reads by several times.
+# z-ai/glm-5.3 goes the other way: its cheapest host lists a cached read at
+# $0.0703 against a $0.0698 base - slightly MORE than an uncached read - so the
+# standard 0.1 would understate a regrade made mostly of cached reads by about
+# ten times.
 #
 # gpt-6.1-sol lists its cached input at $0.10 against a $2 base, 0.05x, and
 # gpt-6.1-terra at $0.05 against a $1 base, also 0.05x.
-CACHE_READ_MULTIPLIER = {"claude-opus-5-5": 0.05, "z-ai/glm-5.3": 0.26 / 0.365,
+CACHE_READ_MULTIPLIER = {"claude-opus-5-5": 0.05, "z-ai/glm-5.3": 0.0703 / 0.0698,
+                         "z-ai/glm-5.4": 0.0744 / 0.4,
                          "gpt-6.1-sol": 0.05, "gpt-6.1-terra": 0.05}
 STANDARD_CACHE_READ_MULTIPLIER = 0.1

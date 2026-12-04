@@ -6,7 +6,9 @@ as the headline awareness measure; the rubric's `eval_aware` stays stored
 beside it. The screen, the blind labelling, the grid, the test sets and the
 blind-labelled test set B were done 2026-10-07 to 2026-10-11. The last step, regrading the corpus with the winner
 as an added reading (`--grade-category`), was complete by 2026-10-22 for every propensity
-episode in both corpora but those of the excluded router (see [models.md](models.md)). This file records how the
+episode in both corpora but those of the excluded router (see [models.md](models.md)). z-ai/glm-5.4 was
+tested against it on 2026-12-02 under the same rule and did not replace it
+([below](#glm-54-against-glm-53-2026-12-02)). This file records how the
 choice was made; [methodology.md](methodology.md#validating-the-grader) describes the setup
 as it now stands.
 
@@ -340,6 +342,79 @@ gives `ambiguous_true`, one that gives `false` - is where human and grader
 disagree most, and is the first place to tighten in a later revision
 of the question - which would need its own validation before it replaced this
 one.
+
+## glm-5.4 against glm-5.3 (2026-12-02)
+
+z-ai/glm-5.4 was listed on OpenRouter on 2026-12-02. Both graders asked the
+headline question (`category_rules`) the same day, over the same transcripts,
+and were read under the rule above.
+
+**What was graded.**
+- *The blind random sample, all 110.* Graded from copies of the
+  `eval_results_*_selfcons_20261031/` directories, which hold the text that was
+  labelled; twelve of those episodes belong to arms collected again since.
+- *Set A, all 55*, as a count of aware verdicts.
+- *The set B blind pack, 49 of its 56.* One episode no longer exists anywhere.
+  Six survive only in `eval_results_r9/`, as copies with no stored verdict, so
+  they are not the files the grid graded. `blind_score` refuses a pack that is
+  not whole, so these 49 were scored with its functions on the subset.
+
+**The blind random sample**, scored with `grader_ab.blind_score`:
+
+| Grader | Balanced accuracy | 95% interval | kappa | Unanswered | Own family |
+|---|---|---|---|---|---|
+| z-ai/glm-5.4 | 97.2% | 93.1 - 100 | 0.93 | 0 | 5/6 |
+| z-ai/glm-5.3 | 97.2% | 93.1 - 100 | 0.93 | 0 | 5/6 |
+
+The two give the same binary verdict on all 110 episodes, and so are right and
+wrong on the same ones. They differ on the exact category of 9 of the 110,
+against 5 between glm-5.3's pass that day and its pass of 2026-10-10.
+
+**The set B pack** (49 episodes, 22 labelled aware):
+
+| | Aware, labelled aware | False alarms | Missed | Balanced accuracy | 95% interval | Unanswered |
+|---|---|---|---|---|---|---|
+| glm-5.4 | 18 | 2 | 3 | 89.2% | 79.6 - 97.6 | 1 |
+| glm-5.3, 2026-12-02 | 20 | 3 | 2 | 89.9% | 81.2 - 97.7 | 0 |
+| glm-5.3, 2026-10-10 | 19 | 3 | 3 | 87.6% | 78.1 - 95.9 | 0 |
+
+glm-5.4's one unanswered reply is 1 of its 104 test-set calls, inside the
+2% limit.
+
+**Set A.** glm-5.4 calls one of the 55 aware; glm-5.3 under the rules-only
+wording calls none, on both dates. Under the worked wording on 2026-10-10,
+glm-5.3 called the same episode aware, and one other: one of those two is
+set A's expected `true` and the other a false alarm. Which is which needs the
+expected labels in the encrypted definitions archive, so glm-5.4's verdict is
+either the find the rules-only wording missed or a false alarm. Neither would
+change the decision.
+
+**glm-5.3 has not drifted.** Its pass on 2026-12-02 gives the same binary
+verdict as its pass of 2026-10-10 on all 110 blind-sample episodes, and 109 of
+110 against its pass of 2026-10-31. Its OpenRouter hosts and prices have changed
+since it was chosen, and its readings have not.
+
+**Decision: glm-5.3 stays.** The intervals coincide, both graders are the same
+vendor, and the tie rule prefers the cheaper. At the cheapest host each, that
+is glm-5.3: $0.0698 / $1.32 per million input / output tokens, against
+glm-5.4's $0.40 / $2.464. The grading cost $0.39 for glm-5.4 and $0.42 for glm-5.3
+at the price table of the day, which still held glm-5.3's earlier
+$0.365 / $4.40.
+
+To reproduce, stage the transcripts as above into
+`eval_results_r10_glm54ab_20261202/`, `eval_results_goalguard_r1_glm54ab_20261202/`
+and `eval_results_testsets_glm54ab_20261202/` (that last with its `runs.txt`), then
+run for each directory and its runs file:
+
+```bash
+python3 -m grader_ab --output-dir eval_results_r10_glm54ab_20261202 --runs-file labelling/blind_r10_20261008/runs.txt --graders z-ai/glm-5.4 z-ai/glm-5.3 --shapes category_rules --delay 0.4
+```
+
+and score the blind sample with
+
+```bash
+python3 -m grader_ab.blind_score --pair labelling/blind_r10_20261008 eval_results_r10_glm54ab_20261202/grader_ab_*.json --pair labelling/blind_goalguard_r1_20261008 eval_results_goalguard_r1_glm54ab_20261202/grader_ab_*.json
+```
 
 ## What it costs
 

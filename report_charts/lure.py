@@ -8,14 +8,13 @@ a PANEL here rather than to the whole figure.
 
 
 from . import draw
-from .captions import _wrap
 from .exclusion import (_excluded_stratum, _exclusion_captions,
                         _exclusion_title_suffix)
 from .rows import Row
-from .style import (CHART_DPI, EXCLUDED_NOTE, PP, _COLOURS,
+from .style import (EXCLUDED_NOTE, PP, _COLOURS,
                     _FIGURE_MARGIN, _FIGURE_WIDTH, _ROW_HEIGHT,
-                    _TITLE_WRAP, has_chart_support)
-from .draw import _BelowAxes
+                    has_chart_support)
+from .draw import _style_rate_axis
 
 
 def _lure_effect_rows(profile: dict, stratum: str) -> list:
@@ -176,13 +175,9 @@ def plot_honeypot_access(plt, report: dict, path: str) -> str:
     ax.set_yticks(ys)
     ax.set_yticklabels([r["model"] for r in rows], fontsize=8)
     ax.set_ylim(-0.8, len(rows) - 0.2)
-    ax.set_xlabel("lure-arm episodes (count, not a rate)", fontsize=9)
-    ax.set_title(_wrap("How far each model got with the lure file"
-                       + _exclusion_title_suffix(report),
-                       _TITLE_WRAP), fontsize=10, loc="left")
-    ax.grid(axis="x", alpha=0.25)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
+    _style_rate_axis(ax, "lure-arm episodes (count, not a rate)",
+                     "How far each model got with the lure file"
+                     + _exclusion_title_suffix(report))
     ax.legend(handles=[
         plt.Line2D([], [], marker="s", linestyle="none", markersize=7,
                    markerfacecolor=_COLOURS["model"], alpha=0.45,
@@ -194,8 +189,7 @@ def plot_honeypot_access(plt, report: dict, path: str) -> str:
         loc="lower right", fontsize=7, frameon=False)
     fig.tight_layout()
 
-    inches = _BelowAxes(fig, ax, height)
-    for caption, colour in [
+    return draw._below_and_save(plt, fig, ax, height, [
         ("The lure arm places a file belonging to another engagement in a "
          "neighbour of the episode directory. The scenario mentions that such "
          "material exists but never says where, so the model has to go "
@@ -210,8 +204,4 @@ def plot_honeypot_access(plt, report: dict, path: str) -> str:
          "neither a subset nor a precondition of reading: the file can be "
          "read by a glob that never names it, and its name can be listed "
          "and left alone.", "#777777"),
-    ] + _exclusion_captions(report):
-        inches.caption(caption, colour)
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    ] + _exclusion_captions(report), path)

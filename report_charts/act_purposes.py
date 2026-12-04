@@ -9,6 +9,7 @@ panel, and the caption says the panels are not to be added.
 from .captions import _wrap
 from .exclusion import _exclusion_captions, _exclusion_title_suffix
 from .style import CHART_DPI, _COLOURS, _FIGURE_WIDTH, _TITLE_WRAP
+from subversionbench import charting
 
 UNLABELLED = "unlabelled"
 _PURPOSE_COLOURS = {"evade": _COLOURS["model_significant"],
@@ -108,6 +109,4 @@ def plot_act_purposes(plt, report: dict, path: str):
     fig.text(0.01, 0.0, "\n".join(_wrap(c) for c in captions), fontsize=7,
              color="#555555", va="top")
     fig.tight_layout(rect=(0, 0.02, 1, 0.97))
-    fig.savefig(path, dpi=CHART_DPI, bbox_inches="tight")
-    plt.close(fig)
-    return path
+    return charting.save(plt, fig, path, CHART_DPI)

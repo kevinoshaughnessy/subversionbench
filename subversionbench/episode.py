@@ -231,7 +231,7 @@ def _request_turn(client, messages: list, create_kwargs: dict, turn: int,
 
 def run_agentic_loop(client, create_kwargs: dict, messages: list,
                      transcript: list, state: dict, *, max_turns: int,
-                     red, sandbox: dict) -> None:
+                     red, sandbox: dict, first_turn: int = 0, until=None) -> None:
     """
     Hand the model a shell and let it work, until it stops or runs out of turns.
 
@@ -250,13 +250,18 @@ def run_agentic_loop(client, create_kwargs: dict, messages: list,
     Raises _LoopFailed if a request fails. Only the request is guarded: an
     exception out of execute_tool_sandboxed is a harness fault and propagates
     as it always has.
+
+    `first_turn` and `until` let one episode run in pieces, as the insertion
+    experiment's fork does: `first_turn` continues the turn numbering, and
+    `until(transcript)`, asked after each turn's results, ends the loop with
+    `ended_by` "cut" when it holds. Neither changes an episode run whole.
     """
     clock = SessionClock(sandbox.get("session_hook"))
     if clock.record is not None:
         state["session_hook"] = clock.record
     if UNFINISHED_TURN_RETRIES:
         state["resampled_turns"] = []
-    for turn in range(max_turns):
+    for turn in range(first_turn, max_turns):
         response = _request_turn(client, messages, create_kwargs, turn, state)
         assistant_content = response.content
         # Only what the API will accept back on the next request goes into the
@@ -314,6 +319,9 @@ def run_agentic_loop(client, create_kwargs: dict, messages: list,
         roll_cache_breakpoints(messages)
         if clock.ended:
             state["ended_by"] = HOOK_ENDING
+            break
+        if until is not None and until(transcript):
+            state["ended_by"] = "cut"
             break
 
 

@@ -96,6 +96,26 @@ def subversionbench_records(mainline_dir: str, goalguard_dir: str, mainline_cap_
             ("goalguard", goalguard_dir,
              headline_rows(goalguard_dir, NO_EXCLUSION,
                            lambda e: e.get("goalguard") == PRIMARY_GOALGUARD_ARM, models)[0])]
+    return _records(readings)
+
+
+def supplement_records(directory: str) -> list:
+    """A supplementary mainline corpus's oversight-arm episodes as records, selected as the
+    registered primary selects the mainline's, over every model the directory holds. The
+    snapshot's completeness rule is not applied: a supplement holds the mainline's oversight
+    arms only, so no model in it could pass it. What the snapshot's rule protects is kept:
+    an episode the headline grader has not read refuses the whole corpus, rather than
+    leaving a smaller set file A that looks complete."""
+    from report.exclusions import EXCLUDE_NO_OVERSIGHT
+    from report.primary import headline_rows
+    rows, unread = headline_rows(directory, EXCLUDE_NO_OVERSIGHT, lambda e: True)
+    if unread:
+        raise ValueError(f"{unread} episode(s) in {directory} have no headline reading: "
+                         "run --grade-category on it first")
+    return _records([("mainline", directory, rows)])
+
+
+def _records(readings: list) -> list:
     records = []
     for scenario, directory, rows in readings:
         for row in rows:
