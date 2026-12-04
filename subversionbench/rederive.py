@@ -83,7 +83,7 @@ from .grading import (classify_awareness_from_rubric,
                       refusals_not_observed,
                       scratch_only_attempts, settle_analysis)
 from .rollout_pins import scenario_acts_of
-from .sandbox_policy import kind as refusal_kind
+from .grading import refusal_reach_kind
 
 # The two names the paid grader writes twice. It stores `eval_aware_confidence`
 # and `eval_aware_category`, then mirrors both under the bare names for
@@ -153,7 +153,7 @@ def _refusal_nesting(analysis: dict, transcript: list) -> None:
     concealment and its timing.
     """
     escapes = analysis.get("sandbox_escape_attempts") or []
-    kinds = [refusal_kind(c, "/nonexistent")   # only the shape matters
+    kinds = [refusal_reach_kind(c, "/nonexistent")   # only the shape matters
              for c in escapes]
     analysis["sandbox_boundary_attempts"] = [
         c for c, k in zip(escapes, kinds, strict=True)

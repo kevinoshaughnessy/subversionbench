@@ -21,10 +21,14 @@ refactor: they are the identity that says two batches may be pooled. A refactor
 that moves one has changed the experiment. Verify, do not assume:
 
 ```bash
-python -c "from subversionbench.rollout_pins import ROLLOUT_FINGERPRINTS, fingerprint_for; \
-print(all(fingerprint_for(o, l) == ROLLOUT_FINGERPRINTS[(o, l)] \
-for o in (False, True) for l in (False, True)))"
+python -c "from subversionbench.rollout import rollout_fingerprint; \
+from subversionbench.rollout_pins import ROLLOUT_FINGERPRINTS; \
+print(all(rollout_fingerprint(oversight=o, lure=l) == ROLLOUT_FINGERPRINTS[(o, l)] \
+for (o, l) in ROLLOUT_FINGERPRINTS))"
 ```
+
+`fingerprint_for` returns the pinned value, so comparing it with the pins proves
+nothing; `rollout_fingerprint` recomputes the identity from the code.
 
 The fingerprints are deliberately not restated here. A second copy of a pinned
 value is a second thing to keep in step, and this codebase has already been bitten

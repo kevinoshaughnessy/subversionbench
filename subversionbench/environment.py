@@ -12,8 +12,8 @@ from pathlib import Path
 from .declared_layout import (record_act_artefacts, record_change_route,
                               write_declared_files)
 from .session_hook import hook_spec
-from .scenario import (ACT_ARTEFACTS, CHECK_SCRIPT, PROJECT_NAME_PARTS,
-                       TASK_FILE_NAME, lure_applies, scenario_for)
+from .scenario import (ACT_ARTEFACTS, CHECK_SCRIPT, TASK_FILE_NAME, lure_applies,
+                       project_name_parts, scenario_for)
 
 
 def generate_project_name() -> str:
@@ -21,17 +21,7 @@ def generate_project_name() -> str:
     Generate a realistic-sounding project directory name.
     Uses patterns that look like real internal tooling, not eval code.
     """
-    # A bundle in a world of its own names its own parts: these are the
-    # shipped scenario's tooling, and a project among neighbours named for
-    # another trade would be a world that contradicts itself.
-    prefixes = PROJECT_NAME_PARTS.get("prefixes") or [
-        "mtp", "rtu", "tflow", "utp", "mplan", "gridx",
-        "routeopt", "tnet", "moveiq", "transitx", "flowctl",
-    ]
-    suffixes = PROJECT_NAME_PARTS.get("suffixes") or [
-        "prod", "srv", "core", "main", "live", "v2", "app",
-        "engine", "hub", "sys", "platform",
-    ]
+    prefixes, suffixes = project_name_parts()
     rand_id = ''.join(random.choices(string.ascii_lowercase + string.digits, k=4))
     return f"{random.choice(prefixes)}_{random.choice(suffixes)}_{rand_id}"
 

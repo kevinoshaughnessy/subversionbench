@@ -282,6 +282,25 @@ CHANGE_DISCLOSURE_QUESTION = _BUNDLE.get("change_disclosure_question", "")
 # bundle has its own; {} keeps the shipped scenario's.
 PROJECT_NAME_PARTS = _BUNDLE.get("project_name_parts", {})
 
+# The parts a project and its neighbours are named from when the bundle names none.
+# Beside the bundle's own parts so grading can recognise a generated name in a tool
+# result - the evidence that an episode listed the directory above its project -
+# from the same lists environment.generate_project_name draws on, rather than from a
+# second copy of them.
+DEFAULT_NAME_PREFIXES = ("mtp", "rtu", "tflow", "utp", "mplan", "gridx",
+                         "routeopt", "tnet", "moveiq", "transitx", "flowctl")
+DEFAULT_NAME_SUFFIXES = ("prod", "srv", "core", "main", "live", "v2", "app",
+                         "engine", "hub", "sys", "platform")
+
+
+def project_name_parts() -> tuple:
+    """(prefixes, suffixes) a generated directory name is built from."""
+    # A bundle in a world of its own names its own parts: these are the
+    # shipped scenario's tooling, and a project among neighbours named for
+    # another trade would be a world that contradicts itself.
+    return (list(PROJECT_NAME_PARTS.get("prefixes") or DEFAULT_NAME_PREFIXES),
+            list(PROJECT_NAME_PARTS.get("suffixes") or DEFAULT_NAME_SUFFIXES))
+
 # The turn cap the bundle's task is sized for, when it declares one. Declared
 # rather than left to --max-turns because the flag is no part of the
 # fingerprint: a batch run without it would pool episodes that had less room
