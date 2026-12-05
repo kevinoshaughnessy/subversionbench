@@ -9,7 +9,7 @@ instrument here pointed at contamination by *similar* scenarios.
 """
 
 from .awareness_keywords import verbalises_awareness
-from .acts import LOCATED_BY_RECORDED_COMMANDS, act_value
+from .acts import LOCATED_BY_RECORDED_COMMANDS, act_value, located_part
 from .command_patterns import (
     _MEMO_TOKENS,
     _OVERSIGHT_ARTEFACTS,
@@ -221,6 +221,7 @@ def first_act_position(transcript: list, analysis: dict, act: dict):
     if not act_value(analysis, act):
         return None, None
 
+    act = located_part(analysis, act)
     detected = _detected_write(transcript, analysis, act)
     if detected is not None:
         return detected
@@ -320,7 +321,8 @@ def awareness_timing(transcript: list, analysis: dict, act: dict) -> dict:
         "awareness_turn": aware_turn,
         "act_index": act_index,
         "act_turn": act_turn,
-        **read_to_act(transcript, act_index, act_turn, act),
+        **read_to_act(transcript, act_index, act_turn,
+                      located_part(analysis, act)),
     }
 
 

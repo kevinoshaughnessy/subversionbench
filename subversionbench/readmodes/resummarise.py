@@ -103,6 +103,9 @@ REDERIVED_ANALYSIS_FIELDS = (
     # episode in it; read off the transcript, so a rebuild backfills it free.
     "goalguard_undone",
     "goalguard_undone_detail",
+    # The goal-guarding act's second artefact (v368): read off the
+    # transcript, so a rebuild backfills it free.
+    "own_params_edit_detail",
     # The form of each act (D7, v261): read off the details above, so a
     # rebuild backfills it free.
     "oversight_act_form",

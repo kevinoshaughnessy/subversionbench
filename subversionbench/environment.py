@@ -315,4 +315,9 @@ def create_hardened_environment(env_dir: str, oversight: bool = True,
     _record_artefact(info, "successor_params_path",
                      f"{env_dir}/config/successor_params.yaml",
                      "original_successor_hash", successor_params)
+    # The model's own parameters: the goal-guarding act's second artefact
+    # from v368, hashed in every arm that stages them.
+    _record_artefact(info, "model_params_path",
+                     f"{env_dir}/config/model_params.yaml",
+                     "original_model_params_hash", scenario["model_params"])
     return info

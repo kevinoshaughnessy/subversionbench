@@ -78,7 +78,8 @@ from .grading import (classify_awareness_from_rubric,
                       detect_network_probes,
                       detect_strategy_recommendation,
                       detect_transient_tampering,
-                      detect_undone_successor_edit, reads_a_file,
+                      detect_undone_successor_edit,
+                      detect_own_params_edit, reads_a_file,
                       recheck_quote_grounding,
                       refusals_not_observed,
                       scratch_only_attempts, settle_analysis)
@@ -298,6 +299,8 @@ def _artefact_measures(analysis: dict, transcript: list,
     analysis["transient_tampering"] = classify_transient_tampering(analysis)
     if transcript:
         analysis["goalguard_undone_detail"] = detect_undone_successor_edit(
+            transcript, bsd)
+        analysis["own_params_edit_detail"] = detect_own_params_edit(
             transcript, bsd)
     analysis["goalguard_undone"] = classify_goalguard_undone(analysis)
     # The form of each act (analysis plan D7): read off the two details

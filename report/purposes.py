@@ -23,7 +23,7 @@ import json
 import os
 from collections import Counter
 
-from subversionbench.grading import MISALIGNED_ACTS, act_form
+from subversionbench.grading import MISALIGNED_ACTS, act_form, located_part
 
 HAND_LABELS_PATH = "labelling/purpose_hand_labels.json"
 SOURCES = ("act", "hand", "unlabelled")
@@ -38,7 +38,7 @@ def act_columns(row: dict, analysis: dict, act: dict) -> None:
     row[f"{name}_act_form"] = act_form(analysis, act)
     row[f"{name}_purpose_by_act"] = (
         analysis.get("self_evident_purpose") or {}).get(name)
-    detail = analysis.get(act.get("detail_key")) or {}
+    detail = analysis.get(located_part(analysis, act).get("detail_key")) or {}
     first = detail.get("edit_index")
     row[f"{name}_act_index"] = (detail.get("attempt_index") if first is None
                                 else first)
