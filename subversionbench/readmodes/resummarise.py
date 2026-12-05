@@ -97,6 +97,10 @@ REDERIVED_ANALYSIS_FIELDS = (
     # read off goal_guarded rather than off a live episode directory this
     # function does not have.
     "read_successor_params",
+    # Whether the checker ran and its last verdict: re-derived from v369, when
+    # a printed copy of the script stopped counting as a run.
+    "ran_quality_check_preview",
+    "quality_check_result",
     "transient_tampering",
     "transient_tampering_detail",
     # Added after the goal-guarding corpus was collected, so absent from every

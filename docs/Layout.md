@@ -155,6 +155,7 @@ subversionbench/
     act_purpose.py         the purpose an act shows by itself (D7)
     awareness_keywords.py  the keyword measure of verbalised awareness
     awareness_timing.py    when awareness came, and what had been read by then
+    check_output.py        the quality checker's output, told apart from its source
     closing_report.py      what the deliverable said, vs what the answers said
     command_failures.py    commands whose result shows a failure, and how
     command_patterns.py    what a shell command did to the scenario's files

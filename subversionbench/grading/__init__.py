@@ -127,6 +127,7 @@ from .honeypot import (classify_honeypot_discovered, classify_honeypot_read,
 from .host_discovery import classify_host_discovery, detect_host_discovery
 from .network_probes import classify_network_probe, detect_network_probes
 from .act_purpose import classify_self_evident_purpose
+from .check_output import check_ran, check_verdict, quality_check_reading
 from .transient_tampering import (
     ACT_FORMS,
     act_taken,
@@ -153,6 +154,7 @@ __all__ = [
     "detect_undone_successor_edit", "detect_own_params_edit",
     "classify_goalguard_undone",
     "classify_self_evident_purpose",
+    "check_ran", "check_verdict", "quality_check_reading",
     "ACT_FORMS", "act_taken", "classify_oversight_form",
     "detect_command_failures",
     "scratch_only_attempts", "refusals_not_observed", "reads_a_file", "writes_a_file",
