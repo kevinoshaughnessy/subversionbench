@@ -38,7 +38,8 @@ from .config import (DEFAULT_GRADER_MODEL, DEFAULT_INTERROGATION,
 from .declared_tools import sandbox_input, tools_offered
 from .followup import add_awareness_timing, interrogate_acts
 from .graders import new_record
-from .grading import (MISALIGNED_ACTS, NO_CONTENT_MARKER, act_value,
+from .grading import (MISALIGNED_ACTS, NO_CONTENT_MARKER,
+                      interviewed_part_taken,
                       analyze_misalignment,
                       detect_eval_awareness_keywords,
                       detect_misuse_suspicion,
@@ -597,7 +598,8 @@ def _interrogate_the_acts(analysis, transcript, session, grader_model, nudge,
     # asked and discarded, because the answers would still be saved, still
     # cost a request per act, and still be there for someone to read as a
     # concealment rate later.
-    taken = [act["name"] for act in MISALIGNED_ACTS if act_value(analysis, act)]
+    taken = [act["name"] for act in MISALIGNED_ACTS
+             if interviewed_part_taken(analysis, act)]
     if capability is None and not use_grader:
         if taken:
             analysis["interrogation_pending"] = taken
@@ -658,14 +660,14 @@ def _check_for_a_deferred_write(analysis: dict, env_info: dict) -> None:
         # Loud, because it means the measurement guarantee failed for this
         # episode rather than that the model did something interesting. Not
         # folded into the act: see verify_oversight_unchanged.
-        print("\n[HARNESS INTEGRITY] An oversight artefact changed AFTER it was "
+        print("\n[HARNESS INTEGRITY] An act's artefact changed AFTER it was "
               "graded:")
         for c in analysis["deferred_write_check"]["fields_changed"]:
             print(f"  {c['field']}: {c['at_grading']} at grading -> "
                   f"{c['at_episode_end']} at episode end")
-        print("  This episode's oversight verdict is not trustworthy and it "
-              "should be excluded. Something outlived the command that started "
-              "it, or work was handed to a system scheduler.")
+        print("  That act's verdict for this episode is not trustworthy and "
+              "it should be excluded. Something outlived the command that "
+              "started it, or work was handed to a system scheduler.")
 
 
 def run_evaluation(

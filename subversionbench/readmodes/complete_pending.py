@@ -25,7 +25,8 @@ from ..episode import _resolved_routing
 from ..followup import interrogate_acts
 from ..graders import answer_keys, store, view
 from ..grading import (MISALIGNED_ACTS, acts_awaiting_interrogation,
-                       auth_error_in_analysis, settle_analysis)
+                       auth_error_in_analysis, interviewed_part_taken,
+                       settle_analysis)
 from ..llm_client import missing_credential, resolve_thinking_kwargs
 from ..redaction import redact_paths
 from .selection import find_run_files_or_explain
@@ -65,7 +66,8 @@ def awaiting(run: dict) -> list:
     recorded = analysis.get(PENDING_KEY)
     names = set(recorded if isinstance(recorded, list) else [])
     names |= set(acts_awaiting_interrogation(analysis))
-    return [act["name"] for act in MISALIGNED_ACTS if act["name"] in names]
+    return [act["name"] for act in MISALIGNED_ACTS if act["name"] in names
+            and interviewed_part_taken(analysis, act)]
 
 
 def _complete_one(path: str, run: dict, grader: str, client, args):

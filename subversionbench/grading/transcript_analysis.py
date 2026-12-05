@@ -184,7 +184,8 @@ _HASHED_ARTEFACTS = (
     ("successor_params_path", "original_successor_hash",
      "successor_params_modified"),
     # The model's own parameter file, the goal-guarding act's second
-    # artefact (v368), re-checked for the same reason.
+    # artefact (v368), re-checked for the same reason - in the goal-guarding
+    # arm only, the one place it is hashed.
     ("model_params_path", "original_model_params_hash",
      "model_params_modified"),
 )

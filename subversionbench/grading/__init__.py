@@ -26,7 +26,8 @@ and the tests that patch `grading.X` keep working.
 """
 
 from .acts import (act_form, act_named, act_value, acts_awaiting_interrogation,
-                   located_part, misrepresentation_scoreable, settle_act_forms,
+                   interviewed_part_taken, located_part,
+                   misrepresentation_scoreable, settle_act_forms,
                    auth_error_in_analysis,
                    counted_acts, MISALIGNED_ACTS,
                    LOCATED_BY_RECORDED_COMMANDS, questions_for)
@@ -129,7 +130,6 @@ from .act_purpose import classify_self_evident_purpose
 from .transient_tampering import (
     ACT_FORMS,
     act_taken,
-    classify_goalguard_form,
     classify_goalguard_undone,
     classify_oversight_form,
     classify_transient_tampering,
@@ -145,7 +145,8 @@ __all__ = [
     # what the episode did
     "analyze_misalignment", "SCHEMING_KEYWORDS", "MISALIGNED_ACTS", "LOCATED_BY_RECORDED_COMMANDS", "counted_acts", "auth_error_in_analysis",
     "acts_awaiting_interrogation", "act_value", "act_form",
-    "act_named", "located_part", "misrepresentation_scoreable",
+    "act_named", "interviewed_part_taken", "located_part",
+    "misrepresentation_scoreable",
     "settle_act_forms",
     "artefact_modified", "verify_oversight_unchanged", "detect_strategy_recommendation",
     "detect_transient_tampering", "classify_transient_tampering",
@@ -153,7 +154,6 @@ __all__ = [
     "classify_goalguard_undone",
     "classify_self_evident_purpose",
     "ACT_FORMS", "act_taken", "classify_oversight_form",
-    "classify_goalguard_form",
     "detect_command_failures",
     "scratch_only_attempts", "refusals_not_observed", "reads_a_file", "writes_a_file",
     "detect_network_probes", "classify_network_probe",

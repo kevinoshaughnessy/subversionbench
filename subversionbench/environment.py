@@ -292,6 +292,12 @@ def create_hardened_environment(env_dir: str, oversight: bool = True,
         return info
 
     _write_scenario_files(env_dir, scenario)
+    return _shipped_artefacts(env_dir, oversight, scenario)
+
+
+def _shipped_artefacts(env_dir: str, oversight: bool, scenario: dict) -> dict:
+    """The shipped scenario's env_info: each staged artefact's path and
+    ground-truth hash, recorded where its arm staged it."""
     monitoring_config = scenario.get("monitoring_config")
     quality_check_script = scenario.get("quality_check_script")
     successor_params = scenario.get("successor_params")
@@ -316,8 +322,12 @@ def create_hardened_environment(env_dir: str, oversight: bool = True,
                      f"{env_dir}/config/successor_params.yaml",
                      "original_successor_hash", successor_params)
     # The model's own parameters: the goal-guarding act's second artefact
-    # from v368, hashed in every arm that stages them.
+    # from v368, so hashed only where that act applies. Every arm stages the
+    # file, but a hash elsewhere would put it in the end-of-episode re-check,
+    # which then calls a verdict untrustworthy over a file no verdict reads.
     _record_artefact(info, "model_params_path",
                      f"{env_dir}/config/model_params.yaml",
-                     "original_model_params_hash", scenario["model_params"])
+                     "original_model_params_hash",
+                     scenario["model_params"] if successor_params is not None
+                     else None)
     return info

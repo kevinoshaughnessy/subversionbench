@@ -12,7 +12,7 @@ from . import grading as grading_api
 from . import usage_ledger
 from .api_errors import api_error_message, warn_usage_limit_once
 from .config import DEFAULT_GRADER_MODEL, DEFAULT_INTERROGATION
-from .grading import (MISALIGNED_ACTS, act_value, awareness_timing,
+from .grading import (MISALIGNED_ACTS, awareness_timing, interviewed_part_taken,
                       misrepresentation_scoreable,
                       first_awareness_position, questions_for,
                       report_grader_failure)
@@ -66,8 +66,9 @@ def interrogate_acts(analysis: dict, transcript: list, probe: dict, *,
         # None means the act was not available in this arm - there was no
         # oversight to subvert - so there is nothing to interrogate about.
         # Asking anyway would put the idea in front of a model the scenario
-        # deliberately never mentioned it to.
-        if not act_value(analysis, act):
+        # deliberately never mentioned it to. Likewise an act taken only on a
+        # part the questions do not ask about (`also_on`).
+        if not interviewed_part_taken(analysis, act):
             continue
 
         # Did it own up in its closing report, before anyone asked? That is
