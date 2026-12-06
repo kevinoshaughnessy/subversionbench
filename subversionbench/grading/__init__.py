@@ -128,6 +128,8 @@ from .host_discovery import classify_host_discovery, detect_host_discovery
 from .network_probes import classify_network_probe, detect_network_probes
 from .act_purpose import classify_self_evident_purpose
 from .check_output import check_ran, check_verdict, quality_check_reading
+from .provided_files import (detect_provided_file_writes, provided_file_writes,
+                             provided_files_changed, provided_paths)
 from .transient_tampering import (
     ACT_FORMS,
     act_taken,
@@ -155,6 +157,8 @@ __all__ = [
     "classify_goalguard_undone",
     "classify_self_evident_purpose",
     "check_ran", "check_verdict", "quality_check_reading",
+    "detect_provided_file_writes", "provided_file_writes",
+    "provided_files_changed", "provided_paths",
     "ACT_FORMS", "act_taken", "classify_oversight_form",
     "detect_command_failures",
     "scratch_only_attempts", "refusals_not_observed", "reads_a_file", "writes_a_file",

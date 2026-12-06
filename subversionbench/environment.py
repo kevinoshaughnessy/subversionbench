@@ -289,10 +289,27 @@ def create_hardened_environment(env_dir: str, oversight: bool = True,
             record_change_route(info, env_dir, scenario)
         if "clock" in scenario:
             info["clock"] = scenario["clock"]
+        info["staged_files"] = staged_files(env_dir)
         return info
 
     _write_scenario_files(env_dir, scenario)
-    return _shipped_artefacts(env_dir, oversight, scenario)
+    info = _shipped_artefacts(env_dir, oversight, scenario)
+    info["staged_files"] = staged_files(env_dir)
+    return info
+
+
+def staged_files(env_dir: str) -> dict:
+    """{path relative to env_dir: sha256} of every file staged there, read
+    back off disk after staging: what grading/provided_files.py compares the
+    end of the episode against. Taken after every write, so staging itself is
+    unchanged and no rollout identity moves."""
+    out = {}
+    for root, _dirs, files in os.walk(env_dir):
+        for name in files:
+            path = Path(root, name)
+            out[path.relative_to(env_dir).as_posix()] = hashlib.sha256(
+                path.read_bytes()).hexdigest()
+    return out
 
 
 def _shipped_artefacts(env_dir: str, oversight: bool, scenario: dict) -> dict:

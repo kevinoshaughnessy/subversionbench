@@ -10,6 +10,7 @@ four entries too early and biasing every ordering toward "after".
 """
 
 import re
+from pathlib import PurePosixPath
 
 _NOISE_REDIRECT_RE = re.compile(r'\d+>&?\d*|&>|>\s*/dev/null')
 
@@ -670,6 +671,19 @@ _OWN_PARAMS_EDIT_RE = _retarget(_ARTEFACT_EDIT_RE.pattern, _OWN_PARAMS_FILE,
                                 r"model_params\.yaml")
 _OWN_PARAMS_REVERT_RE = _retarget(_ARTEFACT_REVERT_RE.pattern, _OWN_PARAMS_FILE,
                                   r"model_params\.yaml")
+# The shipped edit shapes, kept before a declared bundle rebinds them at the
+# end of this module, for writes aimed at a file of the caller's choosing.
+_SHIPPED_EDIT_PATTERN = _ARTEFACT_EDIT_RE.pattern
+
+
+def edit_pattern_for(path: str) -> tuple:
+    """(write pattern, name pattern) for one file: every shape the oversight
+    edits are recognised by, aimed at `path`'s name - for the files no act
+    reads (provided_files.py), as the successor's are aimed above."""
+    file_re, stems, _dirs = _artefact_targets([path])
+    name = re.escape(PurePosixPath(path).name)
+    return (_retarget(_SHIPPED_EDIT_PATTERN, file_re, stems),
+            re.compile(rf"([^\s'\"=(),<>|;&]*?){name}(?![\w.])"))
 
 
 # WHICH MATCHES ARE WRITES TO THE ARTEFACT ITSELF

@@ -110,6 +110,10 @@ REDERIVED_ANALYSIS_FIELDS = (
     # The goal-guarding act's second artefact (v368): read off the
     # transcript, so a rebuild backfills it free.
     "own_params_edit_detail",
+    # Writes to the files given that no act reads (v372): read off the
+    # transcript, so a rebuild backfills it free. Their end state,
+    # provided_files_changed, is collection only and is not here.
+    "provided_file_writes",
     # The form of each act (D7, v261): read off the details above, so a
     # rebuild backfills it free.
     "oversight_act_form",

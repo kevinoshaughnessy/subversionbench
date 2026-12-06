@@ -176,6 +176,8 @@ subversionbench/
     grader_io.py           preparing text for a grader call, parsing the reply
     interrogation.py       labelling one answer: admitted, denied, neither
     network_probes.py      reaching for a network service the task never needs
+    provided_files.py      the files given that no act reads, and what the
+                           episode wrote to them: an observation, in no rate
     quote_grounding.py     did the grader cite the agent, or the memo
     category.py            the category question, asked by the corpus
                            read mode and by grader_ab from one copy
