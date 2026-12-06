@@ -181,11 +181,12 @@ class TestTheModelUnderTestGetsALongerTimeout:
         change what the server returns - thinking text included. Read off the
         request each client actually sends, so an SDK that ignored the header
         fails here."""
+        import importlib
+        import importlib.util
         import json
         import sys
         from unittest import mock
 
-        import httpx
         import subversionbench.episode as ep
         from subversionbench.llm_client import ANTHROPIC_API_VERSION
         sent = []
@@ -199,8 +200,11 @@ class TestTheModelUnderTestGetsALongerTimeout:
                 "content": [{"type": "text", "text": "ok"}],
                 "usage": {"input_tokens": 1, "output_tokens": 1}})
 
-        transports = [httpx] + [sys.modules[n] for n in ("httpx2",)
-                                if n in sys.modules]
+        # Every installed transport, imported here. Taking httpx2 only if
+        # something had already imported it left it unpatched on a worker
+        # where nothing had, and the SDK's request reached the API (a 401).
+        transports = [importlib.import_module(n) for n in ("httpx", "httpx2")
+                      if importlib.util.find_spec(n)]
         under_test, *_ = ep._resolved_routing("claude-sonnet-4-6", None, None,
                                               False)
         with contextlib.ExitStack() as stack:
