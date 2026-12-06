@@ -378,9 +378,18 @@ curl -L -o corpus/eval_results_goalguard_r1.zip \
 ./unzip.sh --dirs corpus/eval_results_r10.zip corpus/eval_results_goalguard_r1.zip
 ```
 
+The DeepSeek V4.1 Flash supplement to the mainline corpus, collected for sample size and kept
+out of `eval_results_r10`, is a release of its own from 2026-12-06:
+
+```bash
+curl -L -o corpus/eval_results_r10_deepseek_v41_20261203.zip \
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10_deepseek_v41_20261203-2026-12-06/eval_results_r10_deepseek_v41_20261203.zip
+./unzip.sh --dirs corpus/eval_results_r10_deepseek_v41_20261203.zip
+```
+
 ```bash
 curl -L -o charts.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-12-05/charts.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-12-06/charts.zip
 ```
 
 `charts.zip` is encrypted with the same password and unpacks to `charts/`.
