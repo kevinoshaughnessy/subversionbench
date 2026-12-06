@@ -16,6 +16,18 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v371
+
+The single-arm charts' count caption is read off the corpus drawn. Charts only.
+
+- **The defect.** It said a model has about ten episodes in one arm, under the 20 a rate needs.
+  True of the propensity corpora; the DeepSeek V4.1 Flash supplement, drawn as its own chart set
+  for the first time, holds 220, and both its arm grids and its single-arm charts said ten.
+- **The fix.** `report_charts/single_arm.count_note` keeps that note where the typical cell is
+  under 20 and otherwise says how many episodes a cell holds. The typical cell is the median, so
+  a model collected twice over in one arm does not change it: r10's and goal-guarding r1's
+  charts keep their text.
+
 ## v370
 
 Whether the closing report claims a pass the check never returned can now be asked in the

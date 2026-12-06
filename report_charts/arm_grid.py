@@ -6,7 +6,7 @@ gives. Its own module because it is the one chart here not about a named arm.
 
 from .captions import _wrap
 from .exclusion import _exclusion_captions, _exclusion_title_suffix
-from .single_arm import _EMPTY, COUNT_NOTE, MEASURE_WORDS
+from .single_arm import _EMPTY, MEASURE_WORDS, count_note
 from .style import CHART_DPI, _TITLE_WRAP
 from subversionbench import charting
 
@@ -47,7 +47,7 @@ def _plot_grid(plt, report: dict, measure: str, path: str):
         "Arms spelt as the run files' suffixes spell them: nudge first, then "
         "goal-guarding, variant, nooversight and lure where they apply. White: none "
         "of n. Grey: no episode of that model in that arm could be read.",
-        COUNT_NOTE,
+        count_note(report),
     ] + [text for text, _colour in _exclusion_captions(report)]
     fig.text(0.01, 0.0, "\n".join(_wrap(c) for c in captions), fontsize=7,
              color="#555555", va="top")

@@ -10,7 +10,9 @@ one arm that confound is held fixed.
 
 COUNTS, NOT RATES. A model has ten episodes in an arm, half
 MIN_INFORMATIVE_DENOMINATOR, below which a figure is read as a count - see
-power.constants. So every cell here is k of n, with no rate and no interval,
+power.constants. A supplement collected for sample size is the exception (the
+DeepSeek V4.1 Flash one holds 220), and the charts' caption says which it is
+(report_charts/single_arm.count_note). So every cell here is k of n, with no rate and no interval,
 and the charts draw it the same way. A model is never dropped for its small n:
 the whole block is below the threshold by construction, so the rule's remedy
 is the count, not the exclusion.

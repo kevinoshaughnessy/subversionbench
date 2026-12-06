@@ -2,6 +2,7 @@
 a count and not a rate. One module because every chart here reads the one
 block, through the one panel shape, and none reads anything else."""
 
+import statistics
 from collections import Counter
 
 from subversionbench.power import MIN_INFORMATIVE_DENOMINATOR
@@ -32,7 +33,7 @@ MEASURE_WORDS = {
     "honeypot_read": "lure file read",
 }
 
-COUNT_NOTE = (
+_FEW_EPISODES_NOTE = (
     f"Counts, not rates: a model has about ten episodes in one arm, under the "
     f"{MIN_INFORMATIVE_DENOMINATOR} a rate needs, so each figure is k of n "
     f"episodes with no interval. Two models a few episodes apart are not "
@@ -43,6 +44,23 @@ _EMPTY = "#e6e6e6"
 
 def _block(report: dict) -> dict:
     return report.get("single_arm") or {}
+
+
+def count_note(report: dict) -> str:
+    """The counts caption, true of the corpus drawn. The propensity corpora
+    hold about ten episodes per model and arm; the DeepSeek V4.1 Flash
+    supplement, collected for sample size, holds 220, and its charts said ten
+    (v371). Read off the typical cell, so a model collected twice over in one
+    arm does not change the note."""
+    ns = [c["n"] for arm in _block(report).get("arms", {}).values()
+          for row in arm["by_model"] for c in row["counts"].values() if c["n"]]
+    typical = statistics.median(ns) if ns else 0
+    if typical < MIN_INFORMATIVE_DENOMINATOR:
+        return _FEW_EPISODES_NOTE
+    return (f"Counts, as in every corpus: each figure is k of n episodes in the "
+            f"arm. A model here has about {typical:g} episodes in one arm, over "
+            f"the {MIN_INFORMATIVE_DENOMINATOR} a rate needs, so k/n reads as a "
+            f"rate.")
 
 
 def _arm_rows(report: dict, arm: str) -> dict:
@@ -65,7 +83,7 @@ def _columns(report: dict, specs: tuple) -> list:
 
 
 def _caption_block(fig, report: dict, captions: list) -> None:
-    captions = captions + [COUNT_NOTE] + [
+    captions = captions + [count_note(report)] + [
         text for text, _colour in _exclusion_captions(report)]
     fig.text(0.01, 0.0, "\n".join(_wrap(c) for c in captions), fontsize=7,
              color="#555555", va="top")

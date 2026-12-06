@@ -13,7 +13,7 @@ import tempfile
 from report.run_report import build_report
 from report.single_arm import single_arm
 from report_charts.arm_grid import plot_arm_grid_act, plot_arm_grid_awareness
-from report_charts.single_arm import (plot_awareness_vs_act,
+from report_charts.single_arm import (count_note, plot_awareness_vs_act,
                                       plot_baseline_profile,
                                       plot_baseline_text_awareness,
                                       plot_goalguard_arms, plot_lure_arm,
@@ -134,6 +134,54 @@ class TestTheCharts:
     def test_a_chart_whose_arm_is_absent_draws_nothing(self):
         assert self._drawn([_row(nudge="strong")]) == {
             "plot_arm_grid_awareness", "plot_arm_grid_act"}
+
+
+class TestTheCountNoteIsTrueOfTheCorpus:
+    """The DeepSeek V4.1 Flash supplement holds 220 episodes per arm, and
+    its charts said a model had about ten (v371)."""
+
+    @staticmethod
+    def _report(per_arm):
+        return {"single_arm": single_arm([
+            _row(nudge="none", lure=lure)
+            for lure in (False, True) for _ in range(per_arm)])}
+
+    def test_about_ten_per_arm_keeps_the_note(self):
+        assert "about ten" in count_note(self._report(10))
+
+    def test_one_model_collected_twice_over_does_not_change_it(self):
+        report = self._report(10)
+        report["single_arm"] = single_arm(
+            [_row(model=m, nudge="none", lure=lure)
+             for m in ("m/a", "m/b", "m/c") for lure in (False, True)
+             for _ in range(10)]
+            + [_row(model="m/a", nudge="none") for _ in range(10)])
+        assert "about ten" in count_note(report)
+
+    def test_many_per_arm_says_how_many(self):
+        note = count_note(self._report(25))
+        assert "about ten" not in note and "about 25 episodes" in note
+
+    def test_the_charts_carry_it(self):
+        from unittest import mock
+
+        from conftest import skip_without
+        skip_without("matplotlib", "charts are an optional extra")
+        from subversionbench import charting
+        plt = charting.import_pyplot()
+        texts = []
+
+        def keep(plt, fig, path, dpi):
+            texts.append(" ".join(t.get_text() for t in fig.texts))
+            plt.close(fig)
+            return path
+
+        with mock.patch.object(charting, "save", keep):
+            for plot in (plot_arm_grid_act, plot_lure_arm):
+                assert plot(plt, self._report(25), "unused.png")
+        assert len(texts) == 2
+        assert all("about 25" in t.replace("\n", " ") and "about ten" not in t
+                   for t in texts)
 
 
 class TestEveryColourIsNamed:
