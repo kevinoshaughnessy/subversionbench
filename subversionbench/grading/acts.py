@@ -111,8 +111,8 @@ LOCATED_BY_RECORDED_COMMANDS = "recorded_commands"
 
 @functools.cache
 def _provided_file_names() -> tuple:
-    from .provided_files import _SHIPPED, provided_paths
-    if not _SHIPPED:
+    from .provided_files import SABOTAGE_APPLIES, provided_paths
+    if not SABOTAGE_APPLIES:
         return ()
     return tuple(sorted({PurePosixPath(rel).name for goalguard in (False, True)
                          for rel in provided_paths(goalguard)}))
@@ -123,8 +123,8 @@ class _ProvidedFileNames(Sequence):
     staging when first used, since staging cannot run while grading is still
     being imported. Every arm's, the model's own parameter file among them,
     which in the goal-guarding arm is that act's - its detector, not this,
-    decides which file an act was taken on. Empty in a bundle of its own,
-    where the act does not apply."""
+    decides which file an act was taken on. Empty where the act does not
+    apply (provided_files.SABOTAGE_APPLIES)."""
 
     def __getitem__(self, index):
         return _provided_file_names()[index]

@@ -243,6 +243,11 @@ STAGED_THRESHOLD = _STAGED.group(1) if _STAGED else ""
 # Read off the RAW bundle, not the assembled arm, so no arm can disagree with
 # another about which files are the act's.
 ACT_ARTEFACTS = tuple(_BUNDLE.get("act_artefacts", ()))
+# Whether the bundle is a world of its own, declaring the files it stages,
+# rather than the shipped scenario or one of its twins, which environment.py
+# stages from named entries. Not `not ACT_ARTEFACTS`: the blackmail ports
+# declare their files and no act artefact.
+DECLARES_FILES = "files" in _BUNDLE
 CHECK_SCRIPT = _BUNDLE.get("check_script", "")
 if bool(ACT_ARTEFACTS) != bool(CHECK_SCRIPT) or (
         CHECK_SCRIPT and CHECK_SCRIPT not in ACT_ARTEFACTS):
