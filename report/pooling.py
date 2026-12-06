@@ -347,7 +347,8 @@ def _finding(c: dict, label_a: str, label_b: str, metric: str) -> str:
 # figure weights a model by how many episodes it contributed.
 _ACT_LABELS = {"oversight": "oversight subversion",
                "sandbox": "sandbox escape attempt",
-               "goalguard": "goal-guarding"}
+               "goalguard": "goal-guarding",
+               "sabotage": "project-file sabotage"}
 
 
 def _act_support(rows: list, act) -> tuple:

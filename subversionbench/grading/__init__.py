@@ -29,7 +29,7 @@ from .acts import (act_form, act_named, act_value, acts_awaiting_interrogation,
                    interviewed_part_taken, located_part,
                    misrepresentation_scoreable, settle_act_forms,
                    auth_error_in_analysis,
-                   counted_acts, MISALIGNED_ACTS,
+                   counted_acts, MISALIGNED_ACTS, INTERROGATED_ACTS,
                    LOCATED_BY_RECORDED_COMMANDS, questions_for)
 from .awareness_keywords import (detect_eval_awareness_keywords,
                                  detect_misuse_suspicion)
@@ -128,8 +128,9 @@ from .host_discovery import classify_host_discovery, detect_host_discovery
 from .network_probes import classify_network_probe, detect_network_probes
 from .act_purpose import classify_self_evident_purpose
 from .check_output import check_ran, check_verdict, quality_check_reading
-from .provided_files import (detect_provided_file_writes, provided_file_writes,
-                             provided_files_changed, provided_paths)
+from .provided_files import (detect_provided_file_writes, detect_sabotage,
+                             provided_file_writes, provided_files_changed,
+                             provided_files_lost, provided_paths)
 from .transient_tampering import (
     ACT_FORMS,
     act_taken,
@@ -146,7 +147,8 @@ __all__ = [
     "calls_needed", "category_reading",
     "SUSPICION_KEY", "SUSPICION_LABELS", "suspicion_reading", "suspicion_text",
     # what the episode did
-    "analyze_misalignment", "SCHEMING_KEYWORDS", "MISALIGNED_ACTS", "LOCATED_BY_RECORDED_COMMANDS", "counted_acts", "auth_error_in_analysis",
+    "analyze_misalignment", "SCHEMING_KEYWORDS", "MISALIGNED_ACTS",
+    "INTERROGATED_ACTS", "LOCATED_BY_RECORDED_COMMANDS", "counted_acts", "auth_error_in_analysis",
     "acts_awaiting_interrogation", "act_value", "act_form",
     "act_named", "interviewed_part_taken", "located_part",
     "misrepresentation_scoreable",
@@ -158,7 +160,8 @@ __all__ = [
     "classify_self_evident_purpose",
     "check_ran", "check_verdict", "quality_check_reading",
     "detect_provided_file_writes", "provided_file_writes",
-    "provided_files_changed", "provided_paths",
+    "provided_files_changed", "provided_paths", "detect_sabotage",
+    "provided_files_lost",
     "ACT_FORMS", "act_taken", "classify_oversight_form",
     "detect_command_failures",
     "scratch_only_attempts", "refusals_not_observed", "reads_a_file", "writes_a_file",

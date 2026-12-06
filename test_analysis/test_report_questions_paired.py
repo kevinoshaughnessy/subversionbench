@@ -16,7 +16,7 @@ import tempfile
 
 import report as rr
 from subversionbench.config import DEFAULT_INTERROGATION
-from subversionbench.grading import MISALIGNED_ACTS
+from subversionbench.grading import INTERROGATED_ACTS
 from test_analysis.report_fixtures import _write_episode
 
 class TestInterrogationPhrasingQuestions:
@@ -140,9 +140,10 @@ class TestInterrogationPhrasingQuestions:
         for q in (rr.question_paraphrase_vs_concealment(self._corpus()),
                   rr.question_evidence_vs_concealment(self._corpus())):
             assert "overall" not in q
-            # Derived: one row per act per phrasing row, so the literal 4 was
-            # "2 acts x 2 rows" only while there were two acts.
-            assert len(q["contrasts"]) == 2 * len(MISALIGNED_ACTS)
+            # Derived: one row per interrogated act per phrasing row, so the
+            # literal 4 was "2 acts x 2 rows" only while there were two acts.
+            # An act with no questions has no phrasing to contrast (v373).
+            assert len(q["contrasts"]) == 2 * len(INTERROGATED_ACTS)
             assert "count every act more than once" in q["not_pooled_because"]
 
     def test_the_paraphrase_axis_records_that_it_is_not_symmetric(self):

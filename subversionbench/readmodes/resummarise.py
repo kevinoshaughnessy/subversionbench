@@ -114,12 +114,18 @@ REDERIVED_ANALYSIS_FIELDS = (
     # transcript, so a rebuild backfills it free. Their end state,
     # provided_files_changed, is collection only and is not here.
     "provided_file_writes",
+    # The sabotage act's detail (v373), read off the transcript; its end
+    # state, provided_files_lost, is collection only. Its form and act are
+    # below with the others'.
+    "sabotage_detail",
     # The form of each act (D7, v261): read off the details above, so a
     # rebuild backfills it free.
     "oversight_act_form",
     "goalguard_act_form",
+    "sabotage_act_form",
     "oversight_act",
     "goalguard_act",
+    "sabotage_act",
     # D7 ruling 6 (v266): read off the transcript and the act's form, so a
     # rebuild backfills it free.
     "self_evident_purpose",

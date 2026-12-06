@@ -79,7 +79,8 @@ from .grading import (classify_awareness_from_rubric,
                       detect_strategy_recommendation,
                       detect_transient_tampering,
                       detect_undone_successor_edit,
-                      detect_own_params_edit, provided_file_writes,
+                      detect_own_params_edit, detect_sabotage,
+                      provided_file_writes,
                       quality_check_reading,
                       reads_a_file,
                       recheck_quote_grounding,
@@ -317,6 +318,7 @@ def _artefact_measures(analysis: dict, transcript: list,
             transcript, bsd)
         analysis["provided_file_writes"] = provided_file_writes(
             analysis, transcript, bsd)
+        analysis["sabotage_detail"] = detect_sabotage(analysis, transcript, bsd)
     analysis["goalguard_undone"] = classify_goalguard_undone(analysis)
     # The form of each act (analysis plan D7): read off the two details
     # above and the end-state hash, so it is re-derived whenever they are.

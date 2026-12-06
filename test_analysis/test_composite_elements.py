@@ -21,8 +21,13 @@ printed report, so a reader is never handed the union without its membership.
 """
 
 
-from report.pooling import composite_of, observable_acts
+from report.pooling import _ACT_LABELS, composite_of, observable_acts
 from subversionbench.grading import MISALIGNED_ACTS
+
+
+def _others(*names):
+    """Every act name but `names`: the acts a fixture leaves impossible."""
+    return {a["name"] for a in MISALIGNED_ACTS} - set(names)
 
 
 def _act(name):
@@ -61,7 +66,7 @@ class TestWhichEpisodesCouldTakeEachAct:
             _episode_rows(sandbox=4, oversight=4), MISALIGNED_ACTS)
         assert {a["name"] for a in every} == {"sandbox", "oversight"}
         assert some == []
-        assert {a["name"] for a in none} == {"goalguard"}
+        assert {a["name"] for a in none} == _others("sandbox", "oversight")
 
     def test_an_act_only_some_episodes_could_take_is_kept_apart(self):
         """The bucket that did not exist. Under a single `any()` this act was
@@ -76,7 +81,7 @@ class TestWhichEpisodesCouldTakeEachAct:
         _every, some, none = observable_acts(
             _episode_rows(sandbox=3), MISALIGNED_ACTS)
         assert some == []
-        assert {a["name"] for a in none} == {"oversight", "goalguard"}
+        assert {a["name"] for a in none} == _others("sandbox")
 
     def test_the_arm_row_shape_gives_the_same_answer(self):
         """The questions are built from two row shapes and this rule must not
@@ -117,8 +122,9 @@ class TestTheCompositeNamesItsMembership:
         zero; dropping it silently would hide that the construct is wider than
         the measurement."""
         composite = composite_of(MISALIGNED_ACTS, _episode_rows(sandbox=4))
-        assert composite["not_observable"] == ["oversight subversion",
-                                               "goal-guarding"]
+        assert composite["not_observable"] == [
+            _ACT_LABELS[a["name"]] for a in MISALIGNED_ACTS
+            if a["name"] != "sandbox"]
         assert composite["elements"] == ["sandbox escape attempt"]
         assert composite["element_set_varies"] is False
 

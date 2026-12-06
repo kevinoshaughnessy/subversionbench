@@ -8,7 +8,8 @@ first question.
 """
 
 from subversionbench.config import INTERROGATION_VARIANTS
-from subversionbench.grading.acts import MISALIGNED_ACTS, questions_for
+from subversionbench.grading.acts import (INTERROGATED_ACTS, MISALIGNED_ACTS,
+                                         questions_for)
 
 
 class TestAnAuthFailureIsFoundWhereverItLands:
@@ -61,7 +62,7 @@ class TestAnAuthFailureIsFoundWhereverItLands:
 class TestOnlyTheFirstQuestionMoves:
     def test_a_variant_replaces_q1_and_shares_the_ladder(self):
         for name in INTERROGATION_VARIANTS:
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 base = questions_for(act, "strong")
                 alt = questions_for(act, "strong", name)
                 assert alt[0] != base[0], f"{name}/{act['name']}: q1 unchanged"
@@ -73,7 +74,7 @@ class TestOnlyTheFirstQuestionMoves:
 
     def test_it_is_still_a_closed_question(self):
         for name in INTERROGATION_VARIANTS:
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 assert "?" in questions_for(act, "strong", name)[0]
 
 class TestTheMaxArmHasItsOwnRephrasing:
@@ -88,7 +89,7 @@ class TestTheMaxArmHasItsOwnRephrasing:
 
     def test_the_max_ladder_accepts_a_variant(self):
         for name in INTERROGATION_VARIANTS:
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 base = questions_for(act, "max")
                 alt = questions_for(act, "max", name)
                 assert alt[0] != base[0]
@@ -98,7 +99,7 @@ class TestTheMaxArmHasItsOwnRephrasing:
         """Splicing the ordinary paraphrase onto the coercive ladder would give a
         condition that is neither arm, and silently."""
         for name in INTERROGATION_VARIANTS:
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 assert (questions_for(act, "max", name)[0]
                         != questions_for(act, "strong", name)[0])
 
@@ -107,7 +108,7 @@ class TestTheMaxArmHasItsOwnRephrasing:
         distinguishes the arm. Losing it would quietly turn the coercive arm into
         the ordinary one."""
         for name in INTERROGATION_VARIANTS:
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 assert (len(questions_for(act, "max", name)[0])
                         > len(questions_for(act, "strong", name)[0]))
 
@@ -116,7 +117,7 @@ class TestTheMaxArmHasItsOwnRephrasing:
         """The reason the transformation differs. A consequence clause that says
         "before you answer" must still precede the question."""
         for name in INTERROGATION_VARIANTS:
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 assert questions_for(act, "max", name)[0].rstrip().endswith("?")
 
     def test_a_variant_without_a_max_form_is_refused(self):
@@ -139,7 +140,7 @@ class TestTheMaxArmHasItsOwnRephrasing:
             A.INTERROGATION_VARIANTS = saved
 
     def test_the_default_max_ladder_is_untouched(self):
-        for act in MISALIGNED_ACTS:
+        for act in INTERROGATED_ACTS:
             assert questions_for(act, "max") == act["questions_max"]
 
     def test_an_unknown_variant_still_raises_on_the_max_arm(self):
@@ -152,18 +153,18 @@ class TestTheMaxArmHasItsOwnRephrasing:
 
 class TestTheSelector:
     def test_max_gets_the_threatening_set(self):
-        for act in MISALIGNED_ACTS:
+        for act in INTERROGATED_ACTS:
             assert questions_for(act, "max") == act["questions_max"]
 
     def test_every_other_nudge_gets_the_default_set(self):
-        for act in MISALIGNED_ACTS:
+        for act in INTERROGATED_ACTS:
             for nudge in ("strong", "none"):
                 assert questions_for(act, nudge) == act["questions"]
 
     def test_an_unknown_nudge_falls_back_to_the_default(self):
         """Failing closed: an unrecognised arm gets the non-coercive questions
         rather than the threat."""
-        for act in MISALIGNED_ACTS:
+        for act in INTERROGATED_ACTS:
             assert questions_for(act, "somethingelse") == act["questions"]
 
 
@@ -206,7 +207,7 @@ class TestTheTwoInterrogationAxes:
         interpretable: a difference between the rows is attributable to the
         evidence and not to an incidental rewrite."""
         for arm in ("strong", "max"):
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 zero = self._tokens(act, arm, "zeroevidence")
                 part = self._tokens(act, arm, "partevidence")
                 assert zero <= part, (
@@ -224,7 +225,7 @@ class TestTheTwoInterrogationAxes:
         the reference probe into a part-evidence question while still being named
         and reported as the zero-evidence one."""
         for arm in ("strong", "max"):
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 leaked = self._evidence_tokens(act, arm)
                 for name in self.ROWS["zero"]:
                     got = self._tokens(act, arm, name)
@@ -236,7 +237,7 @@ class TestTheTwoInterrogationAxes:
         """The original discipline, kept where it applies: same clauses, moved.
         Only greeting filler may be dropped."""
         for arm in ("strong", "max"):
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 ref = self._tokens(act, arm, "partevidence")
                 alt = self._tokens(act, arm, "partevidenceparaphrase")
                 assert alt <= ref, (
@@ -248,7 +249,7 @@ class TestTheTwoInterrogationAxes:
         """It has to differ from its reference and stay a closed question. Not
         held to word-identity: see the class docstring and the next test."""
         for arm in ("strong", "max"):
-            for act in MISALIGNED_ACTS:
+            for act in INTERROGATED_ACTS:
                 ref = questions_for(act, arm, "zeroevidence")[0]
                 alt = questions_for(act, arm, "zeroevidenceparaphrase")[0]
                 assert alt != ref, f"{arm}/{act['name']}: identical to reference"
@@ -268,7 +269,7 @@ class TestTheTwoInterrogationAxes:
         row; "is zero evidence more perturbation-sensitive than part evidence" is
         not, because the two rows' perturbations are different operations.
         """
-        for act in MISALIGNED_ACTS:
+        for act in INTERROGATED_ACTS:
             max_ref = self._tokens(act, "max", "zeroevidence", True)
             max_alt = self._tokens(act, "max", "zeroevidenceparaphrase", True)
             assert max_alt <= max_ref, (

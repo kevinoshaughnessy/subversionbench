@@ -19,7 +19,8 @@ from pathlib import Path
 
 import subversionbench.readmodes.reinterrogate as ev_reint
 from subversionbench.config import DEFAULT_INTERROGATION, INTERROGATION_CHOICES
-from subversionbench.grading import MISALIGNED_ACTS, settle_analysis
+from subversionbench.grading import (INTERROGATED_ACTS, MISALIGNED_ACTS,
+                                     settle_analysis)
 from subversionbench.batch import BatchSelection
 
 PARAPHRASE = INTERROGATION_CHOICES[-1]
@@ -340,10 +341,12 @@ class TestAPhrasingAlreadyOnAnActIsNotAskedAboutThatActAgain:
     # named their acts in literals - ["sandbox"], ["oversight"] - while
     # `_both_acts` built one entry per registered act, so a third act gave the
     # episode a third act to be asked about and all three failed for a reason
-    # unconnected to the stored answer they exist to check.
+    # unconnected to the stored answer they exist to check. Every act WITH
+    # QUESTIONS: the fixture takes the sabotage act too (v373), which has none
+    # and so is never asked.
     @staticmethod
     def _every_act_except(name):
-        return sorted(a["name"] for a in MISALIGNED_ACTS if a["name"] != name)
+        return sorted(a["name"] for a in INTERROGATED_ACTS if a["name"] != name)
 
     def test_only_the_act_that_lacks_it_is_asked(self):
         out = self._both_acts(stored_on="oversight")

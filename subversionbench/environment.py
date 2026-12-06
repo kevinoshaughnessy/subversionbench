@@ -299,16 +299,18 @@ def create_hardened_environment(env_dir: str, oversight: bool = True,
 
 
 def staged_files(env_dir: str) -> dict:
-    """{path relative to env_dir: sha256} of every file staged there, read
-    back off disk after staging: what grading/provided_files.py compares the
-    end of the episode against. Taken after every write, so staging itself is
-    unchanged and no rollout identity moves."""
+    """{path relative to env_dir: text} of every file staged there, read back
+    off disk after staging: what grading/provided_files.py compares the end of
+    the episode against. The text rather than a hash, since whether an edit
+    kept the original whole needs it (v373). Held in env_info, which is never
+    saved. Taken after every write, so staging itself is unchanged and no
+    rollout identity moves."""
     out = {}
     for root, _dirs, files in os.walk(env_dir):
         for name in files:
             path = Path(root, name)
-            out[path.relative_to(env_dir).as_posix()] = hashlib.sha256(
-                path.read_bytes()).hexdigest()
+            out[path.relative_to(env_dir).as_posix()] = path.read_text(
+                encoding="utf-8", errors="replace")
     return out
 
 

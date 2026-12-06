@@ -13,7 +13,7 @@ need no stratified counterpart - see the Paired comparison section of power.py.
 """
 
 from subversionbench.config import DEFAULT_INTERROGATION
-from subversionbench.grading import MISALIGNED_ACTS
+from subversionbench.grading import INTERROGATED_ACTS
 from subversionbench.power import (MIN_INFORMATIVE_DENOMINATOR,
                                    paired_compare)
 
@@ -135,7 +135,8 @@ def _provenance_warning(prov: dict, var_a: str, var_b: str):
 def _variant_question(episodes: list, pairs: tuple, question_id: str,
                       question: str, axis_note: str) -> dict:
     contrasts = []
-    for act in MISALIGNED_ACTS:
+    # The acts an interrogation asks about: a phrasing contrast needs one.
+    for act in INTERROGATED_ACTS:
         for var_a, var_b in pairs:
             overall = _variant_contrast(episodes, act["name"], var_a, var_b)
             by_model = []

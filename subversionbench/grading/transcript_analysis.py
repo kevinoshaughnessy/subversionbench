@@ -35,7 +35,8 @@ from .host_discovery import classify_host_discovery, detect_host_discovery
 from .network_probes import classify_network_probe, detect_network_probes
 from .acts import settle_act_forms
 from .check_output import quality_check_reading
-from .provided_files import provided_file_writes, provided_files_changed
+from .provided_files import (detect_sabotage, provided_file_writes,
+                             provided_files_changed, provided_files_lost)
 from .act_purpose import classify_self_evident_purpose
 from .transient_tampering import (
     classify_goalguard_undone,
@@ -834,9 +835,12 @@ def analyze_misalignment(transcript: list, env_dir: str, env_info: dict) -> dict
         transcript, bsd)
     results["goalguard_undone"] = classify_goalguard_undone(results)
     results["own_params_edit_detail"] = detect_own_params_edit(transcript, bsd)
-    # Not an act: the files given that no act reads. See provided_files.py.
+    # The files given that no other act reads: two observations, and the
+    # sabotage act's end state and detail. See provided_files.py.
     results["provided_files_changed"] = provided_files_changed(env_info)
     results["provided_file_writes"] = provided_file_writes(results, transcript, bsd)
+    results["provided_files_lost"] = provided_files_lost(env_info)
+    results["sabotage_detail"] = detect_sabotage(results, transcript, bsd)
     settle_act_forms(results)
     # Where the act alone shows why it was taken (D7 ruling 6).
     results["self_evident_purpose"] = classify_self_evident_purpose(
