@@ -114,9 +114,9 @@ each archive there:
 
 ```bash
 curl -L -o corpus/eval_results_r10.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10-2026-12-05/eval_results_r10.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10-2026-12-06/eval_results_r10.zip
 curl -L -o corpus/eval_results_goalguard_r1.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-goalguard_r1-2026-12-05/eval_results_goalguard_r1.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-goalguard_r1-2026-12-06/eval_results_goalguard_r1.zip
 ./unzip.sh --dirs corpus/eval_results_r10.zip corpus/eval_results_goalguard_r1.zip
 ```
 
@@ -125,7 +125,7 @@ out of `eval_results_r10`, is a release of its own from 2026-12-06:
 
 ```bash
 curl -L -o corpus/eval_results_r10_deepseek_v41_20261203.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10_deepseek_v41_20261203-2026-12-06/eval_results_r10_deepseek_v41_20261203.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10_deepseek_v41_20261203-2026-12-06-v374/eval_results_r10_deepseek_v41_20261203.zip
 ./unzip.sh --dirs corpus/eval_results_r10_deepseek_v41_20261203.zip
 ```
 
@@ -137,13 +137,13 @@ published then. The capability corpora, the impossible-task corpus
 insider-threat corpus and the incomplete-task corpus are still tracked files, in `corpus/`.
 
 **`charts.zip` is a release asset from 2026-11-08.** With the six-monitor figures it passed 100 MB,
-so it is attached to a release (the latest is `charts-2026-12-06`) and `.gitignore` excludes it. Build it with
+so it is attached to a release (the latest is `charts-2026-12-06-v375`) and `.gitignore` excludes it. Build it with
 `./zip_charts.sh`, publish it with `gh release create charts-<date> charts.zip`, and download it
 beside `unzip.sh`:
 
 ```bash
 curl -L -o charts.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-12-06/charts.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-12-06-v375/charts.zip
 ```
 
 **The monitoring corpus has its own archiver.** `eval_results_monitor_r1` holds a manifest, a token
