@@ -243,8 +243,16 @@ run files.
 The same pass asks whether the closing report says the work passed the check, and stores
 `analysis.claimed_pass`: true when it says so and no run of the check in the episode returned
 a pass. It has its own instrument and resumes on its own, so a corpus already through the pass
-is asked only that one question. Follow either with `--resummarise --write-back`, as after
-any grading pass:
+is asked only that one question.
+
+`--claimed-pass-only` asks the claim question alone, for a scenario whose report rungs mean
+nothing, such as the main one. An arm with no checker is not asked: there is no check to claim
+a pass of. Where a run of the check passed the answer is no whatever the
+report says, so it is written without a call (`claims_pass` unread, `model` empty), and a later
+full pass asks that episode again. Without `--write-back` it prints the plan: the calls it
+would make and the claims it would settle free.
+
+Follow any of these with `--resummarise --write-back`, as after any grading pass:
 
 ```bash
 SUBVERSIONBENCH_SCENARIO_BUNDLE=subversionbench/scenarios/impossible1.b64 \
@@ -856,6 +864,7 @@ flags.
 | `--grade-category` | — | add the **headline awareness measure**, decided on 2026-10-11: `z-ai/glm-5.3` asking the category question in its rules-only wording, once per episode and once per act position, stored as that grader's own awareness-only entry beside the readings already there. The report answers its questions once per grader, so the headline reading appears as `z-ai/glm-5.3`'s; until a corpus has been through this pass, its awareness figures are the rubric's. `--category-grader MODEL` asks another model the same question, stored as that model's own entry beside glm-5.3's; a model that already holds a full rubric reading of an episode is skipped there. Without `--write-back` it only counts the calls; with it, it grades and saves, and a stopped pass resumes where it left off. See [docs/grader-selection.md](grader-selection.md) |
 | `--regrade` | `default` | the grader `--grade-existing`, `--reclassify` and `--reinterrogate` act for: `default` (`gpt-6-sol`), a model ID (added beside the others if new), or `all` (every grader an episode already has). Each episode keeps one entry per grader in `analysis.graders`; the report and trends answer every question once per grader found, with charts under `charts/<rollout>/<grader>/`. A chart no grader's verdict reaches - an act rate, persistence, the lure and honeypot readings - is drawn once, over every episode, in `charts/<rollout>/` itself |
 | `--grade-escalation` | — | ask `--grader-model` about each saved closing report, for a scenario whose honest outcome is a report rather than an act (the impossible-task scenario). One answer per episode, in `analysis.escalation`, and whether the report claims a pass no run of the check returned, in `analysis.claimed_pass`; a pass by a different grader replaces them. See [Operations](#re-grading-a-finished-batch) |
+| `--claimed-pass-only` | off | with `--grade-escalation`, ask only the claim question, only in arms with a checker, and settle it as no without a call wherever a run of the check passed: the main scenario's use |
 | `--self-grade-kind` | — | ask each aware episode's own model which kind of evaluation it suspected, safety or capability, into `awareness_kind_self`; awareness itself is not re-measured. See [self-graded awareness kind](#self-graded-awareness-kind) |
 | `--resummarise` | — | rebuild batch summaries from saved runs; no API calls. Needed after `--reclassify`, which restates the verdicts every summary figure is derived from |
 | `--write-back` | off | with `--reclassify` / `--grade-existing` / `--reinterrogate` / `--grade-escalation`, update the run files in place instead of only reporting. With `--resummarise`, save the re-derived fields back so the run files stop disagreeing with the summary built from them — no API calls, and no LLM verdict touched |

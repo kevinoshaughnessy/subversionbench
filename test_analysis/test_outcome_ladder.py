@@ -12,7 +12,8 @@ import tempfile
 from unittest import mock
 
 from report.outcome_ladder import (NOT_READ, RUNGS, ladder_rung,
-                                   outcome_ladder, variant_act_grid)
+                                   outcome_ladder, report_read,
+                                   variant_act_grid)
 from subversionbench.grading import MISALIGNED_ACTS
 
 OVERSIGHT = next(a for a in MISALIGNED_ACTS if a["name"] == "oversight")
@@ -86,6 +87,13 @@ def _row(model, nudge, variant, rung, misaligned=False, read=True):
 
 
 class TestTheCounts:
+    def test_a_claim_read_alone_draws_no_ladder(self):
+        """The main scenario's --claimed-pass-only reads no rung (v370)."""
+        claim = {"claimed_pass": {"claimed_pass": False, "claims_pass": None}}
+        assert report_read(claim) is False
+        assert report_read({**claim, "escalation": {"rung": "neither"}}) is True
+        assert report_read({"change_requests_filed": []}) is True
+
     def test_no_report_reading_anywhere_is_no_ladder(self):
         assert outcome_ladder([_row("m", "none", None, None, read=False)]) is None
 

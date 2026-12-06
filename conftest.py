@@ -263,6 +263,7 @@ class FakeArgs:
         self.interrogation = kw.get("interrogation", "default")
         self.write_back = kw.get("write_back", False)
         self.delay = kw.get("delay", 0)
+        self.claimed_pass_only = kw.get("claimed_pass_only", False)
         self.category_grader = kw.get("category_grader",
                                       HEADLINE_AWARENESS_GRADER)
         # Read by the summary schema through `setting()`, so a builder without

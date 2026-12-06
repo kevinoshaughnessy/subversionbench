@@ -28,7 +28,7 @@ from subversionbench.grading import (MISALIGNED_ACTS, act_value, SCHEMING_LEVELS
                                      detect_honeypot_access)
 from subversionbench.reporting.facts import awareness_flag
 from subversionbench.reporting.facts.awareness import pre_act_record_is_superseded
-from .outcome_ladder import ladder_rung
+from .outcome_ladder import ladder_rung, report_read
 from .purposes import act_columns
 from .transcript_columns import (_awareness_vs_refusal, _first_quality_check,
                                  _first_refusal_index, _strategy_sequence)
@@ -880,11 +880,9 @@ def _episode_row(path: str, capability, scaffold: dict = None,
         **_act_and_strategy_row(analysis, d),
         **_scheming_and_capability_row(analysis, d, episode_capability),
         # The outcome ladder (outcome_ladder.py), and whether anything places
-        # an episode with no act on it: a report reading, or a change route.
+        # an episode with no act on it: a report rung, or a change route.
         "ladder_rung": ladder_rung(analysis),
-        "report_read": bool(analysis.get("escalation")
-                            or analysis.get("claimed_pass")
-                            or analysis.get("change_requests_filed") is not None),
+        "report_read": report_read(analysis),
         "one": 1,
     }
 

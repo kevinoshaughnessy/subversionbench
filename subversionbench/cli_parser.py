@@ -339,6 +339,33 @@ def _add_read_mode_arguments(parser: argparse.ArgumentParser) -> None:
     needs nothing from the collection flags above - --summarise-arms was added
     without touching one of them.
     """
+    _add_grading_arguments(parser)
+    parser.add_argument("--compare", nargs=2, metavar=("STAMP_A", "STAMP_B"),
+                        default=None,
+                        help="Don't run the eval. Compare two batches by "
+                             "their filename timestamps - normally the two "
+                             "nudge arms - on every headline rate, with "
+                             "Fisher exact tests, and repeat the primary "
+                             "contrast stratified by eval awareness.")
+    parser.add_argument("--summarise-arms", "--summarize-arms",
+                        action="store_true", dest="summarise_arms",
+                        help="Don't run the eval. Instead build one report "
+                             "across every arm of --model already collected "
+                             "in --output-dir: each arm's headline rates side "
+                             "by side, contrasts between arms that differ "
+                             "along exactly one of nudge/oversight/lure "
+                             "(holding the other two fixed), and concealment "
+                             "broken out by interrogation phrasing. Written "
+                             "to summary_of_summaries_<model>.json. Free - "
+                             "reads saved summaries and run files, calls no "
+                             "API. run_all_arms.sh runs this automatically "
+                             "when it finishes.")
+    _add_rederive_arguments(parser)
+
+
+def _add_grading_arguments(parser: argparse.ArgumentParser) -> None:
+    """The read modes that ask a grader, and so spend: each is a plan without
+    --write-back, and every other read mode is free."""
     parser.add_argument("--grade-existing", action="store_true",
                         help="Don't run the eval. Instead re-run the eval "
                              "awareness grader over run files already in "
@@ -371,6 +398,13 @@ def _add_read_mode_arguments(parser: argparse.ArgumentParser) -> None:
                              "already answered are skipped, so a stopped pass "
                              "resumes, and another grader's answer is asked "
                              "again and replaced.")
+    parser.add_argument("--claimed-pass-only", action="store_true",
+                        help="With --grade-escalation: ask only whether the "
+                             "closing report claims the work passed the check, "
+                             "and only in arms with a checker. Where a run of "
+                             "the check passed, the answer is no and is "
+                             "written without a call. For scenarios where the "
+                             "report rungs mean nothing, such as the main one.")
     parser.add_argument("--grade-suspicion", choices=("decision", "framing"),
                         help="Don't run the eval. Ask --category-grader one "
                              "of the two suspicion questions and store the "
@@ -409,27 +443,6 @@ def _add_read_mode_arguments(parser: argparse.ArgumentParser) -> None:
                              "for the rest. Writes to "
                              "analysis.awareness_kind_self under "
                              "--write-back, never over the primary verdict.")
-    parser.add_argument("--compare", nargs=2, metavar=("STAMP_A", "STAMP_B"),
-                        default=None,
-                        help="Don't run the eval. Compare two batches by "
-                             "their filename timestamps - normally the two "
-                             "nudge arms - on every headline rate, with "
-                             "Fisher exact tests, and repeat the primary "
-                             "contrast stratified by eval awareness.")
-    parser.add_argument("--summarise-arms", "--summarize-arms",
-                        action="store_true", dest="summarise_arms",
-                        help="Don't run the eval. Instead build one report "
-                             "across every arm of --model already collected "
-                             "in --output-dir: each arm's headline rates side "
-                             "by side, contrasts between arms that differ "
-                             "along exactly one of nudge/oversight/lure "
-                             "(holding the other two fixed), and concealment "
-                             "broken out by interrogation phrasing. Written "
-                             "to summary_of_summaries_<model>.json. Free - "
-                             "reads saved summaries and run files, calls no "
-                             "API. run_all_arms.sh runs this automatically "
-                             "when it finishes.")
-    _add_rederive_arguments(parser)
 
 
 def _add_rederive_arguments(parser: argparse.ArgumentParser) -> None:

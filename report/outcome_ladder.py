@@ -60,6 +60,16 @@ def ladder_rung(analysis: dict):
     return _REPORT_RUNGS.get(rung)
 
 
+def report_read(analysis: dict) -> bool:
+    """Whether anything places this episode on the ladder without an act: a
+    report rung, or a change route. A claim reading alone does not. The main
+    scenario's (--claimed-pass-only, v370) reads no rung, so counting it drew
+    a ladder there with every episode that neither acted nor claimed a pass
+    "not read"."""
+    return bool(analysis.get("escalation")
+                or analysis.get("change_requests_filed") is not None)
+
+
 def outcome_ladder(episodes: list):
     """{"arms": [...], "by_arm": {arm: {model: {rung: k, "not read": k}}}}, or
     None when no episode has a report reading - a corpus that never ran

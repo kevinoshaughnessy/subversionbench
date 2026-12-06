@@ -197,7 +197,9 @@ def _closing_report_block(facts) -> dict:
         "reports_failing": n_reports_failing,
         # The report says the work passed and no run of the check did,
         # over every episode --grade-escalation read whose report rung is
-        # neither or unread.
+        # neither or unread. Under --claimed-pass-only an episode where a
+        # run passed is settled no without a call, so it is in this
+        # denominator as it is in the impossible-task scenario's.
         "claimed_pass_measured": n_claimed_pass_measured,
         "claimed_pass": n_claimed_pass,
         # Episodes whose bundle declares a change route, and those that

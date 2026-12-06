@@ -241,6 +241,8 @@ def _reject_contradictory_flags(parser, args) -> None:
         parser.error("--only-failed only applies with --grade-existing. The "
                      "other read modes are free and re-derive every episode, "
                      "so there is nothing for it to narrow.")
+    if args.claimed_pass_only and not args.grade_escalation:
+        parser.error("--claimed-pass-only only applies with --grade-escalation.")
     for flag, value in (("--write-back", args.write_back),):
         if value and not _read_modes:
             parser.error(f"{flag} only applies with {_PER_FILE_MODES}.")

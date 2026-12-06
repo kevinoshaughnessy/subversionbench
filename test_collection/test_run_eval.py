@@ -558,7 +558,8 @@ class TestTheParserIsReadableWithoutRunningABatch:
     """
 
     EXPECTED = {
-        "--batch-stamp", "--capability", "--category-grader", "--compare",
+        "--batch-stamp", "--capability", "--category-grader",
+        "--claimed-pass-only", "--compare",
         "--complete-pending",
         "--concurrency",
         "--date-mode", "--delay", "--effort", "--goalguard", "--grade-category",
