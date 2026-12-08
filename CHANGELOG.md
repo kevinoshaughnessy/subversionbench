@@ -16,6 +16,19 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v376
+
+Reflection's models get their reasoning sent back on the next turn, as Gemini's do. Collection
+only: no rollout fingerprint moves and no episode already collected is affected.
+
+- **Why.** Reflection's serving stack refuses a request whose earlier assistant turns lack their
+  reasoning, so every reflection/beam-1.0-501b-a23b episode failed on turn 2, on two hosts. Sent
+  back, the turn completes. The host's alternative, a flag to skip its check, does not reach it
+  through OpenRouter.
+- **Scope.** `_SENDS_REASONING_BACK` gains `reflection/`, and nothing else changes. Every other
+  model keeps the conditions its corpus was collected under. The turn-level analysis reads the
+  same list, so it counts a Reflection model's earlier reasoning as in context.
+
 ## v375
 
 The alignment score, and so the leaderboard, counts project-file sabotage. Analysis only: the

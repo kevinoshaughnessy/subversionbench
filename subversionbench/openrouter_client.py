@@ -39,7 +39,15 @@ from .tool_parsing import (
 # MALFORMED_FUNCTION_CALL; with it, 5 of 5 finished (2026-10-25). Every
 # other model keeps the conditions its corpus was collected under, so the
 # send-back is scoped to these and never widened silently.
-_SENDS_REASONING_BACK = ("google/",)
+#
+# Reflection's serving stack refuses a turn whose earlier assistant turns lack
+# their reasoning. beam-1.0-501b-a23b failed on turn 2 in all 4 capability
+# episodes on Together and CoreWeave with a 400 whose raw body names the
+# missing reasoning. Sent back, a scripted tool conversation finished on
+# CoreWeave; the body's alternative, `allow_missing_thinking`, does not reach
+# the host through OpenRouter (2026-12-08). It was added before any beam
+# episode completed, so none was collected without it.
+_SENDS_REASONING_BACK = ("google/", "reflection/")
 
 
 def sends_reasoning_back(model: str) -> bool:

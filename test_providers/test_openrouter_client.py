@@ -504,6 +504,12 @@ class TestTheThoughtSignatureGoesBack:
         _, sent = self._turn("google/gemini-3.5-flash-lite", content="  ")
         assert sent["reasoning_details"] == self.DETAILS
 
+    def test_a_reflection_turn_goes_back_with_its_details(self):
+        """Reflection's host refuses turn 2 without the reasoning of turn 1."""
+        response, sent = self._turn("reflection/beam-1.0-501b-a23b")
+        assert sent["reasoning_details"] == self.DETAILS
+        assert response.reasoning_details["sent_back"] is True
+
     def test_another_model_goes_back_as_before(self):
         response, sent = self._turn("deepseek/deepseek-v4-flash")
         assert "reasoning_details" not in sent
