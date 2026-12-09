@@ -230,6 +230,14 @@ case "$_sigint_probe" in
         ;;
 esac
 
+# Where an "a" answer to the hidden-reasoning question is kept, so every later
+# arm of this invocation honours it (subversionbench/hidden_reasoning.py). The
+# directory is fresh, so no earlier batch's answer can carry over.
+ACCEPTED_ENV="$(python3 -c \
+    'from subversionbench.hidden_reasoning import ACCEPTED_FILE_ENV; print(ACCEPTED_FILE_ENV)')"
+ACCEPTED_DIR="$(mktemp -d)"
+export "${ACCEPTED_ENV}=${ACCEPTED_DIR}/accepted"
+
 i=0
 for nudge in "${NUDGES[@]}"; do
     for oversight in "${OVERSIGHTS[@]}"; do
@@ -373,6 +381,8 @@ if [ "$DRY_RUN" != "1" ] && [ "$no_grader" = "0" ]; then
             || FAILED_ARMS+=("pending interrogations, nudge=${nudge}")
     done
 fi
+
+rm -rf "$ACCEPTED_DIR"
 
 echo "============================================================"
 echo "Done: ${TOTAL_ARMS} arm(s) for ${MODEL}, ${RUNS} run(s) each requested."

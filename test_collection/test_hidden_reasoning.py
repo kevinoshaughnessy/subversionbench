@@ -159,3 +159,92 @@ class TestTheBatchWaitsForTheAnswer:
         with answers("y"):
             code, started, _ = _batch(HIDDEN, runs=6, concurrency=3)
         assert (code, started) == (0, 6)
+
+
+@contextlib.contextmanager
+def in_a_batch():
+    """As run_all_arms.sh sets it up: a named answer file that does not exist yet."""
+    import os
+    path = os.path.join(tempfile.mkdtemp(), "accepted")
+    os.environ[hidden.ACCEPTED_FILE_ENV] = path
+    try:
+        yield path
+    finally:
+        del os.environ[hidden.ACCEPTED_FILE_ENV]
+
+
+class TestYesForEveryArm:
+    def test_all_is_not_offered_outside_a_batch(self):
+        with answers("a") as asked, contextlib.redirect_stdout(io.StringIO()):
+            assert not hidden.continue_despite_hidden_reasoning(HIDDEN)
+        assert len(asked) == 2 and "/a]" not in asked[0]
+
+    def test_all_continues_and_later_arms_are_not_asked(self):
+        with in_a_batch():
+            with answers("a") as asked, contextlib.redirect_stdout(io.StringIO()):
+                assert hidden.continue_despite_hidden_reasoning(HIDDEN)
+            assert "/a]" in asked[0]
+            out = io.StringIO()
+            with answers() as asked, contextlib.redirect_stdout(out):
+                assert hidden.continue_despite_hidden_reasoning(HIDDEN)
+            assert asked == [] and "not returned" in out.getvalue()
+
+    def test_yes_in_a_batch_still_asks_the_next_arm(self):
+        with in_a_batch():
+            with answers("y"), contextlib.redirect_stdout(io.StringIO()):
+                assert hidden.continue_despite_hidden_reasoning(HIDDEN)
+            with answers() as asked, contextlib.redirect_stdout(io.StringIO()):
+                assert not hidden.continue_despite_hidden_reasoning(HIDDEN)
+            assert len(asked) == 1
+
+
+def _two_arms(answer: str) -> tuple:
+    """run_all_arms.sh over two arms whose stub asks the real question about a
+    hidden-reasoning episode, with one line on stdin for the whole batch.
+    Returns the exit code, the output, and the answer file's path."""
+    import os
+    import pathlib
+    import shutil
+    import subprocess
+    import sys
+
+    import conftest
+    bin_dir = pathlib.Path(tempfile.mkdtemp())
+    seen = bin_dir / "accepted_path"
+    ask = (f"import os, sys; from subversionbench.hidden_reasoning import *; "
+           f"open({str(seen)!r}, 'w').write(os.environ[ACCEPTED_FILE_ENV]); "
+           f"sys.exit(0 if continue_despite_hidden_reasoning({HIDDEN!r}) else 130)")
+    shim = bin_dir / "python3"
+    shim.write_text(
+        "#!/bin/sh\n"
+        'case "$*" in\n'
+        '  *--summarise-arms*|*--complete-pending*) exit 0 ;;\n'
+        f'  *subversionbench.run_eval*) exec {sys.executable} -c "{ask}" ;;\n'
+        f'  *) exec {sys.executable} "$@" ;;\n'
+        'esac\n', encoding="utf-8")
+    os.chmod(shim, 0o755)
+    try:
+        done = subprocess.run(
+            ["bash", str(conftest.PROJECT_ROOT / "run_all_arms.sh"),
+             "--model", "test/stub-model", "--runs", "1", "--nudges", "none",
+             "--lures", "false", "--output-dir", tempfile.mkdtemp()],
+            cwd=str(conftest.PROJECT_ROOT), input=answer + "\n",
+            env=dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}"),
+            capture_output=True, text=True, timeout=120)
+        return done.returncode, done.stdout + done.stderr, seen.read_text(encoding="utf-8")
+    finally:
+        shutil.rmtree(bin_dir, ignore_errors=True)
+
+
+class TestTheAnswerReachesTheNextArm:
+    def test_all_carries_both_arms_on_one_answer_and_is_cleaned_up(self):
+        import os
+        code, out, path = _two_arms("a")
+        assert code == 0, out
+        assert out.count("Continue collecting this arm?") == 1, out
+        assert not os.path.exists(os.path.dirname(path))
+
+    def test_yes_alone_asks_the_second_arm_too(self):
+        code, out, _ = _two_arms("y")
+        assert code == runner.EXIT_INTERRUPTED, out
+        assert out.count("Continue collecting this arm?") == 2, out

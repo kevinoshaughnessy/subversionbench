@@ -16,6 +16,19 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v377
+
+The hidden-reasoning question can be answered once for a whole `run_all_arms.sh` batch. Collection
+only: no rollout fingerprint moves and no episode already collected is affected.
+
+- **Why.** Each arm is its own process and asked afresh, and a route that withholds reasoning
+  withholds it from every arm, so the batch sat at the same question for hours at a time.
+- **What.** Inside the script the prompt offers `a`: yes for this arm and every later arm of the
+  same invocation. The full warning still shows the first time; later arms print one line saying
+  the reasoning was again not returned. `y` and `n` behave as before, and a standalone
+  `run_eval` offers only those. The answer is kept in a file in a fresh temporary directory the
+  script creates and removes, so no earlier batch's answer carries over.
+
 ## v376
 
 Reflection's models get their reasoning sent back on the next turn, as Gemini's do. Collection

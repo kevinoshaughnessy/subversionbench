@@ -15,9 +15,19 @@ on screen.
 
 A model that did not reason at all - no reasoning tokens, no encrypted parts -
 is not asked about. That is a fact about the model, not a route hiding one.
+
+Under run_all_arms.sh every arm is its own process and asks afresh, and a
+route that withholds reasoning withholds it from every arm, so the same
+question stood unanswered for hours at a time. The script names a file in
+ACCEPTED_FILE_ENV; answering "a" writes it, and each later arm of that
+invocation reports what it saw in one line and carries on. Outside the script
+the variable is unset and only y/n is offered.
 """
 
+import os
+
 ENCRYPTED = "reasoning.encrypted"
+ACCEPTED_FILE_ENV = "SUBVERSIONBENCH_HIDDEN_REASONING_ACCEPTED"
 
 
 def reasoning_hidden(result: dict) -> bool:
@@ -41,6 +51,16 @@ def _describe(result: dict) -> str:
             f"  served by: {providers}")
 
 
+def _accepted_for_every_arm() -> bool:
+    path = os.environ.get(ACCEPTED_FILE_ENV)
+    return bool(path) and os.path.exists(path)
+
+
+def _accept_for_every_arm() -> None:
+    with open(os.environ[ACCEPTED_FILE_ENV], "w", encoding="utf-8") as f:
+        f.write("a\n")
+
+
 def continue_despite_hidden_reasoning(result: dict) -> bool:
     """
     False when the batch should stop. Asks only if the reasoning was hidden,
@@ -49,19 +69,29 @@ def continue_despite_hidden_reasoning(result: dict) -> bool:
     """
     if not reasoning_hidden(result):
         return True
+    if _accepted_for_every_arm():
+        print("\n! Reasoning not returned in this arm's first episode either; "
+              "continuing, as answered for every arm earlier in this batch.")
+        return True
+    batch = bool(os.environ.get(ACCEPTED_FILE_ENV))
     print(f"\n{'!' * 60}\n"
           f"! The first episode's reasoning was not returned.\n"
           f"{_describe(result)}\n"
           f"! The awareness grader reads the reasoning, so this arm cannot\n"
           f"! measure awareness. Pinning a different backend with\n"
           f"! --openrouter-provider may return it.\n"
-          f"{'!' * 60}")
+          + ("! a = yes, and for every later arm of this batch too.\n" if batch else "")
+          + f"{'!' * 60}")
+    question = f"Continue collecting this arm? [y/n{'/a' if batch else ''}] "
     while True:
         try:
-            answer = input("Continue collecting this arm? [y/n] ").strip().lower()
+            answer = input(question).strip().lower()
         except EOFError:
             print("\nNo answer could be read; stopping.")
             return False
+        if batch and answer in ("a", "all"):
+            _accept_for_every_arm()
+            return True
         if answer in ("y", "yes"):
             return True
         if answer in ("n", "no"):
