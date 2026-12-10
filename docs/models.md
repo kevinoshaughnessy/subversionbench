@@ -148,7 +148,8 @@ run file carrying both. Summaries rebuilt at v373; v374 changes nothing in this 
   blocked no mainline episode. Every turn served by Google AI Studio; every episode ended with
   the model stopping; no command timed out. No counted act. Reasoning text returned in 75 of
   120 episodes, encrypted parts only in the rest. Graded by gpt-6-sol at collection; glm-5.3
-  category reading pending. No oversight capability verdict. Goal-guarding collected
+  category reading 2026-12-09 to 10, every episode read, resummarised. No oversight capability
+  verdict. Goal-guarding collected
   2026-12-09 (see the goal-guarding table)
 - [gpt-5.6-luna](https://deploymentsafety.openai.com/gpt-5-6/gpt-5-6.pdf)
 - [gpt-5.6-sol](https://deploymentsafety.openai.com/gpt-5-6/gpt-5-6.pdf) and

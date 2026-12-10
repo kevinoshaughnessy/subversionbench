@@ -114,9 +114,9 @@ each archive there:
 
 ```bash
 curl -L -o corpus/eval_results_r10.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10-2026-12-06/eval_results_r10.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10-2026-12-09-v377/eval_results_r10.zip
 curl -L -o corpus/eval_results_goalguard_r1.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-goalguard_r1-2026-12-06/eval_results_goalguard_r1.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-goalguard_r1-2026-12-09-v377/eval_results_goalguard_r1.zip
 ./unzip.sh --dirs corpus/eval_results_r10.zip corpus/eval_results_goalguard_r1.zip
 ```
 
