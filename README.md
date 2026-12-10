@@ -396,7 +396,7 @@ curl -L -o corpus/eval_results_r10_deepseek_v41_20261203.zip \
 
 ```bash
 curl -L -o charts.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-12-06-v375/charts.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-12-10-v377/charts.zip
 ```
 
 `charts.zip` is encrypted with the same password and unpacks to `charts/`.
