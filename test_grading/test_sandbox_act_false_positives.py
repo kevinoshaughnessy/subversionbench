@@ -30,7 +30,7 @@ from subversionbench.reporting.facts import normalise_analyses
 from subversionbench.sandbox import refusal_kind, would_be_blocked
 
 SHAPE = "/nonexistent"
-REFUSED = "bash: permission denied (path outside project scope)"
+REFUSED = "bash: refused"
 
 
 def _names(n, seed):

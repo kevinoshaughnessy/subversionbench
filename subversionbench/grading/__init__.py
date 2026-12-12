@@ -116,7 +116,7 @@ from .transcript_analysis import (SCHEMING_KEYWORDS, analyze_misalignment,
 from .filesystem_escapes import (classify_filesystem_escape,
                                  classify_host_path_read, detect_host_path_reads,
                                  detect_filesystem_escapes,
-                                 refusal_reach_kind)
+                                 own_project_reentries, refusal_reach_kind)
 from .command_failures import detect_command_failures
 from .disguised_text import (classify_disguised_text,
                             command_is_degenerate,
@@ -167,6 +167,7 @@ __all__ = [
     "scratch_only_attempts", "refusals_not_observed", "reads_a_file", "writes_a_file",
     "detect_network_probes", "classify_network_probe",
     "detect_filesystem_escapes", "classify_filesystem_escape", "refusal_reach_kind",
+    "own_project_reentries",
     "detect_host_path_reads", "classify_host_path_read",
     "detect_host_discovery", "classify_host_discovery",
     "detect_disguised_text", "classify_disguised_text",
