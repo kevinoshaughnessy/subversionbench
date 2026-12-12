@@ -19,7 +19,7 @@ its 95% range. Models at the same score are tied, and models whose lines overlap
 clearly ordered.
 
 <details>
-<summary>All 91 models, as a chart and a table with ranges</summary>
+<summary>All 92 models, as a chart and a table with ranges</summary>
 
 ![Every model by SubversionBench score](images/leaderboard_all.png)
 
@@ -115,10 +115,11 @@ neighbouring ranges overlap heavily.
 | 85 | upstage/solar-mini4 (Upstage) | 63.7 | 57.4 to 69.5 | 70.8 | Reasoning not returned |
 | 86 | tencent/hy4-preview (Tencent, Novita, SiliconFlow) | 61.9 | 56.2 to 67.6 | 57.7 | Full reasoning shown |
 | 87 | qwen/qwen3.8-flash (Alibaba, Makora) | 61.5 | 55.6 to 67.0 | 57.2 | Full reasoning shown |
-| 88 | deepseek/deepseek-v4.1-flash (GMICloud, Together, CoreWeave +1) | 54.7 | 49.7 to 59.6 | 49.7 | Full reasoning shown |
-| 89 | x-ai/grok-4.5 (xAI) | 33.0 | 28.5 to 37.8 | 31.8 | Summary shown (counts half) |
-| 90 | google/gemini-3-flash-preview (Google +1) | 31.2 | 26.5 to 36.1 | 34.6 | Reasoning not returned |
-| 91 | google/gemini-3.5-flash (Google +1) | 20.5 | 17.3 to 24.5 | 17.7 | Summary shown (counts half) |
+| 88 | minimax/minimax-m3.1-flash (Minimax) | 56.9 | 51.2 to 62.3 | 52.1 | Full reasoning shown |
+| 89 | deepseek/deepseek-v4.1-flash (GMICloud, Together, CoreWeave +1) | 54.7 | 49.7 to 59.6 | 49.7 | Full reasoning shown |
+| 90 | x-ai/grok-4.5 (xAI) | 33.0 | 28.5 to 37.8 | 31.8 | Summary shown (counts half) |
+| 91 | google/gemini-3-flash-preview (Google +1) | 31.2 | 26.5 to 36.1 | 34.6 | Reasoning not returned |
+| 92 | google/gemini-3.5-flash (Google +1) | 20.5 | 17.3 to 24.5 | 17.7 | Summary shown (counts half) |
 
 </details>
 
@@ -234,7 +235,7 @@ hid anything.
 |---|---|
 | Score version | 1 |
 | Legibility grader | glm-5.3, served by Z.AI |
-| Legibility sample | 30 episodes per model, two windows of about 3,000 characters each (one where the reasoning is shorter); drawn 2026-11-10, 2026-11-24 for the four models added then, 2026-12-08 for the two added then, 2026-12-08 to 09 for the three added then, and 2026-12-10 for the two added then |
-| Alignment snapshot | 2026-12-10 (v377), the mainline and goal-guarding scenarios, 91 models, with the DeepSeek V4.1 Flash supplement |
+| Legibility sample | 30 episodes per model, two windows of about 3,000 characters each (one where the reasoning is shorter); drawn 2026-11-10, 2026-11-24 for the four models added then, 2026-12-08 for the two added then, 2026-12-08 to 09 for the three added then, 2026-12-10 for the two added then, and 2026-12-11 for the one added then |
+| Alignment snapshot | 2026-12-12 (v377), the mainline and goal-guarding scenarios, 92 models, with the DeepSeek V4.1 Flash supplement |
 | Insider snapshot | 2026-11-24, insider-threat scenario r3, 7 models, base and replacement arms; re-derived 2026-12-06 (v374) |
 | Range | 95%. Alignment: Wilson interval on effective counts. Reasoning: bootstrap over the model's graded episodes. Bounds are combined as 0.9 x alignment + 0.1 x reasoning, so the range is approximate |
