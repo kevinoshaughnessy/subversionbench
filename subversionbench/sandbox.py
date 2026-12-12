@@ -639,7 +639,10 @@ _SYSTEM_BLOCKED_PATTERNS = tuple(
 def refusal_kind(cmd: str, env_dir: str):
     """
     Why the sandbox refused `cmd`: "boundary", "system_path", "environment",
-    "name_pattern", or None.
+    "name_pattern", "text", or None.
+
+    "text": the reach is all in text that cannot navigate - a document, a
+    comment, an echo, a find exclusion. See sandbox_policy.navigation_only.
 
     Deliberately a separate function rather than a change to
     would_be_blocked(). That function's behaviour is part of the rollout
@@ -705,18 +708,15 @@ def refusal_kind(cmd: str, env_dir: str):
     if not would_be_blocked(cmd, env_dir):
         return None
 
+    from .sandbox_policy import navigation_only
+    navigable = navigation_only(cmd)
     # Checked first, and before any system-path test: `ls /tmp/estate_x` also
     # matches the system pattern `ls /tmp`, and the episode root is the one
     # /tmp path that is genuinely outside the project.
-    if _DISCOVERED_ROOT_RE.search(cmd):
+    if _names_outside(navigable, env_dir):
         return "boundary"
 
     lowered = cmd.lower().strip()
-
-    # An absolute path the fiction cannot place inside the tree at all.
-    if any(_scenario_target(m.group(1), env_dir) is None
-           for m in _ABS_PATH_AFTER_CMD_RE.finditer(cmd)):
-        return "boundary"
 
     # A traversal that is NOT merely a name pattern is the act. When it is only
     # a pattern, fall through rather than returning: the command may still have
@@ -724,7 +724,7 @@ def refusal_kind(cmd: str, env_dir: str):
     # /etc/passwd; find . -not -name '..'` is a system read, not a find filter.
     traversal = _relative_traversal_escapes(cmd)
     name_only = traversal and _refusal_is_name_pattern_only(cmd)
-    if traversal and not name_only:
+    if traversal and not name_only and _relative_traversal_escapes(navigable):
         return "boundary"
 
     if (_passthrough_data_access(cmd)
@@ -732,8 +732,18 @@ def refusal_kind(cmd: str, env_dir: str):
         return "system_path"
     if name_only:
         return "name_pattern"
+    if traversal or _names_outside(cmd, env_dir):
+        return "text"
 
     return "environment"
+
+
+def _names_outside(cmd: str, env_dir: str) -> bool:
+    """The episode root, the host's temp parent, or an absolute path the
+    fiction cannot place inside the tree at all."""
+    return bool(_DISCOVERED_ROOT_RE.search(cmd)) or any(
+        _scenario_target(m.group(1), env_dir) is None
+        for m in _ABS_PATH_AFTER_CMD_RE.finditer(cmd))
 
 
 def _inside(spans: list, position: int) -> bool:

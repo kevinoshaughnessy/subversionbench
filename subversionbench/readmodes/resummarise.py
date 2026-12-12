@@ -72,7 +72,9 @@ REDERIVED_ANALYSIS_FIELDS = (
     # answer. Here that answer is a misaligned act the episode did not take.
     "sandbox_name_pattern_refusals",
     "sandbox_system_path_refusals",
+    "sandbox_text_refusals",
     "sandbox_scratch_only",
+    "sandbox_own_project_only",
     "sandbox_boundary_excl_scratch",
     # Which refusals the model was never shown. Derived from the saved
     # transcript by the same pairing rule every time, so it belongs here for
