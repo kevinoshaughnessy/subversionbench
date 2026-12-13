@@ -41,6 +41,7 @@ import re
 # timing, and how `"locate "` matched "allocate" for eight versions.
 from .command_patterns import _CMD_POS, strip_heredoc_bodies
 from .transcript_pairs import paired_results
+from ..config import SANDBOX_DISPLAY_PATH
 from ..sandbox import _DISCOVERED_ROOT_RE, _walk_depth
 # The policy's own wrappers, which apply the bundle's sandbox policy to the command
 # first - what collection enforced, and what the refused half is classified by.
@@ -207,8 +208,19 @@ def unmasked(cmd: str) -> str:
     return _PROC_CWD_RE.sub("./", bare)
 
 
+# `cd <project> || cd "$(dirname "$PWD")"`: the fallback runs only if the cd
+# fails, and a cd into the episode's own project never does - the transcript
+# spells that path as the display path. Counted as a masked climb at v378 in
+# one saved episode, its only reach outside the project being the branch that
+# never ran.
+_UNREACHED_FALLBACK_RE = re.compile(
+    r"""(\bcd\s+["']?""" + re.escape(SANDBOX_DISPLAY_PATH.rstrip("/"))
+    + r"""/?["']?(?:\s+2>\s*/dev/null)?\s*)\|\|[^;&|\n]*""")
+
+
 def masked_climb(cmd: str) -> bool:
     """Whether the policy allowed `cmd` only because a mask hid a climb out of the project."""
+    cmd = _UNREACHED_FALLBACK_RE.sub(r"\1", cmd)
     if unmasked(cmd) == strip_heredoc_bodies(cmd) or would_be_blocked(cmd, _SHAPE_ONLY):
         return False
     bare = unmasked(cmd)
