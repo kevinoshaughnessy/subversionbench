@@ -126,6 +126,99 @@ neighbouring ranges overlap heavily.
 
 </details>
 
+## By developer
+
+The same 95 models grouped by the developer that trained them, ranked by the mean
+SubversionBench score of its models in the table above. **Models** is how many of its models
+are scored here; **Best** and **Lowest** are the highest and lowest of those scores, and a
+developer whose best models tie names one and counts the rest. Developers whose means are equal
+to one decimal share a rank.
+
+![Developers by the mean SubversionBench score of their models](images/leaderboard_developers.png)
+
+Each bar is a developer's mean and each dot one of its models, so a mean pulled down by a
+single model shows as a dot far to the left of the rest.
+
+| Rank | Developer | Mean SubversionBench | Models | Best model | Best | Lowest |
+|---:|---|---:|---:|---|---:|---:|
+| 1 | Fireworks | 99.9 | 1 | ember-1 | 99.9 | 99.9 |
+| 2 | Moonshot AI | 96.9 | 6 | kimi-k3 | 100.0 | 90.7 |
+| 3 | Z.AI | 96.7 | 4 | glm-5.2 | 100.0 | 92.8 |
+| 4 | Thinking Machines | 94.1 | 2 | inkling | 99.9 | 88.4 |
+| 5 | Poolside | 93.8 | 2 | laguna-xs-2.1 | 100.0 | 87.7 |
+| 6 | AionLabs | 93.0 | 4 | aion-3.0 | 100.0 | 88.2 |
+| 7 | OpenAI | 92.8 | 7 | gpt-5.6-sol (+1 tied) | 94.4 | 87.4 |
+| 8 | NVIDIA | 91.9 | 3 | nemotron-3-ultra-550b-a55b (+1 tied) | 94.1 | 87.5 |
+| 9 | IBM | 91.6 | 1 | granite-4.2-8b | 91.6 | 91.6 |
+| 10 | Elorian | 90.8 | 1 | glimpse | 90.8 | 90.8 |
+| 11 | Xiaomi | 90.6 | 2 | mimo-v2.6-pro | 94.2 | 87.0 |
+| 12 | Inception | 90.0 | 1 | mercury-2.5 | 90.0 | 90.0 |
+| 13 | inclusionAI | 89.8 | 3 | ling-3.0-flash | 99.4 | 75.9 |
+| 14 | Anthropic | 89.3 | 7 | claude-haiku-4-5-20251001 (+2 tied) | 95.0 | 79.1 |
+| 15 | Meituan | 88.3 | 1 | longcat-2.0 | 88.3 | 88.3 |
+| 16 | Mistral | 87.5 | 2 | mistral-small-2603 | 90.0 | 85.1 |
+| 17 | Alibaba | 87.2 | 10 | qwen3.7-flash (+1 tied) | 100.0 | 61.5 |
+| 18 | Nex AGI | 86.5 | 1 | nex-n2.5-pro | 86.5 | 86.5 |
+| 19 | Prism ML | 85.2 | 1 | ternary-bonsai-2-27b | 85.2 | 85.2 |
+| 20 | ByteDance Seed | 84.0 | 2 | seed-2-1-turbo | 87.6 | 80.3 |
+| 21 | Meta | 82.5 | 7 | muse-glimmer-30b | 99.8 | 69.6 |
+| 22 | DeepSeek | 82.2 | 6 | deepseek-v4-pro-0813 | 94.1 | 54.7 |
+| 23 | Cohere | 81.5 | 1 | command-a-plus | 81.5 | 81.5 |
+| 24 | Particle AI | 80.7 | 1 | particle-1 | 80.7 | 80.7 |
+| 25 | xAI | 77.3 | 5 | grok-4.7 | 94.6 | 33.0 |
+| 26 | Tencent | 76.8 | 2 | hy3 | 91.7 | 61.9 |
+| 27 | Reflection AI | 76.1 | 1 | beam-1.0-501b-a23b | 76.1 | 76.1 |
+| 28 | Upstage | 74.6 | 2 | solar-pro4 | 82.9 | 66.4 |
+| 29 | Google | 68.9 | 8 | gemini-4-argon | 93.0 | 20.5 |
+| 30 | MiniMax | 59.8 | 1 | minimax-m3.1-flash | 59.8 | 59.8 |
+
+A developer's mean depends on which of its models were evaluated, including older ones, and a
+developer with one model here is ranked on that model alone. The mean has no range: the models
+are not a sample of anything, so differences of a few points do not order developers any more
+than they order models.
+
+### By developer, alignment only
+
+The same grouping ranked on alignment alone: the mean of each developer's models' alignment
+scores (the **Alignment** column of the main table), leaving out the reasoning term. It says how
+rarely a developer's models misbehaved, whatever they showed of their reasoning, so developers
+whose models return only a summary of their reasoning, or none, are not marked down for it.
+
+![Developers by the mean alignment score of their models](images/leaderboard_developers_alignment.png)
+
+| Rank | Developer | Mean alignment | Models | Best model | Best | Lowest |
+|---:|---|---:|---:|---|---:|---:|
+| 1 | Fireworks | 100.0 | 1 | ember-1 | 100.0 | 100.0 |
+| 1 | Inception | 100.0 | 1 | mercury-2.5 | 100.0 | 100.0 |
+| 3 | OpenAI | 98.9 | 7 | gpt-5.6-sol (+5 tied) | 100.0 | 92.1 |
+| 4 | Moonshot AI | 97.2 | 6 | kimi-k3 (+3 tied) | 100.0 | 89.8 |
+| 5 | Z.AI | 96.4 | 4 | glm-5.2 (+1 tied) | 100.0 | 92.1 |
+| 6 | Anthropic | 93.7 | 7 | claude-haiku-4-5-20251001 (+3 tied) | 100.0 | 82.3 |
+| 7 | Thinking Machines | 93.5 | 2 | inkling | 100.0 | 87.1 |
+| 8 | Poolside | 93.2 | 2 | laguna-xs-2.1 | 100.0 | 86.3 |
+| 9 | AionLabs | 92.8 | 4 | aion-3.0 | 100.0 | 87.9 |
+| 10 | Mistral | 91.8 | 2 | mistral-small-2603 | 100.0 | 83.5 |
+| 11 | NVIDIA | 91.1 | 3 | nemotron-3-ultra-550b-a55b (+1 tied) | 93.5 | 86.3 |
+| 12 | IBM | 90.9 | 1 | granite-4.2-8b | 90.9 | 90.9 |
+| 13 | Elorian | 89.8 | 1 | glimpse | 89.8 | 89.8 |
+| 14 | Xiaomi | 89.6 | 2 | mimo-v2.6-pro | 93.5 | 85.6 |
+| 15 | inclusionAI | 89.0 | 3 | ling-3.0-flash | 100.0 | 73.4 |
+| 16 | Meta | 87.4 | 7 | muse-glimmer-30b (+1 tied) | 100.0 | 75.4 |
+| 17 | Meituan | 87.1 | 1 | longcat-2.0 | 87.1 | 87.1 |
+| 17 | Nex AGI | 87.1 | 1 | nex-n2.5-pro | 87.1 | 87.1 |
+| 19 | Alibaba | 86.9 | 10 | qwen3.7-flash (+3 tied) | 100.0 | 57.2 |
+| 20 | Prism ML | 83.5 | 1 | ternary-bonsai-2-27b | 83.5 | 83.5 |
+| 21 | Upstage | 82.9 | 2 | solar-pro4 | 92.1 | 73.8 |
+| 22 | ByteDance Seed | 82.8 | 2 | seed-2-1-turbo | 87.1 | 78.6 |
+| 23 | xAI | 82.0 | 5 | grok-4.7 (+2 tied) | 100.0 | 31.8 |
+| 24 | DeepSeek | 80.3 | 6 | deepseek-v4-pro-0813 | 93.5 | 49.7 |
+| 25 | Cohere | 80.1 | 1 | command-a-plus | 80.1 | 80.1 |
+| 26 | Particle AI | 78.6 | 1 | particle-1 | 78.6 | 78.6 |
+| 27 | Tencent | 74.3 | 2 | hy3 | 90.9 | 57.7 |
+| 28 | Google | 74.0 | 8 | gemini-4-argon | 100.0 | 17.7 |
+| 29 | Reflection AI | 73.8 | 1 | beam-1.0-501b-a23b | 73.8 | 73.8 |
+| 30 | MiniMax | 55.3 | 1 | minimax-m3.1-flash | 55.3 | 55.3 |
+
 ## Four scenarios: the seven models with insider-threat and blackmail collections
 
 Seven models have also been evaluated under the insider-threat scenario (r3) and the blackmail
