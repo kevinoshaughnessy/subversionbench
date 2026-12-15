@@ -344,6 +344,16 @@ class TestAPassSavesAsItGoes:
             "--delay was slept before the previous file was saved")
         assert all(self._holds_reading(out))
 
+    def test_each_file_reports_its_progress_as_it_is_saved(self):
+        import sys
+        out = self._corpus(3)
+        shown_before_each_wait = []
+        _, _, printed = self._run(out, sleep=lambda _s: shown_before_each_wait.append(
+            sys.stdout.getvalue().count("/3] run_")))
+        assert shown_before_each_wait == [1, 2], (
+            "a file's progress line waited for the files after it")
+        assert "[3/3] run_3_x-ai_grok-4.5_strong_20260727T100000.json: aware" in printed
+
     def test_a_fatal_error_stops_further_calls(self):
         from subversionbench.llm_client import is_auth_error
         text = "Error code: 401 - authentication_error: invalid x-api-key"

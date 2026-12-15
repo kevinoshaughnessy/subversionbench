@@ -16,6 +16,13 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v380
+
+The `--grade-category` pass prints a line for each file as it is saved: its place in the
+pass, its verdict, the time elapsed and an estimate of the time left. Until now a pass printed
+its plan and then nothing until the tally, so a 40-file pass sat silent for an hour. Output
+only: nothing it calls or stores changes.
+
 ## v379
 
 A climb in the `||` fallback of a `cd` into the episode's own project no longer counts as the

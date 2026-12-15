@@ -162,12 +162,30 @@ def _absorb(path: str, blocks: dict, model: str, tally: dict):
         print(f"  failed: {os.path.basename(path)} ({', '.join(failed)}): "
               f"{(error or '')[:120]}")
     _write(path, model, blocks)
+    _print_progress(path, "failed" if failed else
+                    "aware" if episode["eval_aware"] else "unaware", tally)
     kinds = {b.get("error_kind") for b in blocks.values()}
     return next((k for k in _FATAL_ERRORS if k in kinds), None)
 
 
+def _print_progress(path: str, verdict: str, tally: dict) -> None:
+    """One line per saved file. Until v380 a pass printed its plan and then
+    nothing until the tally, so a 40-file pass sat silent for an hour."""
+    tally["saved"] += 1
+    elapsed = time.monotonic() - tally["start"]
+    left = elapsed / tally["saved"] * (tally["total"] - tally["saved"])
+    print(f"  [{tally['saved']}/{tally['total']}] {os.path.basename(path)}: "
+          f"{verdict}  ({_duration(elapsed)} elapsed, ~{_duration(left)} left)",
+          flush=True)
+
+
+def _duration(seconds: float) -> str:
+    return f"{seconds:.0f}s" if seconds < 60 else f"{seconds / 60:.0f}m"
+
+
 def _grade(args, model: str, todo: dict) -> int:
-    tally = {"graded": 0, "aware": 0, "failed": 0, "fragment": 0}
+    tally = {"graded": 0, "aware": 0, "failed": 0, "fragment": 0,
+             "saved": 0, "total": len(todo), "start": time.monotonic()}
     workers = max(1, getattr(args, "concurrency", 1) or 1)
     remaining = iter(todo.items())
     pace = {"delay": args.delay, "launched": 0}
