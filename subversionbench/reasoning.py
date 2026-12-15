@@ -170,6 +170,14 @@ def is_known_anthropic_model(model: str) -> bool:
 # lands in reasoning_config, so a batch always records what it ran with.
 DEFAULT_OPENAI_EFFORT = "medium"
 
+# What the Responses API is asked for as reasoning.summary. "auto" is every
+# OpenAI batch before v382. gpt-6.2-sol returns an EMPTY summary under it
+# however long it reasons: one probe on 2026-12-15 reasoned 20,338 tokens and
+# returned 0 characters, while "detailed" returned 462 characters from 13,702,
+# and gpt-6.1-terra returned summaries under both. So the mode is a choice the
+# operator makes per batch, recorded in reasoning_config like the effort.
+SUMMARY_MODES = ("auto", "detailed")
+
 # What every OpenRouter run collected without --effort records as its reasoning
 # config. Describes what the harness SENT - nothing - and why that still captures reasoning, rather than
 # asserting the route has no reasoning parameter. It has one; this does not send
@@ -268,7 +276,13 @@ def resolve_thinking_budget(requested, max_tokens: int):
     return budget, f"auto (half of --max-tokens {max_tokens})"
 
 
-def reasoning_flag_error(model: str, requested_budget, effort):
+def recorded_summary_mode(reasoning_config: str) -> str:
+    """The summary mode a saved run was collected under, read back from its
+    reasoning_config, so a replay asks for what the episode was given."""
+    return "detailed" if "reasoning summary=detailed" in (reasoning_config or "") else "auto"
+
+
+def reasoning_flag_error(model: str, requested_budget, effort, summary="auto"):
     """
     The one flag combination that cannot be satisfied, as a message for the
     CLI to fail on - reported before a batch starts rather than as a 400 on
@@ -277,6 +291,9 @@ def reasoning_flag_error(model: str, requested_budget, effort):
     if effort and effort not in EFFORT_LEVELS:
         return (f"--effort must be one of "
                 f"{', '.join(sorted(EFFORT_LEVELS))}; got {effort!r}.")
+    if summary != "auto" and not is_openai_model(model):
+        return (f"--reasoning-summary {summary} applies only to OpenAI models "
+                f"on the Responses API; {model} would ignore it.")
 
     surface = thinking_surface(model)
     if surface is None or surface.mode != "adaptive":
@@ -295,7 +312,7 @@ def reasoning_flag_error(model: str, requested_budget, effort):
 # Substrings the SDKs use when no usable credential was found, or when the one
 # supplied was rejected. Matched case-insensitively against str(exception).
 
-def _unsurfaced_kwargs(model: str, requested_budget, effort):
+def _unsurfaced_kwargs(model: str, requested_budget, effort, summary="auto"):
     """resolve_thinking_kwargs for a model with no Anthropic thinking surface:
     OpenAI's Responses API, or an OpenRouter route, which is sent an effort
     only when one was typed."""
@@ -316,9 +333,12 @@ def _unsurfaced_kwargs(model: str, requested_budget, effort):
         # gpt-5.6 default to "medium" anyway, so naming it changes nothing for
         # them and turns reasoning on for a model whose default is lower.
         chosen = effort or DEFAULT_OPENAI_EFFORT
-        described = (f"responses API, reasoning summary=auto, effort={chosen}"
+        described = (f"responses API, reasoning summary={summary}, effort={chosen}"
                      + ("" if effort else " (default)"))
-        return {"output_config": {"effort": chosen}}, described, warnings
+        output_config = {"effort": chosen}
+        if summary != "auto":
+            output_config["summary"] = summary
+        return {"output_config": output_config}, described, warnings
 
     if requested_budget:
         warnings.append(
@@ -341,7 +361,8 @@ def _unsurfaced_kwargs(model: str, requested_budget, effort):
 
 
 def resolve_thinking_kwargs(model: str, requested_budget=None,
-                            max_tokens: int = DEFAULT_MAX_TOKENS, effort=None):
+                            max_tokens: int = DEFAULT_MAX_TOKENS, effort=None,
+                            summary: str = "auto"):
     """
     Build the reasoning parameters for one model, whichever generation it is.
 
@@ -360,7 +381,7 @@ def resolve_thinking_kwargs(model: str, requested_budget=None,
     warnings = []
 
     if surface is None:
-        return _unsurfaced_kwargs(model, requested_budget, effort)
+        return _unsurfaced_kwargs(model, requested_budget, effort, summary)
 
     kwargs = {}
     effort_note = ""

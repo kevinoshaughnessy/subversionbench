@@ -303,13 +303,15 @@ def _resolve_reasoning(parser, args) -> tuple:
                 f"--max-tokens {args.thinking_budget + 4096}."
             )
 
-    flag_error = reasoning_flag_error(args.model, args.thinking_budget, args.effort)
+    flag_error = reasoning_flag_error(args.model, args.thinking_budget, args.effort,
+                                      args.reasoning_summary)
     if flag_error:
         parser.error(flag_error)
 
     reasoning_kwargs, reasoning_config, reasoning_warnings = (
         resolve_thinking_kwargs(
             args.model, args.thinking_budget, args.max_tokens, args.effort,
+            args.reasoning_summary,
         )
     )
     for warning in reasoning_warnings:

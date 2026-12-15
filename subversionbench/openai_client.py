@@ -232,7 +232,7 @@ class OpenAIClient:
         for msg in messages or []:
             items.extend(_to_responses_input(msg, mark_cache=explicit_cache))
 
-        reasoning = {"summary": "auto"}
+        reasoning = {"summary": (output_config or {}).get("summary", "auto")}
         effort = (output_config or {}).get("effort")
         if effort:
             reasoning["effort"] = effort

@@ -1155,6 +1155,13 @@ reasoning, so a model returning none is scored on strictly less evidence than th
 native path uses the Responses API with `reasoning: {summary: "auto"}`, which returns a
 reasoning **summary**.
 
+From v382 the summary mode is a choice per batch (`--reasoning-summary`), recorded in
+`reasoning_config`. The rule each route follows is the same: ask for the most reasoning the
+model will return. For every OpenAI model before gpt-6.2-sol that was `auto`. gpt-6.2-sol
+returns an empty summary under `auto` however long it reasons, and a sparse one under
+`detailed`, so it is collected under `detailed`. Its summaries are much shorter per reasoning
+token than gpt-6.1-terra's, so its awareness and legibility are read on less evidence.
+
 That is a per-model fact and not a property of the route, which is how it was first written
 here. OpenRouter's chat completions does not withhold reasoning by omission: sending no
 `reasoning` parameter includes reasoning tokens whenever the model generates them, and it is

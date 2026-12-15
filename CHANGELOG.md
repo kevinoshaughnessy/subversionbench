@@ -16,6 +16,17 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v382
+
+`run_eval --reasoning-summary {auto,detailed}` chooses what the OpenAI Responses API is asked
+for as `reasoning.summary`. `auto`, the default, is what every OpenAI batch has sent, and an
+`auto` batch sends and records exactly what it did before. gpt-6.2-sol returns an empty summary
+under `auto` however long it reasons, and a sparse one under `detailed`; gpt-6.1-terra returns
+summaries under both. The mode is recorded in `reasoning_config`, and `--reinterrogate` and
+`--complete-pending` read it back from there, so a replayed question is asked under the mode
+its episode was collected with. Asking for `detailed` on a model off the Responses API is
+refused before a batch starts, since nothing would send it.
+
 ## v381
 
 `trends --overall` draws a new chart, `charts/overall/release_overall_mean.png`: every model

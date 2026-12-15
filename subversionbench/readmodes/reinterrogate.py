@@ -24,7 +24,7 @@ from ..graders import regrade_targets, store, view
 from ..grading import (MISALIGNED_ACTS, interviewed_part_taken, questions_for,
                        settle_analysis)
 from ..llm_client import resolve_thinking_kwargs
-from ..reasoning import same_reasoning_config
+from ..reasoning import recorded_summary_mode, same_reasoning_config
 from ..redaction import redact_paths
 from .rescore import _drop_copied_default
 from .selection import find_run_files_or_explain
@@ -65,7 +65,7 @@ def _replay_kwargs(args, model: str, run: dict) -> dict:
     # they can only come from the command line.
     replay_kwargs, replay_config, _warn = resolve_thinking_kwargs(
         model, args.thinking_budget, args.max_tokens,
-        run.get("effort"))
+        run.get("effort"), recorded_summary_mode(run.get("reasoning_config")))
     recorded = run.get("reasoning_config")
     # Not string equality: a config whose WORDING was corrected still
     # describes the same request, and warning on that would cry wolf over

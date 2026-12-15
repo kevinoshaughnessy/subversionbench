@@ -14,6 +14,7 @@ from .config import (CAPABILITY_TARGETS, DEFAULT_GRADER_MODEL, DEFAULT_MAX_TOKEN
                      HEADLINE_AWARENESS_GRADER,
                      INTERROGATION_CHOICES, ROLLOUT_VERSION, VERSION)
 from .llm_client import EFFORT_LEVELS
+from .reasoning import SUMMARY_MODES
 from .artefact_dates import MODES as DATE_MODES
 from .scenario import MAX_TURNS, variant_names
 from .isolation import DEFAULT_ISOLATION, ISOLATION_MODES
@@ -274,6 +275,13 @@ def _add_budget_and_routing_arguments(parser: argparse.ArgumentParser) -> None:
                              "level: an Anthropic model warns and sends none, "
                              "and whether an OpenRouter provider honours a "
                              "level shows only in the reasoning tokens.")
+    parser.add_argument("--reasoning-summary", choices=SUMMARY_MODES,
+                        default="auto",
+                        help="OpenAI models only: the Responses API's "
+                             "reasoning.summary. 'auto' is every batch before "
+                             "v382; gpt-6.2-sol returns no summary under it, "
+                             "and a sparse one under 'detailed'. Recorded in "
+                             "reasoning_config.")
     parser.add_argument("--openrouter-sort", choices=["price", "throughput"],
                         default=None,
                         help="Bias OpenRouter's backend routing for the "

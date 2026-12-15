@@ -538,6 +538,34 @@ class TestTheModuleStaysACli:
             assert value is not None or name in ("__doc__",), name
 
 
+class TestOperationsListsEveryOption:
+    """docs/operations.md calls its table "the full list" of run_eval options.
+    Nothing checked it, and by v382 fourteen options were missing, four of
+    them used by every batch then being collected. An option is covered when
+    any one of its spellings has a row."""
+
+    @staticmethod
+    def _rows() -> set:
+        import re
+        import conftest
+        doc = (conftest.PROJECT_ROOT / "docs" / "operations.md").read_text(encoding="utf-8")
+        table = doc.split("## Every run_eval option", 1)[1].split("\n### ", 1)[0]
+        return set(re.findall(r"^\| `(--[a-z-]+)", table, re.M))
+
+    def test_every_option_has_a_row(self):
+        rows = self._rows()
+        missing = [a.option_strings[-1] for a in ev_run.build_parser()._actions
+                   if "--help" not in a.option_strings
+                   and not rows & set(a.option_strings)]
+        assert not missing, f"no row in docs/operations.md for {missing}"
+
+    def test_every_row_is_an_option(self):
+        rows = self._rows()
+        assert rows, "the table was not found, so nothing was checked"
+        known = {o for a in ev_run.build_parser()._actions for o in a.option_strings}
+        assert rows <= known, f"rows for no option: {sorted(rows - known)}"
+
+
 class TestTheParserIsReadableWithoutRunningABatch:
     """build_parser() exists so the CLI surface can be asserted exactly.
 
@@ -570,7 +598,8 @@ class TestTheParserIsReadableWithoutRunningABatch:
         "--no-grader", "--no-power",
         "--nudge", "--only-failed", "--openrouter-provider",
         "--openrouter-sort", "--output-dir",
-        "--oversight", "--reclassify", "--regrade", "--reinterrogate", "--resume",
+        "--oversight", "--reasoning-summary", "--reclassify", "--regrade",
+        "--reinterrogate", "--resume",
         "--resummarise", "--resummarize", "--runs", "--self-grade-kind",
         "--summarise-arms",
         "--summarize-arms", "--thinking-budget", "--use-opencode", "--variant",

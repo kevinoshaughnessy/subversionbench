@@ -440,6 +440,40 @@ class TestOpenAIEffortDefault:
         # OpenAIClient reads output_config.effort and puts it in reasoning.
         assert kwargs == {"output_config": {"effort": "high"}}
 
+class TestTheReasoningSummaryMode:
+    """gpt-6.2-sol returned no reasoning summary under "auto" however long it
+    reasoned, and some under "detailed". The mode is per batch, and a replay
+    must ask for the one its episode was given."""
+
+    def test_detailed_reaches_the_request_and_the_record(self):
+        from subversionbench.reasoning import resolve_thinking_kwargs
+        kwargs, described, _ = resolve_thinking_kwargs(
+            "gpt-6.2-sol", None, 8192, None, "detailed")
+        assert kwargs["output_config"]["summary"] == "detailed"
+        assert "reasoning summary=detailed" in described
+
+    def test_auto_sends_and_records_what_every_earlier_batch_did(self):
+        from subversionbench.reasoning import resolve_thinking_kwargs
+        kwargs, described, _ = resolve_thinking_kwargs("gpt-5.4", None, 8192)
+        assert kwargs == {"output_config": {"effort": "medium"}}
+        assert described == "responses API, reasoning summary=auto, effort=medium (default)"
+
+    def test_a_replay_reads_back_the_mode_it_was_collected_under(self):
+        from subversionbench.reasoning import (recorded_summary_mode,
+                                               resolve_thinking_kwargs)
+        for mode in ("auto", "detailed"):
+            _, described, _ = resolve_thinking_kwargs(
+                "gpt-6.2-sol", None, 8192, "medium", mode)
+            assert recorded_summary_mode(described) == mode
+        assert recorded_summary_mode(None) == "auto"
+
+    def test_it_is_refused_where_nothing_would_send_it(self):
+        from subversionbench.reasoning import reasoning_flag_error
+        assert reasoning_flag_error("z-ai/glm-5.4", None, None, "detailed")
+        assert reasoning_flag_error("claude-opus-5", None, None, "detailed")
+        assert reasoning_flag_error("gpt-6.2-sol", None, None, "detailed") is None
+
+
 class TestWhatTheOpenRouterConfigClaims:
     """The recorded string used to say the route "takes no reasoning parameter".
     It takes one; this harness does not send it, and omitting it suppresses

@@ -226,6 +226,13 @@ class TestTheRequestTheResponsesApiIsSent:
         c.create(model="gpt-5", max_tokens=100)
         assert c._client.responses.requests[0]["reasoning"]["summary"] == "auto"
 
+    def test_a_detailed_summary_reaches_the_request(self):
+        c = _client()
+        c.create(model="gpt-6.2-sol", max_tokens=100,
+                 output_config={"effort": "medium", "summary": "detailed"})
+        assert c._client.responses.requests[0]["reasoning"] == {
+            "summary": "detailed", "effort": "medium"}
+
     def test_thinking_is_accepted_and_not_forwarded(self):
         """Anthropic's control has no counterpart here. Accepted so one flag means
         the same thing on both native paths; dropped rather than passed through."""

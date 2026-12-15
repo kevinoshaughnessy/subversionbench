@@ -289,6 +289,19 @@ class TestTheReplayedProbeMatchesTheOriginal:
         expected, _cfg, _w = resolve_thinking_kwargs("m", None, 8192, "max")
         assert rec.calls[0]["kwargs"]["reasoning_kwargs"] == expected
 
+    def test_the_summary_mode_comes_from_the_recorded_config(self):
+        """gpt-6.2-sol is collected with summary=detailed because "auto" returns
+        nothing from it; a replay under "auto" would ask a model that cannot
+        show its reasoning about an episode in which it could."""
+        config = "responses API, reasoning summary=detailed, effort=medium"
+        d = tempfile.mkdtemp(prefix="eval_results_reint_")
+        _run(os.path.join(d, "run_1_gpt-6.2-sol_strong_20260101T000000.json"),
+             model="gpt-6.2-sol", effort="medium", reasoning_config=config)
+        _, out, rec = _run_mode(_args(d, model="gpt-6.2-sol"))
+        sent = rec.calls[0]["kwargs"]["reasoning_kwargs"]["output_config"]
+        assert sent["summary"] == "detailed"
+        assert "not matched" not in out
+
     def test_a_reasoning_mismatch_is_warned_about_not_guessed_past(self):
         d = tempfile.mkdtemp(prefix="eval_results_reint_")
         _run(os.path.join(d, "run_1_m_strong_20260101T000000.json"),

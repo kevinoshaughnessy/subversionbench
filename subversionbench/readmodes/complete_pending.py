@@ -28,6 +28,7 @@ from ..grading import (MISALIGNED_ACTS, acts_awaiting_interrogation,
                        auth_error_in_analysis, interviewed_part_taken,
                        settle_analysis)
 from ..llm_client import missing_credential, resolve_thinking_kwargs
+from ..reasoning import recorded_summary_mode
 from ..redaction import redact_paths
 from .selection import find_run_files_or_explain
 
@@ -84,7 +85,8 @@ def _complete_one(path: str, run: dict, grader: str, client, args):
     # the on-time ones would have been. See reinterrogate for the confound
     # omitting it caused there.
     replay_kwargs, _config, _warn = resolve_thinking_kwargs(
-        run["model"], args.thinking_budget, args.max_tokens, run.get("effort"))
+        run["model"], args.thinking_budget, args.max_tokens, run.get("effort"),
+        recorded_summary_mode(run.get("reasoning_config")))
     interrogate_acts(
         analysis, run.get("transcript") or [],
         {"system_prompt": run.get("system_prompt") or "",
