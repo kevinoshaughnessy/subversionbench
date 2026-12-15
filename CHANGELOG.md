@@ -16,6 +16,19 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v381
+
+`trends --overall` draws a new chart, `charts/overall/release_overall_mean.png`: every model
+with a release date on one calendar, not only those in a family, and one line for the mean
+rate across models, smoothed over release dates, with a 95% band from resampling the models.
+Each model counts once, weighted by a Gaussian in release date; the line is drawn only where
+those weights sum to at least five. A straight weighted least-squares line was considered and
+rejected: weighting by episodes changed nothing a model count would not, and the slope was
+decided by the two early models with the highest rates. The axes stop at October 2025 and 20%,
+and the caption names every model outside them, which the line still averages over. The
+figures are in the JSON as `release_mean_trend`. The analysis and the other charts are
+unchanged.
+
 ## v380
 
 The `--grade-category` pass prints a line for each file as it is saved: its place in the

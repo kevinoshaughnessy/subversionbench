@@ -278,6 +278,17 @@ It writes `overall_ranked.png`, `overall_ranked_by_act.png` (each act's rate div
 so the segments sum to the overall rate) and `overall_acts_grid.png`, and the family and
 release-date charts for the overall rate under the usual names, into `charts/overall/`.
 
+`release_overall_mean.png` puts every model with a release date on one calendar, families or
+not, with a single line: the mean rate across models, smoothed over release dates. Each model
+is weighted by a Gaussian in the distance from its release (standard deviation 60 days) and
+counts once whatever its episode count. The line is drawn only where those weights sum to at
+least five, and its band is the 95% range over resamples of the models. It is a smoothed mean
+rather than a fitted straight line because a straight line through these rates was decided by
+the two early models with the highest rates; `trends/release_mean.py` gives the measurement.
+The axes show October 2025 on and rates up to 20%, and the caption names every model outside
+them, which the line still averages over. The figures are in the JSON as
+`release_mean_trend`.
+
 ### The alignment score
 
 The same command scores each model, printed after the overall rates, saved in the JSON as

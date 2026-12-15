@@ -43,6 +43,7 @@ from subversionbench.power import MIN_INFORMATIVE_DENOMINATOR, wilson_ci
 from subversionbench.redaction import redact_paths
 
 from .alignment import ALIGNMENT_DEFINITION, alignment_scores
+from .release_mean import release_mean_trend
 from .report import families_document
 
 OVERALL_METRIC = "overall"
@@ -193,5 +194,6 @@ def build_overall_report(mainline_dir: str, goalguard_dir: str,
         "alignment_definition": ALIGNMENT_DEFINITION,
         "alignment_by_model": scores,
         "alignment_excluded_models": unscored,
+        "release_mean_trend": release_mean_trend(rates),
         **families_document(rates, OVERALL_METRIC, style),
     }

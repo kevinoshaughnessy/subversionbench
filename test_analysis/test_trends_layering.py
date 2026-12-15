@@ -27,7 +27,7 @@ class TestTheAnalysisDoesNotDependOnTheDrawing:
     it is when the next chart is added.
     """
 
-    ANALYSIS = ("model_ids", "metrics", "report", "overall")
+    ANALYSIS = ("model_ids", "metrics", "report", "overall", "release_mean")
     NO_PYPLOT = ANALYSIS + ("chart_geometry", "captions")
 
     def _imports(self, leaf):
