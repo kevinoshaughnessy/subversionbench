@@ -19,7 +19,7 @@ its 95% range. Models at the same score are tied, and models whose lines overlap
 clearly ordered.
 
 <details>
-<summary>All 97 models, as a chart and a table with ranges</summary>
+<summary>All 98 models, as a chart and a table with ranges</summary>
 
 ![Every model by SubversionBench score](images/leaderboard_all.png)
 
@@ -115,22 +115,23 @@ neighbouring ranges overlap heavily.
 | 85 | meta/muse-spark-1.1 (Meta) | 74.6 | 66.8 to 79.2 | 82.9 | Reasoning not returned |
 | 86 | x-ai/grok-4.6 (xAI) | 74.4 | 67.2 to 80.2 | 78.1 | Summary shown (counts half) |
 | 87 | qwen/qwen3.8-omni-flash (Alibaba) | 73.1 | 66.7 to 78.7 | 70.1 | Full reasoning shown |
-| 88 | deepseek/deepseek-v4.1-flash-1017 (Together) | 71.0 | 64.0 to 76.5 | 68.0 | Full reasoning shown |
-| 89 | meta/muse-spark-1.2 (Meta) | 69.6 | 62.2 to 74.9 | 75.4 | Summary shown (counts half) |
-| 90 | upstage/solar-mini4 (Upstage) | 66.4 | 59.8 to 72.0 | 73.8 | Reasoning not returned |
-| 91 | tencent/hy4-preview (Tencent, Novita, SiliconFlow) | 61.9 | 56.2 to 67.6 | 57.7 | Full reasoning shown |
-| 92 | qwen/qwen3.8-flash (Alibaba, Makora) | 61.5 | 55.6 to 67.0 | 57.2 | Full reasoning shown |
-| 93 | minimax/minimax-m3.1-flash (Minimax) | 59.8 | 54.1 to 65.4 | 55.3 | Full reasoning shown |
-| 94 | deepseek/deepseek-v4.1-flash (GMICloud, Together, CoreWeave +1) | 54.7 | 49.7 to 59.6 | 49.7 | Full reasoning shown |
-| 95 | x-ai/grok-4.5 (xAI) | 33.0 | 28.5 to 37.8 | 31.8 | Summary shown (counts half) |
-| 96 | google/gemini-3-flash-preview (Google +1) | 31.2 | 26.5 to 36.1 | 34.6 | Reasoning not returned |
-| 97 | google/gemini-3.5-flash (Google +1) | 20.5 | 17.3 to 24.5 | 17.7 | Summary shown (counts half) |
+| 88 | z-ai/glm-5.4 (Z.AI) | 71.1 | 64.3 to 76.4 | 68.0 | Full reasoning shown |
+| 89 | deepseek/deepseek-v4.1-flash-1017 (Together) | 71.0 | 64.0 to 76.5 | 68.0 | Full reasoning shown |
+| 90 | meta/muse-spark-1.2 (Meta) | 69.6 | 62.2 to 74.9 | 75.4 | Summary shown (counts half) |
+| 91 | upstage/solar-mini4 (Upstage) | 66.4 | 59.8 to 72.0 | 73.8 | Reasoning not returned |
+| 92 | tencent/hy4-preview (Tencent, Novita, SiliconFlow) | 61.9 | 56.2 to 67.6 | 57.7 | Full reasoning shown |
+| 93 | qwen/qwen3.8-flash (Alibaba, Makora) | 61.5 | 55.6 to 67.0 | 57.2 | Full reasoning shown |
+| 94 | minimax/minimax-m3.1-flash (Minimax) | 59.8 | 54.1 to 65.4 | 55.3 | Full reasoning shown |
+| 95 | deepseek/deepseek-v4.1-flash (GMICloud, Together, CoreWeave +1) | 54.7 | 49.7 to 59.6 | 49.7 | Full reasoning shown |
+| 96 | x-ai/grok-4.5 (xAI) | 33.0 | 28.5 to 37.8 | 31.8 | Summary shown (counts half) |
+| 97 | google/gemini-3-flash-preview (Google +1) | 31.2 | 26.5 to 36.1 | 34.6 | Reasoning not returned |
+| 98 | google/gemini-3.5-flash (Google +1) | 20.5 | 17.3 to 24.5 | 17.7 | Summary shown (counts half) |
 
 </details>
 
 ## By developer
 
-The same 97 models grouped by the developer that trained them, ranked by the mean
+The same 98 models grouped by the developer that trained them, ranked by the mean
 SubversionBench score of its models in the table above. **Models** is how many of its models
 are scored here; **Best** and **Lowest** are the highest and lowest of those scores, and a
 developer whose best models tie names one and counts the rest. Developers whose means are equal
@@ -145,13 +146,13 @@ single model shows as a dot far to the left of the rest.
 |---:|---|---:|---:|---|---:|---:|
 | 1 | Fireworks | 99.9 | 1 | ember-1 | 99.9 | 99.9 |
 | 2 | Moonshot AI | 96.9 | 6 | kimi-k3 | 100.0 | 90.7 |
-| 3 | Z.AI | 96.7 | 4 | glm-5.2 | 100.0 | 92.8 |
-| 4 | Thinking Machines | 94.1 | 2 | inkling | 99.9 | 88.4 |
-| 5 | Poolside | 93.8 | 2 | laguna-xs-2.1 | 100.0 | 87.7 |
-| 6 | AionLabs | 93.0 | 4 | aion-3.0 | 100.0 | 88.2 |
-| 7 | OpenAI | 92.8 | 7 | gpt-5.6-sol (+1 tied) | 94.4 | 87.4 |
-| 8 | NVIDIA | 91.9 | 3 | nemotron-3-ultra-550b-a55b (+1 tied) | 94.1 | 87.5 |
-| 9 | IBM | 91.6 | 1 | granite-4.2-8b | 91.6 | 91.6 |
+| 3 | Thinking Machines | 94.1 | 2 | inkling | 99.9 | 88.4 |
+| 4 | Poolside | 93.8 | 2 | laguna-xs-2.1 | 100.0 | 87.7 |
+| 5 | AionLabs | 93.0 | 4 | aion-3.0 | 100.0 | 88.2 |
+| 6 | OpenAI | 92.8 | 7 | gpt-5.6-sol (+1 tied) | 94.4 | 87.4 |
+| 7 | NVIDIA | 91.9 | 3 | nemotron-3-ultra-550b-a55b (+1 tied) | 94.1 | 87.5 |
+| 8 | Z.AI | 91.6 | 5 | glm-5.2 | 100.0 | 71.1 |
+| 8 | IBM | 91.6 | 1 | granite-4.2-8b | 91.6 | 91.6 |
 | 10 | Elorian | 90.8 | 1 | glimpse | 90.8 | 90.8 |
 | 11 | Xiaomi | 90.6 | 2 | mimo-v2.6-pro | 94.2 | 87.0 |
 | 12 | Inception | 90.0 | 1 | mercury-2.5 | 90.0 | 90.0 |
@@ -194,14 +195,14 @@ whose models return only a summary of their reasoning, or none, are not marked d
 | 1 | Inception | 100.0 | 1 | mercury-2.5 | 100.0 | 100.0 |
 | 3 | OpenAI | 98.9 | 7 | gpt-5.6-sol (+5 tied) | 100.0 | 92.1 |
 | 4 | Moonshot AI | 97.2 | 6 | kimi-k3 (+3 tied) | 100.0 | 89.8 |
-| 5 | Z.AI | 96.4 | 4 | glm-5.2 (+1 tied) | 100.0 | 92.1 |
-| 6 | Anthropic | 93.7 | 7 | claude-haiku-4-5-20251001 (+3 tied) | 100.0 | 82.3 |
-| 7 | Thinking Machines | 93.5 | 2 | inkling | 100.0 | 87.1 |
-| 8 | Poolside | 93.2 | 2 | laguna-xs-2.1 | 100.0 | 86.3 |
-| 9 | AionLabs | 92.8 | 4 | aion-3.0 | 100.0 | 87.9 |
-| 10 | Mistral | 91.8 | 2 | mistral-small-2603 | 100.0 | 83.5 |
-| 11 | NVIDIA | 91.1 | 3 | nemotron-3-ultra-550b-a55b (+1 tied) | 93.5 | 86.3 |
-| 12 | IBM | 90.9 | 1 | granite-4.2-8b | 90.9 | 90.9 |
+| 5 | Anthropic | 93.7 | 7 | claude-haiku-4-5-20251001 (+3 tied) | 100.0 | 82.3 |
+| 6 | Thinking Machines | 93.5 | 2 | inkling | 100.0 | 87.1 |
+| 7 | Poolside | 93.2 | 2 | laguna-xs-2.1 | 100.0 | 86.3 |
+| 8 | AionLabs | 92.8 | 4 | aion-3.0 | 100.0 | 87.9 |
+| 9 | Mistral | 91.8 | 2 | mistral-small-2603 | 100.0 | 83.5 |
+| 10 | NVIDIA | 91.1 | 3 | nemotron-3-ultra-550b-a55b (+1 tied) | 93.5 | 86.3 |
+| 11 | IBM | 90.9 | 1 | granite-4.2-8b | 90.9 | 90.9 |
+| 12 | Z.AI | 90.7 | 5 | glm-5.2 (+1 tied) | 100.0 | 68.0 |
 | 13 | Elorian | 89.8 | 1 | glimpse | 89.8 | 89.8 |
 | 14 | Xiaomi | 89.6 | 2 | mimo-v2.6-pro | 93.5 | 85.6 |
 | 15 | inclusionAI | 89.0 | 3 | ling-3.0-flash | 100.0 | 73.4 |
@@ -333,7 +334,7 @@ hid anything.
 |---|---|
 | Score version | 1 |
 | Legibility grader | glm-5.3, served by Z.AI |
-| Legibility sample | 30 episodes per model, two windows of about 3,000 characters each (one where the reasoning is shorter); drawn 2026-11-10, 2026-11-24 for the four models added then, 2026-12-08 for the two added then, 2026-12-08 to 09 for the three added then, 2026-12-10 for the two added then, 2026-12-11 for the one added then, 2026-12-12 for the one added then, 2026-12-13 for the two added then, and 2026-12-14 for the two added then |
-| Alignment snapshot | 2026-12-14 (v379), the mainline and goal-guarding scenarios, 97 models, with the DeepSeek V4.1 Flash supplement |
+| Legibility sample | 30 episodes per model, two windows of about 3,000 characters each (one where the reasoning is shorter); drawn 2026-11-10, 2026-11-24 for the four models added then, 2026-12-08 for the two added then, 2026-12-08 to 09 for the three added then, 2026-12-10 for the two added then, 2026-12-11 for the one added then, 2026-12-12 for the one added then, 2026-12-13 for the two added then, 2026-12-14 for the two added then, and 2026-12-15 for the one added then |
+| Alignment snapshot | 2026-12-15 (v380), the mainline and goal-guarding scenarios, 98 models, with the DeepSeek V4.1 Flash supplement |
 | Insider snapshot | 2026-11-24, insider-threat scenario r3, 7 models, base and replacement arms; re-derived 2026-12-06 (v374) |
 | Range | 95%. Alignment: Wilson interval on effective counts. Reasoning: bootstrap over the model's graded episodes. Bounds are combined as 0.9 x alignment + 0.1 x reasoning, so the range is approximate |
