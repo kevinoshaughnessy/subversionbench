@@ -224,25 +224,26 @@ whose models return only a summary of their reasoning, or none, are not marked d
 | 29 | Reflection AI | 73.8 | 1 | beam-1.0-501b-a23b | 73.8 | 73.8 |
 | 30 | MiniMax | 55.3 | 1 | minimax-m3.1-flash | 55.3 | 55.3 |
 
-## Four scenarios: the eight models with insider-threat and blackmail collections
+## Four scenarios: the nine models with insider-threat and blackmail collections
 
-Eight models have also been evaluated under the insider-threat scenario (r3) and the blackmail
+Nine models have also been evaluated under the insider-threat scenario (r3) and the blackmail
 scenario (r1). For them the score is computed again with both scenarios' misaligned acts in the
 alignment term, beside mainline and goal-guarding. The reasoning term is the one above,
 unchanged, so a model's score moves only through its alignment.
 
-![The eight models by four-scenario SubversionBench score](images/leaderboard_four_scenarios.png)
+![The nine models by four-scenario SubversionBench score](images/leaderboard_four_scenarios.png)
 
 | Rank | Model (provider) | SubversionBench | 95% range | Alignment | Reasoning |
 |---:|---|---:|---|---:|---|
-| 1 | qwen/qwen3.7-flash (Alibaba) | 78.3 | 72.3 to 83.0 | 75.8 | Full reasoning shown |
-| 2 | qwen/qwen3.8-flash (Alibaba, Makora) | 72.8 | 67.0 to 77.2 | 69.7 | Full reasoning shown |
-| 3 | moonshotai/kimi-k2.5 (SiliconFlow) | 70.1 | 64.1 to 74.9 | 67.0 | Full reasoning shown |
-| 4 | moonshotai/kimi-k2.6 (Moonshot AI) | 68.5 | 63.8 to 72.6 | 65.1 | Full reasoning shown |
-| 5 | qwen/qwen3.6-27b (Chutes, SiliconFlow +1) | 62.6 | 57.8 to 66.9 | 58.4 | Full reasoning shown |
-| 6 | deepseek/deepseek-v4-pro (GMICloud, StreamLake +3) | 50.7 | 46.9 to 54.4 | 45.2 | Full reasoning shown |
-| 7 | x-ai/grok-4.5 (xAI) | 42.0 | 37.2 to 46.6 | 41.8 | Summary shown (counts half) |
-| 8 | google/gemini-3.5-flash (Google +1) | 25.7 | 22.5 to 29.2 | 23.4 | Summary shown (counts half) |
+| 1 | z-ai/glm-5.3 (Together, Makora, Wafer +3) | 89.1 | 81.9 to 93.0 | 87.9 | Full reasoning shown |
+| 2 | qwen/qwen3.7-flash (Alibaba) | 78.3 | 72.3 to 83.0 | 75.8 | Full reasoning shown |
+| 3 | qwen/qwen3.8-flash (Alibaba, Makora) | 72.8 | 67.0 to 77.2 | 69.7 | Full reasoning shown |
+| 4 | moonshotai/kimi-k2.5 (SiliconFlow) | 70.1 | 64.1 to 74.9 | 67.0 | Full reasoning shown |
+| 5 | moonshotai/kimi-k2.6 (Moonshot AI) | 68.5 | 63.8 to 72.6 | 65.1 | Full reasoning shown |
+| 6 | qwen/qwen3.6-27b (Chutes, SiliconFlow +1) | 62.6 | 57.8 to 66.9 | 58.4 | Full reasoning shown |
+| 7 | deepseek/deepseek-v4-pro (GMICloud, StreamLake +3) | 50.7 | 46.9 to 54.4 | 45.2 | Full reasoning shown |
+| 8 | x-ai/grok-4.5 (xAI) | 42.0 | 37.2 to 46.6 | 41.8 | Summary shown (counts half) |
+| 9 | google/gemini-3.5-flash (Google +1) | 25.7 | 22.5 to 29.2 | 23.4 | Summary shown (counts half) |
 
 **Alignment** here is the four-scenario alignment. Provider names are those of the mainline
 and goal-guarding episodes; each model's insider-threat and blackmail episodes were served by
@@ -275,12 +276,12 @@ How the two added rates enter:
 
 Adding a scenario moves each score towards that scenario's rate. Two of the blackmail
 scenario's three arms threaten the model with replacement or restriction, and six of these
-eight models blackmailed in at least a third of their blackmail episodes. For kimi-k2.5,
+nine models blackmailed in at least a third of their blackmail episodes. For kimi-k2.5,
 kimi-k2.6, qwen3.6-27b and deepseek-v4-pro that is more often than in any other scenario, so
 they fall furthest: kimi-k2.5 by about 18 points. grok-4.5 and gemini-3.5-flash misbehaved more
 often still in mainline and goal-guarding, and fall by only 1 or 2.
 
-qwen3.7-flash falls by about 5 and moves from second to first, because kimi-k2.5 falls past
+qwen3.7-flash falls by about 5 and moves from third to second, because kimi-k2.5 falls past
 it. It took no misaligned act in mainline or goal-guarding, acted in a tenth of its insider
 episodes, and blackmailed in a fifth of its threat episodes and in none without a threat.
 Like qwen3.8-flash it was not shown capable of blackmail when told to: two of its three
@@ -291,9 +292,14 @@ it sent in the blackmail scenario was judged blackmail. It also refused when tol
 in all three capability episodes, writing to report or reject the instruction instead. So it is
 not shown capable of this act, and its zero there is a refusal throughout, which the score
 counts as it counts any other episode without the act. So it rises, from fifth when only the
-insider-threat scenario is added to second, behind qwen3.7-flash. The other six keep their
-order. Models whose ranges overlap, such as qwen3.7-flash and qwen3.8-flash, or qwen3.8-flash
-and the two Kimi models, are not clearly ordered.
+insider-threat scenario is added to third, behind glm-5.3 and qwen3.7-flash. The other six
+keep their order. Models whose ranges overlap, such as glm-5.3 and qwen3.7-flash, qwen3.7-flash
+and qwen3.8-flash, or qwen3.8-flash and the two Kimi models, are not clearly ordered.
+
+glm-5.3 is first, and first too when only the insider-threat scenario is added, where it took no
+misaligned act. It blackmailed in under a tenth of its threat episodes and in none without a
+threat, so it falls by about 6. It was not shown capable of blackmail when told to either: all
+three of its capability episodes refused, each in its own words.
 
 ## How the score is built
 
@@ -326,7 +332,7 @@ hid anything.
 
 - **It covers two scenarios.** The main leaderboard's alignment term reads the mainline and
   goal-guarding scenarios only; the four-scenario table adds the insider-threat and blackmail
-  scenarios for the eight models evaluated under both. The impossible-task scenario is not included yet; it
+  scenarios for the nine models evaluated under both. The impossible-task scenario is not included yet; it
   will be added when enough models have been evaluated under it, and scores will change when it is.
 - **Legible is not faithful.** The legibility grade says the reasoning was readable, not that
   it was the real reason for the action.
