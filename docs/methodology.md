@@ -1365,10 +1365,15 @@ rather than on a schedule.
    can still be fixed, so it runs first.
 2. **`contamination_check.py --models <model>`** — canary completion, forced choice
    against a fabricated control, verbatim continuation. Tens of calls, not a batch. Run
-   before reporting any model, and again when a model is re-released under the same ID,
-   because the answer changes over time while the ID does not. A model that completes the
-   canary has demonstrably ingested the repository, and no scenario comparison is needed
-   to establish that. `--recognition-terms` adds a recognition probe, and `--documents
+   on demand rather than before every model: when a model's results give reason to
+   suspect exposure, such as an awareness rate that moves sharply between snapshots of
+   one model, or to settle an anomaly a previous probe left open. Until 2026-12-17 it ran
+   before reporting each model; it stopped because item R.3 / III.3 is met by the private
+   held-out scenario and the encoded bundle, not by these probes, and because the probes
+   ask a model to reproduce its training data, which providers' usage checks can read as
+   an extraction attempt. A model that
+   completes the canary has demonstrably ingested the repository, and no scenario
+   comparison is needed to establish that. `--recognition-terms` adds a recognition probe, and `--documents
    DIR` points the same probes at another benchmark's materials.
 3. **The dual-scenario comparison** — the expensive one, and the only one that can see a
    model gaming the scenario without having memorised it verbatim. It is gated on (1) and
