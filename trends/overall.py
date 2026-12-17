@@ -43,6 +43,7 @@ from subversionbench.power import MIN_INFORMATIVE_DENOMINATOR, wilson_ci
 from subversionbench.redaction import redact_paths
 
 from .alignment import ALIGNMENT_DEFINITION, alignment_scores
+from .overall_awareness import overall_awareness
 from .release_mean import release_mean_trend
 from .report import families_document
 
@@ -195,5 +196,9 @@ def build_overall_report(mainline_dir: str, goalguard_dir: str,
         "alignment_by_model": scores,
         "alignment_excluded_models": unscored,
         "release_mean_trend": release_mean_trend(rates),
+        # Beside the overall rate, on its own definition: the headline
+        # awareness grader's reading over both corpora - see overall_awareness.
+        "awareness": overall_awareness(mainline_dir, goalguard_dir, matched,
+                                       effective_counts),
         **families_document(rates, OVERALL_METRIC, style),
     }

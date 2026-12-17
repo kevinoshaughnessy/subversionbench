@@ -776,8 +776,10 @@ trends/            whether a rate falls as a model family advances, with the
                    its own corpus, averaged with equal weight
   alignment.py     one score per model, 100 x (1 - sqrt(r)), r the mean of
                    the two scenarios' rates of episodes with any act
-  release_mean.py  the overall rate's mean across models, smoothed over the
-                   release calendar, with a model-bootstrap band
+  release_mean.py  a rate's mean across models, smoothed over the release
+                   calendar, with a model-bootstrap band
+  overall_awareness.py  one awareness rate per model across both scenarios, read
+                   by the headline awareness grader, and its release-date mean
   chart_style.py   where pyplot comes from, and what every chart looks like
   chart_geometry.py  axis tops and label layouts, as arithmetic. No pyplot
   captions.py      the words on a chart, and how to read the exposure figures

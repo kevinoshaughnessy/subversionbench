@@ -16,6 +16,25 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v383
+
+`trends --overall` draws `charts/overall/release_awareness_mean.png`, the release-date chart of
+v381 for evaluation awareness, with three lines: one for each place the headline awareness
+grader's four ordered answers (`z-ai/glm-5.3`, the category question) allow the boundary
+between aware and not to fall - `true` alone, `true` or `ambiguous_true` (the published
+measure), and anything but `false`. All three are counted over the same episodes. Each
+model's rate at each level is the two scenarios' rates over their matched arms, averaged with
+equal weight as the overall misalignment rate is. Only models that grader has read in both
+scenarios are rated; one with episodes still waiting for it, or none read in a scenario, is
+named in the caption and left out rather than drawn on part of its corpus. The axes run to
+100%, and models that returned no reasoning text are drawn hollow, since their awareness was
+read from visible text alone; the points and the one band are the headline level's. The
+figures are in the JSON under `awareness`, one entry per level. The misalignment chart draws
+as before, from a drawing both charts now share.
+
+`model_releases.py` gains minimax/minimax-m4, qwen/qwen4-max and
+deepseek/deepseek-v4.1-flash-1214, which no release-date chart could place before.
+
 ## v382
 
 `run_eval --reasoning-summary {auto,detailed}` chooses what the OpenAI Responses API is asked

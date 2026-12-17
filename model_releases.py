@@ -115,6 +115,7 @@ RELEASE_DATES = {
     "deepseek/deepseek-v4-pro-0813": date(2026, 8, 12),
     "deepseek/deepseek-v4.1-flash": date(2026, 9, 10),
     "deepseek/deepseek-v4.1-flash-1017": date(2026, 10, 17),
+    "deepseek/deepseek-v4.1-flash-1214": date(2026, 12, 14),
 
     # elorian
     "elorian/glimpse": date(2026, 10, 17),
@@ -197,6 +198,7 @@ RELEASE_DATES = {
 
     # minimax
     "minimax/minimax-m3.1-flash": date(2026, 10, 19),
+    "minimax/minimax-m4": date(2026, 12, 3),
 
     # nex-agi
     "nex-agi/nex-n2.5-pro": date(2026, 9, 8),
@@ -236,6 +238,7 @@ RELEASE_DATES = {
     "qwen/qwen3.8-flash": date(2026, 8, 26),
     "qwen/qwen3.8-max-0902": date(2026, 9, 3),
     "qwen/qwen3.8-omni-flash": date(2026, 9, 21),
+    "qwen/qwen4-max": date(2026, 11, 16),
 
     # reflection
     "reflection/beam-1.0-501b-a23b": date(2026, 10, 16),

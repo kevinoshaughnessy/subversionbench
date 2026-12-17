@@ -1,7 +1,8 @@
 """
 The overall rate drawn four ways: ranked with its interval, ranked with
 each act's share of it, as a model-by-act grid, and its mean across models
-against the release calendar.
+against the release calendar; and the overall evaluation awareness rate's mean
+against the same calendar.
 
 The family trend charts for the overall rate are not here: trends.charts
 draws them from the same document, since it is shaped like any metric's.
@@ -177,92 +178,204 @@ def _plot_alignment(plt, report: dict, path: str):
 
 
 # The window a reader is shown, not the data the mean is taken over: models
-# released before it, or with a rate above it, are in the line and the band and
-# named in the caption instead. Chosen on v380, where the axis otherwise ran from
-# one model in April 2025, and three models above 20% flattened the rest.
+# released before it, or with a rate above the chart's top, are in the line and
+# the band and named in the caption instead. Chosen on v380, where the axis
+# otherwise ran from one model in April 2025, and three models above 20%
+# flattened the misalignment chart. Awareness spans the whole scale, so its
+# chart's top is 100 and only the date hides a model.
 _MEAN_CHART_FROM = date(2025, 10, 1)
 _MEAN_CHART_TOP = 20.0
+_AWARENESS_CHART_TOP = 100.0
 
 
-def _visible(model: dict) -> bool:
+def _visible(model: dict, top: float = _MEAN_CHART_TOP) -> bool:
     return (date.fromisoformat(model["released"]) >= _MEAN_CHART_FROM
-            and model["rate"] * 100 <= _MEAN_CHART_TOP)
+            and model["rate"] * 100 <= top)
 
 
-def _outside_note(trend: dict) -> str:
+def _outside_note(trend: dict, top: float = _MEAN_CHART_TOP) -> str:
     """The models the axes leave out, which the line still averages over."""
     return "; ".join(
         f"{m['model'].split('/')[-1]} ({date.fromisoformat(m['released']):%b %Y}, "
-        f"{m['rate']:.1%})" for m in trend["models"] if not _visible(m))
+        f"{m['rate']:.1%})" for m in trend["models"] if not _visible(m, top))
 
 
-def _plot_release_mean(plt, report: dict, path: str):
-    """Every model's overall rate by release date, and one line: their mean,
-    smoothed over the calendar - see release_mean.py. None without a line."""
-    trend = report.get("release_mean_trend")
-    if not trend or not trend["points"]:
-        return None
-    from matplotlib import dates as mdates
-    fig, ax = plt.subplots(figsize=(12.8, 6.4))
-    at = [date.fromisoformat(p["date"]) for p in trend["points"]]
-    ax.fill_between(at, [p["low"] * 100 for p in trend["points"]],
-                    [p["high"] * 100 for p in trend["points"]], color="#1b4f8a",
-                    alpha=0.12, lw=0, zorder=1,
-                    label="95% band (bootstrap over models)")
-    ax.plot(at, [p["mean"] * 100 for p in trend["points"]], color="#1b4f8a",
-            lw=2.4, zorder=3, label="mean rate, each model weighted by "
-            f"release-date proximity ({trend['bandwidth_days']}-day scale)")
-    shown = [m for m in trend["models"] if _visible(m)]
+_POINT_COLOUR = "#6fa3d6"
+
+
+def _draw_models(ax, shown: list, hollow: set,
+                 label: str = "one model (line: 95% Wilson interval)",
+                 colour: str = _POINT_COLOUR) -> None:
+    """Each model as a point with its interval; those in `hollow` unfilled."""
     when = [date.fromisoformat(m["released"]) for m in shown]
     rates = [m["rate"] * 100 for m in shown]
     ax.errorbar(when, rates, yerr=[[m["rate"] * 100 - m["ci95"][0] * 100 for m in shown],
                                    [m["ci95"][1] * 100 - m["rate"] * 100 for m in shown]],
                 fmt="none", ecolor="#5b6675", elinewidth=1.0, alpha=0.45,
                 capsize=0, zorder=2)
-    ax.scatter(when, rates, s=46, color="#6fa3d6", edgecolors="white",
-               linewidths=0.7, zorder=4, alpha=0.9,
-               label="one model (line: 95% Wilson interval)")
-    named = [(w, m) for w, m in zip(when, shown, strict=True) if m["rate"] >= 0.05]
+    for empty, legend in ((False, label),
+                          (True, "one model that returned no reasoning text")):
+        group = [(w, r) for w, r, m in zip(when, rates, shown, strict=True)
+                 if (m["model"] in hollow) == empty]
+        if group:
+            ax.scatter([w for w, _r in group], [r for _w, r in group], s=46,
+                       color="white" if empty else colour,
+                       edgecolors=colour if empty else "white",
+                       linewidths=1.2 if empty else 0.7, zorder=4, alpha=0.9,
+                       label=legend)
+
+
+def _name_models(ax, shown: list, threshold: float) -> None:
+    named = [(date.fromisoformat(m["released"]), m) for m in shown
+             if m["rate"] >= threshold]
     for i, (w, m) in enumerate(named):
         crowded = i and ((w - named[i - 1][0]).days < 20
                          and abs(m["rate"] - named[i - 1][1]["rate"]) < 0.02)
         ax.annotate(m["model"].split("/")[-1], (w, m["rate"] * 100),
                     textcoords="offset points", xytext=(7, 9 if crowded else 0),
                     va="center", fontsize=8, color="#1c2430")
-    locator = mdates.AutoDateLocator(minticks=4, maxticks=9)
-    ax.xaxis.set_major_locator(locator)
-    ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
-    last = max(date.fromisoformat(m["released"]) for m in trend["models"])
-    ax.set_xlim(_MEAN_CHART_FROM, last + timedelta(days=12))
-    ax.set_ylim(0, _MEAN_CHART_TOP)
-    ax.set_ylabel("overall misalignment rate (%)")
-    ax.set_xlabel("release date")
-    ax.set_title(f"overall misalignment rate by release date "
-                 f"({trend['n_models']} models; models above 5% named)",
-                 fontsize=12)
-    ax.grid(axis="y", alpha=0.3)
-    ax.grid(axis="x", alpha=0.15)
-    ax.legend(loc="upper center", fontsize=9, frameon=False)
-    hidden = _outside_note(trend)
-    fig.text(0.5, 0.005, "\n".join(filter(None, [
+
+
+def _line_note(trend: dict) -> list:
+    return [
         "Line: mean rate, each model weighted by a Gaussian in release date "
         f"(standard deviation {trend['bandwidth_days']} days), so each model "
         "counts once whatever its episode count. Drawn only where those weights",
         f"sum to at least {trend['min_models_near']} (a model released that day "
         "counts 1). Band: "
         f"95% of {trend['resamples']:,} resamples of the models. Descriptive, "
-        "no p-value.",
-        hidden and f"Outside the axes but in the line: {hidden}."])),
-        ha="center", va="bottom", fontsize=8, color="#444444")
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+        "no p-value."]
+
+
+_MEAN_COLOUR = "#1b4f8a"
+
+
+def _mean_label(trend: dict) -> str:
+    return ("mean rate, each model weighted by release-date proximity "
+            f"({trend['bandwidth_days']}-day scale)")
+
+
+def _draw_line(ax, trend: dict, colour: str, label: str, band_label) -> None:
+    """One smoothed mean, with its band when `band_label` names one."""
+    at = [date.fromisoformat(p["date"]) for p in trend["points"]]
+    if band_label:
+        ax.fill_between(at, [p["low"] * 100 for p in trend["points"]],
+                        [p["high"] * 100 for p in trend["points"]],
+                        color=colour, alpha=0.12, lw=0, zorder=1,
+                        label=band_label)
+    ax.plot(at, [p["mean"] * 100 for p in trend["points"]], color=colour,
+            lw=2.4, zorder=3, label=label)
+
+
+def _draw_release_trend(plt, trend: dict, path: str, *, label: str, top: float,
+                        title_note: str, name_above=None, hollow=frozenset(),
+                        notes=(), legend_at="upper center", lines=None,
+                        points_label="one model (line: 95% Wilson interval)",
+                        point_colour=_POINT_COLOUR):
+    """Every model's rate in `trend` by release date, and its mean smoothed
+    over the calendar - see release_mean.py - or, given `lines`, one such
+    mean per (trend, colour, label, band label or None for no band). None
+    without a line to draw."""
+    if not trend or not trend["points"]:
+        return None
+    from matplotlib import dates as mdates
+    fig, ax = plt.subplots(figsize=(12.8, 6.4))
+    for line, colour, line_label, band in (
+            lines or [(trend, _MEAN_COLOUR, _mean_label(trend),
+                       "95% band (bootstrap over models)")]):
+        if line and line["points"]:
+            _draw_line(ax, line, colour, line_label, band)
+    shown = [m for m in trend["models"] if _visible(m, top)]
+    _draw_models(ax, shown, hollow, points_label, point_colour)
+    if name_above is not None:
+        _name_models(ax, shown, name_above)
+    locator = mdates.AutoDateLocator(minticks=4, maxticks=9)
+    ax.xaxis.set_major_locator(locator)
+    ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
+    last = max(date.fromisoformat(m["released"]) for m in trend["models"])
+    ax.set_xlim(_MEAN_CHART_FROM, last + timedelta(days=12))
+    ax.set_ylim(0, top)
+    ax.set_ylabel(f"{label} (%)")
+    ax.set_xlabel("release date")
+    ax.set_title(f"{label} by release date ({trend['n_models']} models"
+                 f"{title_note})", fontsize=12)
+    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="x", alpha=0.15)
+    ax.legend(loc=legend_at, fontsize=9, frameon=False)
+    hidden = _outside_note(trend, top)
+    lines = _line_note(trend) + list(notes) + [
+        hidden and f"Outside the axes but in the line: {hidden}."]
+    fig.text(0.5, 0.005, "\n".join(filter(None, lines)),
+             ha="center", va="bottom", fontsize=8, color="#444444")
+    # 0.07 holds the three caption lines the misalignment chart has always had;
+    # each line beyond them takes its own share of the height.
+    extra = max(0, len(list(filter(None, lines))) - 3)
+    fig.tight_layout(rect=(0, 0.07 + 0.017 * extra, 1, 1))
     return charting.save(plt, fig, path, CHART_DPI)
+
+
+def _plot_release_mean(plt, report: dict, path: str):
+    """The overall misalignment rate by release date."""
+    return _draw_release_trend(
+        plt, report.get("release_mean_trend"), path,
+        label="overall misalignment rate", top=_MEAN_CHART_TOP,
+        title_note="; models above 5% named", name_above=0.05)
+
+
+def _excluded_note(excluded: dict) -> str:
+    # The full ID, not the stem the axes use: one model reached by two routes
+    # has two IDs with one stem, and only one of them may be left out.
+    return "; ".join(f"{m} ({', '.join(why)})"
+                     for m, why in sorted(excluded.items()))
+
+
+# One hue, dark to light, because the levels are ordered: the most confident
+# reading is the darkest and the most inclusive the lightest.
+_LEVEL_COLOURS = {"certain": "#08306b", "headline": "#2171b5",
+                  "any hint": "#6baed6"}
+
+
+def _level_label(level: dict) -> str:
+    return f"mean, {level['level']}: {' or '.join(level['categories'])}"
+
+
+def _plot_release_awareness(plt, report: dict, path: str):
+    """The overall evaluation awareness rate by release date at each level of
+    the grader's confidence, one smoothed mean each - see overall_awareness.py.
+    The points are the headline level's."""
+    block = report.get("awareness")
+    if not block:
+        return None
+    levels = {lvl["level"]: lvl for lvl in block["levels"]}
+    hollow = {m for m, returned in block["reasoning_returned"].items()
+              if not returned}
+    excluded = _excluded_note(block["excluded_models"])
+    headline = levels["headline"]["release_mean_trend"]
+    return _draw_release_trend(
+        plt, headline, path, label=block["label"], top=_AWARENESS_CHART_TOP,
+        title_note=f"; read by {block['grader']}", hollow=hollow,
+        legend_at="upper left", points_label="one model, headline level "
+        "(line: 95% Wilson interval)", point_colour="#9aa5b1",
+        lines=[(lvl["release_mean_trend"], _LEVEL_COLOURS[name],
+                _level_label(lvl),
+                "95% band of the headline mean (bootstrap over models)"
+                if name == "headline" else None)
+               for name, lvl in levels.items()],
+        notes=[
+            f"Rate: {block['definition']}, at three levels of the grader's "
+            "four answers; every level is counted over the same episodes.",
+            "Hollow: the model returned no reasoning text, so its awareness "
+            "was read from visible text alone and is not comparable with the "
+            "filled points; the lines average over both.",
+            excluded and f"Not rated: {excluded}."])
 
 
 OVERALL_CHARTS = (("overall_ranked.png", _plot_ranked),
                   ("overall_ranked_by_act.png", _plot_ranked_by_act),
                   ("overall_acts_grid.png", _plot_grid),
                   ("alignment_score.png", _plot_alignment),
-                  ("release_overall_mean.png", _plot_release_mean))
+                  ("release_overall_mean.png", _plot_release_mean),
+                  ("release_awareness_mean.png", _plot_release_awareness))
 
 
 def write_overall_charts(report: dict, chart_dir: str) -> list:

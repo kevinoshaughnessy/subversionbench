@@ -1,5 +1,6 @@
 """
-The overall rate's average across models, against the release calendar.
+A rate's average across models, against the release calendar: the overall
+misalignment rate's, and the overall awareness rate's (overall_awareness.py).
 
 A smoothed mean, not a fitted line. Each point is the mean of every model's
 rate, each weighted by a Gaussian in the distance between its release and that
