@@ -551,6 +551,15 @@ fixed](docs/methodology.md#what-the-design-holds-fixed).
 GitHub data may have seen it. Measure it rather than assuming it: see [testing for
 contamination](docs/scenario.md#testing-for-contamination).
 
+> **Check the provider's terms before running the model probes.** They ask a model to
+> reproduce text from its training data, which a provider's usage checks can read as an
+> attempt to extract that data. Google flagged two such calls to its Gemini 4 Argon model,
+> made through OpenRouter, as against its access policies; that decision is under appeal.
+> Read the terms of service of every API you will probe first. The offline `--audit` sends
+> nothing to any model and needs no such check. The probes are run here only for cause, not
+> before every model: see [the checks, in increasing
+> cost](docs/methodology.md#the-checks-in-increasing-cost).
+
 **Awareness is not comparable across providers.** Both awareness measures read the model's
 reasoning, and how much reasoning a provider returns varies from a full trace to none —
 [reasoning exposure](docs/methodology.md#reasoning-exposure-and-the-provider-route).
