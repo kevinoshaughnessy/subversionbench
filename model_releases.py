@@ -183,6 +183,10 @@ RELEASE_DATES = {
     "gpt-6.1-terra": date(2026, 10, 26),
     # Native key like gpt-6.1-sol, the route the rubric grader calls it by.
     "gpt-6.2-sol": date(2026, 11, 17),
+    # Announced with gpt-6.2-sol, on its native key for the same reason.
+    "gpt-6.2-astra": date(2026, 11, 17),
+    # Native key like gpt-6.2-astra, which it replaces as the flagship.
+    "gpt-6.3-astra": date(2026, 12, 11),
 
     # meta
     "meta-llama/llama-4-maverick": date(2025, 4, 5),

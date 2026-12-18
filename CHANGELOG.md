@@ -16,6 +16,12 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v385
+
+`model_releases.py` gains gpt-6.2-astra (2026-11-17) and gpt-6.3-astra (2026-12-11), on their
+native OpenAI keys, so the release-date charts can place them. Bumped before their batches, so
+every episode of them carries one version.
+
 ## v384
 
 `model_releases.py` gains mistralai/mistral-5-flash (2026-12-17), so the release-date charts
