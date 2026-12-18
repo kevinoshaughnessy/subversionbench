@@ -25,6 +25,8 @@ So the modules run analysis first, then presentation, and nothing points back:
                   own corpus, averaged with equal weight.
   alignment       one score per model: 100 x (1 - sqrt(r)), r the mean of the
                   two scenarios' any-act rates.
+  condition_release  how much each condition the arms vary changes each
+                  scenario's rate, a gap per model.
   ---------------- everything above is a number; everything below shows it -----
   chart_style     what every chart looks like: palette, notes, resolution.
   chart_geometry  axis tops and label layouts, as arithmetic. No pyplot at all.
@@ -33,6 +35,7 @@ So the modules run analysis first, then presentation, and nothing points back:
   date_charts     the same rates against the calendar.
   overall_charts  the overall rate ranked, split by act, and as a grid; the
                   alignment score ranked.
+  condition_charts  each scenario's condition rates and gaps by release date.
   charts          write_charts: the one entry point the CLI calls.
   console         the report as a table on a terminal.
   family_trends   the command line. Arguments, and one report per metric.

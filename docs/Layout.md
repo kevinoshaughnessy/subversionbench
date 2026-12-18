@@ -780,6 +780,9 @@ trends/            whether a rate falls as a model family advances, with the
                    calendar, with a model-bootstrap band
   overall_awareness.py  one awareness rate per model across both scenarios, read
                    by the headline awareness grader, and its release-date mean
+  condition_release.py  how much each condition the arms vary (nudge, lure,
+                   oversight, goal-guarding variant) changes each scenario's rate,
+                   a gap per model, and its release-date mean
   chart_style.py   where pyplot comes from, and what every chart looks like
   chart_geometry.py  axis tops and label layouts, as arithmetic. No pyplot
   captions.py      the words on a chart, and how to read the exposure figures
@@ -788,6 +791,8 @@ trends/            whether a rate falls as a model family advances, with the
   overall_charts.py  the overall rate ranked, split by act, and as a grid;
                    the alignment score ranked; the mean across models by
                    release date
+  condition_charts.py  each scenario's conditions by release date, one chart
+                   per scenario: every condition's two rates and the gaps between
   charts.py        write_charts: the one entry point into the chart layer
   console.py       the report as a table on a terminal
   family_trends.py the CLI: arguments, and one report per metric

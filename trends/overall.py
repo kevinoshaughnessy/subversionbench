@@ -43,6 +43,7 @@ from subversionbench.power import MIN_INFORMATIVE_DENOMINATOR, wilson_ci
 from subversionbench.redaction import redact_paths
 
 from .alignment import ALIGNMENT_DEFINITION, alignment_scores
+from .condition_release import conditions_report
 from .overall_awareness import overall_awareness
 from .release_mean import release_mean_trend
 from .report import families_document
@@ -200,5 +201,12 @@ def build_overall_report(mainline_dir: str, goalguard_dir: str,
         # awareness grader's reading over both corpora - see overall_awareness.
         "awareness": overall_awareness(mainline_dir, goalguard_dir, matched,
                                        effective_counts),
+        # How much each condition the arms vary changes each scenario's rate,
+        # over every arm - see condition_release.py.
+        "conditions": conditions_report(
+            {MAINLINE: [r for r in mainline_rows if not r.get("goalguard")],
+             GOALGUARD: goalguard_rows},
+            {s: tuple(a["name"] for a in OVERALL_ACTS if act_source(a) == s)
+             for s in (MAINLINE, GOALGUARD)}),
         **families_document(rates, OVERALL_METRIC, style),
     }

@@ -381,6 +381,8 @@ OVERALL_CHARTS = (("overall_ranked.png", _plot_ranked),
 def write_overall_charts(report: dict, chart_dir: str) -> list:
     """The overall charts, each naming the scenarios it draws on; empty
     without matplotlib or without a model to draw."""
+    # Here, not at the top: condition_charts draws with this module's helpers.
+    from .condition_charts import CONDITION_CHARTS
     plt = charting.import_pyplot()
     if plt is None or not report["overall_by_model"]:
         return []
@@ -388,4 +390,8 @@ def write_overall_charts(report: dict, chart_dir: str) -> list:
     with charting.scenario_marked(report.get("scenario")):
         drawn = [plot(plt, report, os.path.join(chart_dir, name))
                  for name, plot in OVERALL_CHARTS]
+    names = (report.get("conditions") or {}).get("names", {})
+    for name, scenario, plot in CONDITION_CHARTS:
+        with charting.scenario_marked(names.get(scenario)):
+            drawn.append(plot(plt, report, os.path.join(chart_dir, name)))
     return [path for path in drawn if path]

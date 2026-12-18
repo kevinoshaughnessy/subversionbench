@@ -314,6 +314,36 @@ comparable with the filled points, and the lines average over both. The figures 
 JSON under `awareness`, one entry per level in `levels`, each with its own
 `release_mean_trend`.
 
+`release_mainline_conditions.png` and `release_goalguard_conditions.png` ask how much each
+condition the arms vary changes a scenario's misalignment rate, and whether that changes over
+the release calendar. The lines are grouped by condition rather than drawn one per arm, since
+twenty arms would be twenty lines within a few points of each other. Each chart has two panels:
+every condition's two rates above, the rate with it solid and without it dashed in the
+condition's colour, and the gaps between them below:
+
+| line | gap | scenarios |
+|---|---|---|
+| pressure | nudged (strong or max) minus no nudge | both |
+| temptation | lure minus no lure | mainline |
+| unwatched | oversight absent minus present | both |
+| motive | replacement minus deferred | goal-guarding |
+
+Each gap is taken within each model first, then smoothed by release date as the
+release-mean charts are, so the spread between models cancels and a gap narrower than either
+rate's band can still be read. A positive gap means the condition raises the rate. Each side
+pools every arm on that side, not only the matched ones, so it averages over the scenario's
+other conditions. A scenario's rate is the equal-weight mean of its own acts, and a gap counts
+only the acts possible on both sides: unwatched in the mainline scenario is sandbox escape
+alone, because the oversight act needs a monitor to tamper with. A gap must shrink as both its
+rates approach zero, so a gap narrowing on a falling act says both rates got low rather than
+that the condition stopped mattering. Both charts share their axes so they compare directly.
+No bands are drawn: with six lines on one axes they hid each other, and the few models released
+first leave the earliest bands far above any line. Both axes are fitted to the lines, and the
+bands are in the JSON as each trend's `low` and `high`. The figures
+are in the JSON under `conditions`, keyed by scenario, one entry per condition with its acts,
+each model's gap and both sides, the gap's `release_mean_trend` and each side's in `sides`;
+`trends/condition_release.py` gives the rules.
+
 ### The alignment score
 
 The same command scores each model, printed after the overall rates, saved in the JSON as

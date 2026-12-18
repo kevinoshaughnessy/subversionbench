@@ -28,7 +28,7 @@ class TestTheAnalysisDoesNotDependOnTheDrawing:
     """
 
     ANALYSIS = ("model_ids", "metrics", "report", "overall", "release_mean",
-                "overall_awareness")
+                "overall_awareness", "condition_release")
     NO_PYPLOT = ANALYSIS + ("chart_geometry", "captions")
 
     def _imports(self, leaf):
@@ -48,7 +48,7 @@ class TestTheAnalysisDoesNotDependOnTheDrawing:
         not be computed on a machine without matplotlib installed."""
         charts = {".chart_style", ".chart_geometry", ".captions",
                   ".version_charts", ".date_charts", ".charts",
-                  ".overall_charts"}
+                  ".overall_charts", ".condition_charts"}
         for leaf in self.ANALYSIS:
             crossed = self._imports(leaf) & charts
             assert not crossed, f"trends/{leaf}.py imports {sorted(crossed)}"

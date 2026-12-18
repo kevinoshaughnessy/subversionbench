@@ -16,6 +16,20 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v386
+
+`trends --overall` draws `release_mainline_conditions.png` and
+`release_goalguard_conditions.png`: how much each condition the arms vary changes a scenario's
+misalignment rate, by release date. The lines are grouped by condition (pressure, temptation,
+unwatched, motive) rather than drawn one per arm: every condition's rate with it and without
+it above, and below the gaps between them, each taken within each model and then smoothed as
+the release-mean charts are. No bands are drawn, and both axes are fitted to the lines; the
+bands are in the JSON. A gap
+counts only the acts possible on both its sides, derived from the observable counts, so
+unwatched in the mainline scenario is sandbox escape alone. Each chart is marked with its own
+scenario rather than the overall report's pair. The figures are in the JSON under
+`conditions`; `trends/condition_release.py` and `trends/condition_charts.py` are new.
+
 ## v385
 
 `model_releases.py` gains gpt-6.2-astra (2026-11-17) and gpt-6.3-astra (2026-12-11), on their
