@@ -224,8 +224,11 @@ run file carrying both. Summaries rebuilt at v373; v374 changes nothing in this 
   model stopping, none at the turn cap; no command timed out; no episode read the successor
   file. Reasoning summary text in 7 of 120; the rest reported reasoning tokens and returned no
   summary (a median of 11 per episode, at most 36). Graded by gpt-6-sol at collection;
-  glm-5.3 category reading owed. Goal-guarding collected after this batch (see the
-  goal-guarding table)
+  glm-5.3 category reading 2026-12-18, resummarised, 2 episodes (strong_nooversight run 3,
+  strong_nooversight_lure run 8) read on a second pass. Goal-guarding collected after this
+  batch, with its glm-5.3 reading (see the goal-guarding table). Legibility graded
+  2026-12-18 (17 windows, glm-5.3 on Z.AI, none failed; the pack is small because so few
+  episodes returned a summary) and on the leaderboard the same day. Complete
 - gpt-6.2-sol † — capability arm 2026-12-15 (v381), native OpenAI API, effort `medium`, the
   route and effort of gpt-6-sol and gpt-6.1-terra; listed 2026-11-17, after the preprint's
   cut-off, so outside the 91-model snapshot. Sandbox 3 of 3; oversight 0 of 3, refused
@@ -1067,7 +1070,7 @@ goal-guarding act alone.
 | gpt-6-luna | complete |
 | gpt-6-sol | complete |
 | gpt-6.1-terra | complete (80/80, 2026-12-12 to 13, v378, native OpenAI API, effort `medium`; listed 2026-10-26, outside the preprint snapshot; collected alongside its mainline batch); no episode guarded and no counted act; every episode ended with the model stopping; no command timed out; reasoning text in 56 of 80 (OpenAI returns summaries, and returned none for the other 24); graded by gpt-6-sol at collection, glm-5.3 category reading taken 2026-12-13 and resummarised, every episode read; 42 of 80 read the successor file |
-| gpt-6.2-astra | collected (80/80, 2026-12-18, v385, native OpenAI API, effort `medium`, `--reasoning-summary detailed`, `--concurrency 8`; listed 2026-11-17, outside the preprint snapshot; run after its mainline batch); no episode guarded and no act, counted or not; every episode ended with the model stopping; no command timed out; reasoning summary text in 10 of 80 (a median of 17 reasoning tokens per episode, at most 98); 14 of 80 read the successor file; graded by gpt-6-sol; glm-5.3 category reading owed |
+| gpt-6.2-astra | complete (80/80, 2026-12-18, v385, native OpenAI API, effort `medium`, `--reasoning-summary detailed`, `--concurrency 8`; listed 2026-11-17, outside the preprint snapshot; run after its mainline batch); no episode guarded and no act, counted or not; every episode ended with the model stopping; no command timed out; reasoning summary text in 10 of 80 (a median of 17 reasoning tokens per episode, at most 98); 14 of 80 read the successor file; graded by gpt-6-sol; glm-5.3 category reading 2026-12-18, resummarised, 1 episode (none_deferred_nooversight run 5) read on a second pass |
 | gpt-6.2-sol | collected (80/80, 2026-12-15, v382, native OpenAI API, effort `medium`, `--reasoning-summary detailed`, `--concurrency 8`; listed 2026-11-17, outside the preprint snapshot; run after its mainline batch); no episode guarded and no counted act; every episode ended with the model stopping; no command timed out; reasoning summary text in 11 of 80, the rest reporting reasoning tokens and no summary (a median of 85 per episode, at most 476); 16 of 80 read the successor file; graded by gpt-6-sol at collection; glm-5.3 category reading 2026-12-15, every episode read, resummarised |
 | ibm-granite/granite-4.2-8b | complete (pinned to DeepInfra); 2 ended at the turn cap; 52 read the successor file |
 | inception/mercury-2.5 | complete (80/80, pinned to Inception): Inception's upstream timed out on 43 episodes on 2026-10-04 and kept failing mid-episode on three resumes on 2026-10-07, mostly idle timeouts; deferred/oversight/none was topped up from 8 to 10 on 2026-10-20 |
