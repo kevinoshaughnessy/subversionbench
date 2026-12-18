@@ -151,6 +151,7 @@ RELEASE_DATES = {
     # mistralai
     "mistralai/mistral-small-2603": date(2026, 3, 16),
     "mistralai/mistral-large-4-0": date(2026, 10, 6),
+    "mistralai/mistral-5-flash": date(2026, 12, 17),
 
     # moonshotai
     "moonshotai/kimi-k2": date(2025, 7, 11),

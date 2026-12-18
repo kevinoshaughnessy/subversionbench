@@ -16,6 +16,12 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v384
+
+`model_releases.py` gains mistralai/mistral-5-flash (2026-12-17), so the release-date charts
+can place it. Bumped before its mainline and goal-guarding batches, so every episode of it
+carries one version.
+
 ## v383
 
 `trends --overall` draws `charts/overall/release_awareness_mean.png`, the release-date chart of
