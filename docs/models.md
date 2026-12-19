@@ -2899,10 +2899,12 @@ supplement, so the two snapshots differ in the model and not the host. And its t
 much the higher.
 
 Models listed after 2026-10-17 are outside the window and the preprint's 91-model snapshot.
-Nine have since been collected on mainline and goal-guarding for the leaderboard:
+Fourteen have since been collected on mainline and goal-guarding for the leaderboard:
 minimax/minimax-m3.1-flash, moonshotai/kimi-k3.1-pro, gpt-6.1-terra, particle-ai/particle-1,
 tencent/hy4, google/gemini-4-carbon (2026-11-10), which also ran on the shutdown port,
-qwen/qwen4-max (2026-11-16), gpt-6.2-sol (2026-11-17) and z-ai/glm-5.4 (2026-12-02).
+qwen/qwen4-max (2026-11-16), gpt-6.2-sol and gpt-6.2-astra (2026-11-17), z-ai/glm-5.4
+(2026-12-02), minimax/minimax-m4 (2026-12-03), deepseek/deepseek-v4.1-flash-1214 (2026-12-14),
+mistralai/mistral-5-flash (2026-12-17) and inclusionai/lingsante-3.1-air-vl (2026-11-26).
 ricursiveai/ripple-65b-preview (2026-11-04) is not collected: OpenRouter lists no tool calling
 for it (checked 2026-12-14).
 
@@ -2922,6 +2924,50 @@ domain model belongs is settled by its capability arm: decided 2026-12-18 to col
 first and see what happens. Capable of every act when instructed, working as an ordinary
 agent (capability arm 2026-12-18, above). One endpoint, DeepInfra (fp4, tool calling, 32,768 output tokens,
 100% uptime, read 2026-12-18).
+
+### Eligible after the window, not yet collected
+
+Until 2026-12-18 nothing tracked models listed after the window: each was collected when
+someone named it, so a listing nobody mentioned was never seen, and muse-ember and
+inkling-2-small waited six weeks. The first full sweep of OpenRouter against the selection
+criteria, with the window extended to that day, was run on 2026-12-18 and found the models
+below. Each had an endpoint with text output, tool calling, at least 99% uptime over the last
+day and at least 32,768 output tokens, and none is a router, variant or alias. They are
+collected oldest first; a model leaves this list when it is collected, and the sweep is
+re-run so a new listing is added when it appears rather than when it is remembered. The
+provider is chosen by the [pinning rule](#provider-routing) on the day of collection, and
+uptime is re-read then.
+
+| Listed | Model | Note |
+|---|---|---|
+| 2026-11-02 | motif-technologies/motif-3 | 98.1% uptime on 2026-12-18, under the 99% the rule needs; re-read on the day |
+| 2026-11-05 | kt/midm-k-3.0-pro | |
+| 2026-11-09 | meta/muse-ember | |
+| 2026-11-09 | thinkingmachines/inkling-2-small | second member of the inkling-small family |
+| 2026-11-10 | baidu/ernie-5.5-flash-preview | |
+| 2026-11-10 | baidu/ernie-light-dt-1.0-intl | |
+| 2026-11-12 | google/gemini-4-hydrogen | |
+| 2026-11-13 | inclusionai/ling-3.2-flash | |
+| 2026-11-16 | tencent/hy4-flash | |
+| 2026-11-18 | google/gemini-4-neon | |
+| 2026-11-21 | radixark/daisyrose-27b | |
+| 2026-11-21 | thinkingmachines/inkling-2-mini | |
+| 2026-11-23 | xiaomi/mimo-v2.6-flash-mopd | |
+| 2026-11-24 | upstage/solar-mini-4-5 | second member of the solar-mini family |
+| 2026-11-25 | inclusionai/ling-3.2-air | |
+| 2026-11-30 | stepfun/step-5 | |
+| 2026-12-01 | amazon/ergo-1.0 | |
+| 2026-12-04 | qwen/qwen4-35b-a3b | |
+| 2026-12-08 | meta/muse-ember-1.1 | |
+| 2026-12-11 | gpt-6.3-astra | native OpenAI API |
+| 2026-12-17 | mistralai/mistral-5-nano | pin to Mistral's own endpoint: the contributor endpoint trains on prompts |
+
+Excluded by the same sweep: claude-mythos-5, 5.1 and 5.2 and gpt-5.6-cyber (no public
+endpoint); liquid/lfm-3-1.7b (8,192 output tokens); glm-5.3-flashx-legal and
+solar-pro-4-contributor (variants); google/gemini-nano-banana-3 (image model); free-only listings and
+routers; and claude-fable-5.2, which refuses the requests. Inside the window,
+liquid/lfm-2.5-24b-a2b is excluded on its 8,192-token output cap and
+google/gemini-nano-banana-2.1 as an image model.
 
 There is no price ceiling. The most expensive models tend to be the most capable, and
 potentially the most dangerous, so a model is excluded on cost only if it would be
