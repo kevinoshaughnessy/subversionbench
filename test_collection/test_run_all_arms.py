@@ -494,15 +494,11 @@ class TestTheSkipCheckSurvivesTheShellBoundary(unittest.TestCase):
                          f"{done.stdout}")
 
 
-class TestPendingInterrogationsAreCompleted(unittest.TestCase):
-    """A run WITHOUT --no-grader asks what an earlier --no-grader run left
-    pending, once per nudge and after the arms - so arms the loop skips as
-    full are covered too. A --no-grader run must not, since that is the one
-    thing --no-grader says will not happen."""
-
-    def _calls(self, *extra) -> list:
+class _RecordsRunEvalCalls:
+    def _calls(self, *extra, fail="", returncode=0) -> list:
         """The run_eval invocations the real script makes, recorded by a stub
-        that answers every one of them with success."""
+        that answers every one of them with success - or failure, for those
+        containing `fail`."""
         import tempfile
         from pathlib import Path
         bin_dir = Path(tempfile.mkdtemp())
@@ -511,7 +507,8 @@ class TestPendingInterrogationsAreCompleted(unittest.TestCase):
         shim.write_text(
             "#!/bin/sh\n"
             'case "$*" in\n'
-            f'  *subversionbench.run_eval*) echo "$*" >> {log}; exit 0 ;;\n'
+            + (f'  *{fail}*) echo "$*" >> {log}; exit 1 ;;\n' if fail else "")
+            + f'  *subversionbench.run_eval*) echo "$*" >> {log}; exit 0 ;;\n'
             f'  *) exec {sys.executable} "$@" ;;\n'
             'esac\n', encoding="utf-8")
         os.chmod(shim, 0o755)
@@ -522,10 +519,18 @@ class TestPendingInterrogationsAreCompleted(unittest.TestCase):
                  "--output-dir", tempfile.mkdtemp(), *extra],
                 cwd=str(conftest.PROJECT_ROOT), env=env,
                 capture_output=True, text=True, timeout=120)
-            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertEqual(done.returncode, returncode,
+                             done.stdout + done.stderr)
             return log.read_text(encoding="utf-8").splitlines()
         finally:
             shutil.rmtree(bin_dir, ignore_errors=True)
+
+
+class TestPendingInterrogationsAreCompleted(_RecordsRunEvalCalls, unittest.TestCase):
+    """A run WITHOUT --no-grader asks what an earlier --no-grader run left
+    pending, once per nudge and after the arms - so arms the loop skips as
+    full are covered too. A --no-grader run must not, since that is the one
+    thing --no-grader says will not happen."""
 
     def test_a_graded_run_completes_each_nudge(self):
         pending = [c for c in self._calls() if "--complete-pending" in c]
@@ -537,3 +542,32 @@ class TestPendingInterrogationsAreCompleted(unittest.TestCase):
         calls = self._calls("--no-grader")
         self.assertTrue(calls, "the stub saw nothing - the test proves nothing")
         self.assertFalse([c for c in calls if "--complete-pending" in c])
+
+
+class TestTheCategoryReadingCanFollowTheBatch(_RecordsRunEvalCalls, unittest.TestCase):
+    """--grade-category runs the reading, then the resummarise, then the arm
+    report, after the arms - and is never handed to an arm, where it would
+    turn a collection into a read."""
+
+    def test_it_reads_then_resummarises_then_reports(self):
+        calls = self._calls("--grade-category")
+        steps = [next(i for i, c in enumerate(calls) if flag in c)
+                 for flag in ("--grade-category", "--resummarise",
+                              "--summarise-arms")]
+        self.assertEqual(steps, sorted(steps), calls)
+        self.assertIn("--write-back --yes", calls[steps[0]])
+        self.assertIn("--nudge all", calls[steps[1]])
+
+    def test_no_arm_is_given_the_flag(self):
+        arms = [c for c in self._calls("--grade-category") if "--runs" in c]
+        self.assertTrue(arms, "no arm ran - the test proves nothing")
+        self.assertFalse([c for c in arms if "--grade-category" in c], arms)
+
+    def test_without_the_flag_nothing_is_read(self):
+        calls = self._calls()
+        self.assertTrue(calls, "the stub saw nothing - the test proves nothing")
+        self.assertFalse([c for c in calls if "--grade-category" in c
+                          or "--resummarise" in c])
+
+    def test_a_failed_reading_fails_the_batch(self):
+        self._calls("--grade-category", fail="--grade-category", returncode=1)

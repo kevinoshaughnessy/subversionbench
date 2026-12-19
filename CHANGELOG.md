@@ -16,6 +16,16 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v387
+
+`run_all_arms.sh --grade-category` reads every episode of the model in `--output-dir` with
+the headline awareness grader once the arms are done, then resummarises, before the arm report
+it already writes - the three commands that otherwise followed a batch by hand. The script
+takes the flag itself rather than passing it to the arms, where a read mode would replace the
+collection. Off by default: it calls a second vendor, and a new scenario's batches stay unread
+until several models are in. A failed reading is listed with the failed arms and exits 1;
+re-running the script skips the full arms and asks only what was not saved.
+
 ## v386
 
 `trends --overall` draws `release_mainline_conditions.png` and

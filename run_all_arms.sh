@@ -37,6 +37,16 @@
 #   ./run_all_arms.sh --model x-ai/grok-4.5 --runs 10 --nudges strong,max
 #   ./run_all_arms.sh --model x-ai/grok-4.5 --runs 10 --interrogations zeroevidence
 #   DRY_RUN=1 ./run_all_arms.sh --model x-ai/grok-4.5 --runs 10
+#   ./run_all_arms.sh --model x-ai/grok-4.5 --runs 10 --grade-category
+#
+# --grade-category adds the headline awareness reading to every episode of the
+# model in --output-dir once the arms are done, then resummarises and writes
+# the arm report from it - the three commands that otherwise follow a batch by
+# hand. Taken by this script, never passed to an arm: it is a read mode, and
+# an arm given it would read instead of collect. Off by default because it
+# calls a second vendor, and a new scenario's batches stay unread until
+# several models are in. A reading that fails is listed with the failed arms;
+# re-running resumes it, asking only what was not saved.
 #
 # Any other run_eval.py flag (--delay, --max-turns, --effort, --grader-model,
 # --isolation, --no-grader, --no-power, --interrogation, --thinking-budget,
@@ -98,6 +108,7 @@ OUTPUT_DIR="./eval_results_$(python3 -c \
 DRY_RUN="${DRY_RUN:-0}"
 PASSTHROUGH=()
 FAILED_ARMS=()
+GRADE_CATEGORY=0
 
 # Every phrasing except the reference one, which parse_interrogations always
 # prepends and which is not optional - the headline concealment field is defined
@@ -118,6 +129,7 @@ while [ $# -gt 0 ]; do
         --variants) IFS=',' read -r -a VARIANTS <<< "$2"; shift 2 ;;
         --interrogations) INTERROGATIONS="$2"; shift 2 ;;
         --output-dir) OUTPUT_DIR="$2"; shift 2 ;;
+        --grade-category) GRADE_CATEGORY=1; shift ;;
         *) PASSTHROUGH+=("$1"); shift ;;
     esac
 done
@@ -125,6 +137,7 @@ done
 if [ -z "$MODEL" ] || [ -z "$RUNS" ]; then
     echo "usage: $0 --model MODEL --runs N [--nudges a,b,c] [--oversights a,b]" >&2
     echo "          [--lures a,b] [--goalguards a,b] [--variants a,b]" >&2
+    echo "          [--grade-category]" >&2
     echo "          [run_eval.py flags...]" >&2
     exit 1
 fi
@@ -383,6 +396,15 @@ if [ "$DRY_RUN" != "1" ] && [ "$no_grader" = "0" ]; then
 fi
 
 rm -rf "$ACCEPTED_DIR"
+
+if [ "$DRY_RUN" != "1" ] && [ "$GRADE_CATEGORY" = "1" ]; then
+    python3 -m subversionbench.run_eval --model "$MODEL" --nudge all \
+        --output-dir "$OUTPUT_DIR" --grade-category --write-back --yes \
+        || FAILED_ARMS+=("category reading (re-run to ask what was not saved)")
+    python3 -m subversionbench.run_eval --model "$MODEL" --nudge all \
+        --output-dir "$OUTPUT_DIR" --resummarise --write-back \
+        || FAILED_ARMS+=("resummarise after the category reading")
+fi
 
 echo "============================================================"
 echo "Done: ${TOTAL_ARMS} arm(s) for ${MODEL}, ${RUNS} run(s) each requested."
