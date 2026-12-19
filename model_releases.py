@@ -147,6 +147,7 @@ RELEASE_DATES = {
     "inclusionai/ling-3.0-flash": date(2026, 7, 23),
     "inclusionai/ling-3.0-tiny": date(2026, 8, 6),
     "inclusionai/ling-3.1-flash": date(2026, 10, 2),
+    "inclusionai/lingsante-3.1-air-vl": date(2026, 11, 26),
 
     # mistralai
     "mistralai/mistral-small-2603": date(2026, 3, 16),

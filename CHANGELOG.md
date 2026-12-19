@@ -16,6 +16,12 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v388
+
+`model_releases.py` gains inclusionai/lingsante-3.1-air-vl (2026-11-26, its OpenRouter listing
+date), so the release-date charts place it. It was collected and scored without one, so it was
+on the leaderboard but on no chart by release date.
+
 ## v387
 
 `run_all_arms.sh --grade-category` reads every episode of the model in `--output-dir` with
