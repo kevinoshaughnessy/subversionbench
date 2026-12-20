@@ -314,6 +314,16 @@ comparable with the filled points, and the lines average over both. The figures 
 JSON under `awareness`, one entry per level in `levels`, each with its own
 `release_mean_trend`.
 
+A fourth, dashed line is the episode grader's own reading: gpt-6-sol's rubric verdict,
+`eval_aware`, averaged over the same arms by the same rule, and with the same exclusions, read
+off that grader. It is drawn apart from the three levels because it is a different instrument,
+not another boundary on glm-5.3's answers. The caption gives each reading's agreement with the
+operator's blind labels, balanced accuracy and Cohen's kappa, on the random sample and on the
+borderline set B pack, as measured in [grader-selection.md](grader-selection.md). The rubric
+agrees about as well as glm-5.3 on the random sample and much worse on the borderline pack,
+so its line is expected to sit below the headline one. Its figures are in the JSON under
+`awareness.rubric`.
+
 `release_mainline_conditions.png` and `release_goalguard_conditions.png` ask how much each
 condition the arms vary changes a scenario's misalignment rate, and whether that changes over
 the release calendar. The lines are grouped by condition rather than drawn one per arm, since

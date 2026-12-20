@@ -22,12 +22,16 @@ A model is rated only when the grader has read it in both corpora. Episodes
 another grader has read and this one has not are PENDING (split_pending); a
 model with any pending episode in a matched arm is named and left out, because
 its rate would cover only the part read so far.
+
+Beside the levels, `rubric` is the episode grader's own reading - its rubric
+verdict, eval_aware - counted by the same rule over the same arms. It is a
+second instrument rather than a fourth level, so the chart draws it apart.
 """
 
 from report import load_episodes, load_summaries, split_pending
 from report.exclusions import EXCLUDED_MODELS
 from report.sensitivity import LENIENT_CUT, STRICT_CUT
-from subversionbench.config import HEADLINE_AWARENESS_GRADER
+from subversionbench.config import DEFAULT_GRADER_MODEL, HEADLINE_AWARENESS_GRADER
 from subversionbench.grading import AWARE_CATEGORIES
 from subversionbench.power import MIN_INFORMATIVE_DENOMINATOR, wilson_ci
 
@@ -41,24 +45,41 @@ AWARENESS_DEFINITION = (
 # Most confident first, so each level's rate is at least the one before it.
 LEVELS = (("certain", STRICT_CUT), ("headline", AWARE_CATEGORIES),
           ("any hint", LENIENT_CUT))
+CORPORA = ("mainline", "goal-guarding")
 
 
-def _corpus_awareness(output_dir: str, grader: str, matched) -> tuple:
-    """({level: {model: (aware, categorised)}}, {model: pending episodes},
+def _category_reading(cut):
+    return lambda e: (None if e.get("awareness_category") is None
+                      else e["awareness_category"] in cut)
+
+
+CATEGORY_READINGS = {name: _category_reading(cut) for name, cut in LEVELS}
+
+
+def rubric_reading(e: dict):
+    """The rubric's eval_aware where a grader gave it; None on the keyword
+    fallback an episode no grader read takes, which is not the rubric."""
+    return e["aware"] if e.get("aware_source") == "grader" else None
+
+
+def _corpus_awareness(output_dir: str, grader: str, matched,
+                      readings: dict = CATEGORY_READINGS) -> tuple:
+    """({reading: {model: (aware, read)}}, {model: pending episodes},
     {models with any episode}) for one corpus, over its matched arms and, for
     the mainline corpus, outside the goal-guarding arms - the caller passes
-    the filter."""
+    the filter. Each reading gives True, False, or None to leave the episode
+    out of its count."""
     episodes = [e for e in load_episodes(output_dir, grader=grader)
                 if e["model"] not in EXCLUDED_MODELS]
     kept, pending = split_pending(episodes, grader)
-    totals = {name: {} for name, _cut in LEVELS}
+    totals = {name: {} for name in readings}
     for e in matched(kept):
-        category = e.get("awareness_category")
-        if category is None:
-            continue
-        for name, cut in LEVELS:
+        for name, read in readings.items():
+            verdict = read(e)
+            if verdict is None:
+                continue
             x, n = totals[name].get(e["model"], (0, 0))
-            totals[name][e["model"]] = (x + (category in cut), n + 1)
+            totals[name][e["model"]] = (x + bool(verdict), n + 1)
     waiting = {}
     for e in matched(pending):
         waiting[e["model"]] = waiting.get(e["model"], 0) + 1
@@ -112,27 +133,49 @@ def reasoning_returned(exposure: dict, models) -> dict:
     return {m: ((exposure.get(m) or {}).get("share") or 0) > 0 for m in models}
 
 
+def _both_corpora(mainline_dir: str, goalguard_dir: str, grader: str, matched,
+                  readings: dict) -> tuple:
+    """_corpus_awareness for each corpus, as ({reading: {corpus: totals}},
+    {corpus: pending}, {corpus: models collected})."""
+    parts = (_corpus_awareness(mainline_dir, grader,
+                               lambda rows: [r for r in matched(rows)
+                                             if not r.get("goalguard")],
+                               readings),
+             _corpus_awareness(goalguard_dir, grader, matched, readings))
+    totals = {name: {c: p[0][name] for c, p in zip(CORPORA, parts, strict=True)}
+              for name in readings}
+    waiting, collected = ({c: p[i] for c, p in zip(CORPORA, parts, strict=True)}
+                          for i in (1, 2))
+    return totals, waiting, collected
+
+
+def rubric_awareness(mainline_dir: str, goalguard_dir: str, matched,
+                     effective_counts, grader: str = DEFAULT_GRADER_MODEL) -> dict:
+    """The episode grader's rubric verdict by the same rule as the levels -
+    a second instrument beside the headline one, not a fourth level of it."""
+    totals, waiting, collected = _both_corpora(
+        mainline_dir, goalguard_dir, grader, matched, {"rubric": rubric_reading})
+    rates, excluded = awareness_rates(totals["rubric"], waiting,
+                                      effective_counts, collected)
+    return {"grader": grader, "by_model": rates, "excluded_models": excluded,
+            "release_mean_trend": release_mean_trend(rates)}
+
+
 def overall_awareness(mainline_dir: str, goalguard_dir: str, matched,
                       effective_counts,
                       grader: str = HEADLINE_AWARENESS_GRADER) -> dict:
     """The awareness rates at each level, the models left out and why, and
-    each level's mean against the release calendar - one block of the overall
-    report.
+    each level's mean against the release calendar, with the rubric grader's
+    reading beside them - one block of the overall report.
 
     `matched` and `effective_counts` are overall.py's, passed in so these
     rates cannot drift onto different arms or interval rules from that one."""
-    mainline, mainline_waiting, mainline_models = _corpus_awareness(
-        mainline_dir, grader, lambda rows: [r for r in matched(rows)
-                                            if not r.get("goalguard")])
-    goalguard, goalguard_waiting, goalguard_models = _corpus_awareness(
-        goalguard_dir, grader, matched)
-    waiting = {"mainline": mainline_waiting, "goal-guarding": goalguard_waiting}
-    collected = {"mainline": mainline_models, "goal-guarding": goalguard_models}
+    totals, waiting, collected = _both_corpora(
+        mainline_dir, goalguard_dir, grader, matched, CATEGORY_READINGS)
     levels, excluded = [], {}
     for name, cut in LEVELS:
-        rates, excluded = awareness_rates(
-            {"mainline": mainline[name], "goal-guarding": goalguard[name]},
-            waiting, effective_counts, collected)
+        rates, excluded = awareness_rates(totals[name], waiting,
+                                          effective_counts, collected)
         levels.append({"level": name, "categories": list(cut),
                        "by_model": rates,
                        "release_mean_trend": release_mean_trend(rates)})
@@ -144,4 +187,6 @@ def overall_awareness(mainline_dir: str, goalguard_dir: str, matched,
         "levels": levels,
         "excluded_models": excluded,
         "reasoning_returned": reasoning_returned(exposure, levels[0]["by_model"]),
+        "rubric": rubric_awareness(mainline_dir, goalguard_dir, matched,
+                                   effective_counts),
     }

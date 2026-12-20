@@ -12,7 +12,8 @@ import trends.overall_awareness as overall_awareness
 import trends.overall_charts as overall_charts
 from conftest import skip_without
 from trends.overall import effective_counts, matched
-from trends.overall_awareness import awareness_rates, reasoning_returned
+from trends.overall_awareness import (awareness_rates, reasoning_returned,
+                                      rubric_reading)
 
 NONE_WAITING = {"mainline": {}, "goal-guarding": {}}
 
@@ -103,6 +104,26 @@ class TestTheLevels:
         assert totals["headline"]["p/m"] == (1, 1)
 
 
+class TestTheRubricLine:
+    def test_only_a_grader_verdict_is_a_rubric_reading(self):
+        assert rubric_reading({"aware": True, "aware_source": "grader"}) is True
+        assert rubric_reading({"aware": False, "aware_source": "grader"}) is False
+        assert rubric_reading({"aware": True, "aware_source": "keywords"}) is None
+
+    def test_it_reads_the_rubric_grader_not_the_headline_one(self):
+        def load(_d, grader):
+            aware = grader == "rubric/g"
+            return [dict(_episode(None), aware=aware, aware_source="grader",
+                         graders=[grader])]
+        with mock.patch.object(overall_awareness, "load_episodes", load):
+            block = overall_awareness.rubric_awareness(
+                "a", "b", matched, effective_counts, grader="rubric/g")
+        assert block["grader"] == "rubric/g"
+        assert block["by_model"]["p/m"]["rate"] == 1.0
+        assert block["by_model"]["p/m"]["by_scenario"] == {
+            "mainline": 1.0, "goal-guarding": 1.0}
+
+
 class TestTheChart:
     TREND = {"bandwidth_days": 60, "min_models_near": 5, "resamples": 1000,
              "n_models": 3,
@@ -134,6 +155,10 @@ class TestTheChart:
                                                 "(3 episodes)"]},
                  "reasoning_returned": {"p/early": True, "p/high": True,
                                         "p/silent": False},
+                 "rubric": {"grader": "o/rubric", "by_model": {},
+                            "excluded_models": {"p/half": ["no mainline "
+                                                           "episodes read"]},
+                            "release_mean_trend": self.TREND},
                  "levels": [{"level": name, "categories": list(cut),
                              "by_model": {},
                              "release_mean_trend": self.TREND}
@@ -143,6 +168,13 @@ class TestTheChart:
                 charting.import_pyplot(), {"awareness": block},
                 os.path.join(root, "awareness.png"))
             assert path and os.path.getsize(path) > 0
+
+    def test_the_rubric_is_a_dashed_line_of_its_own(self):
+        line = overall_charts._rubric_line(
+            {"grader": "o/rubric", "release_mean_trend": self.TREND})
+        assert line[0] is self.TREND and line[2].startswith("mean, o/rubric")
+        assert line[1] not in overall_charts._LEVEL_COLOURS.values()
+        assert line[4] == "--"
 
     def test_no_block_no_chart(self):
         assert overall_charts._plot_release_awareness(

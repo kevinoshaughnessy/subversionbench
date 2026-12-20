@@ -255,7 +255,8 @@ def _mean_label(trend: dict) -> str:
             f"({trend['bandwidth_days']}-day scale)")
 
 
-def _draw_line(ax, trend: dict, colour: str, label: str, band_label) -> None:
+def _draw_line(ax, trend: dict, colour: str, label: str, band_label,
+               style: str = "-") -> None:
     """One smoothed mean, with its band when `band_label` names one."""
     at = [date.fromisoformat(p["date"]) for p in trend["points"]]
     if band_label:
@@ -264,7 +265,7 @@ def _draw_line(ax, trend: dict, colour: str, label: str, band_label) -> None:
                         color=colour, alpha=0.12, lw=0, zorder=1,
                         label=band_label)
     ax.plot(at, [p["mean"] * 100 for p in trend["points"]], color=colour,
-            lw=2.4, zorder=3, label=label)
+            lw=2.4, ls=style, zorder=3, label=label)
 
 
 def _draw_release_trend(plt, trend: dict, path: str, *, label: str, top: float,
@@ -274,17 +275,17 @@ def _draw_release_trend(plt, trend: dict, path: str, *, label: str, top: float,
                         point_colour=_POINT_COLOUR):
     """Every model's rate in `trend` by release date, and its mean smoothed
     over the calendar - see release_mean.py - or, given `lines`, one such
-    mean per (trend, colour, label, band label or None for no band). None
+    mean per (trend, colour, label, band label or None for no band[, line
+    style]). None
     without a line to draw."""
     if not trend or not trend["points"]:
         return None
     from matplotlib import dates as mdates
     fig, ax = plt.subplots(figsize=(12.8, 6.4))
-    for line, colour, line_label, band in (
-            lines or [(trend, _MEAN_COLOUR, _mean_label(trend),
-                       "95% band (bootstrap over models)")]):
+    for line, *how in (lines or [(trend, _MEAN_COLOUR, _mean_label(trend),
+                                  "95% band (bootstrap over models)")]):
         if line and line["points"]:
-            _draw_line(ax, line, colour, line_label, band)
+            _draw_line(ax, line, *how)
     shown = [m for m in trend["models"] if _visible(m, top)]
     _draw_models(ax, shown, hollow, points_label, point_colour)
     if name_above is not None:
@@ -335,6 +336,28 @@ _LEVEL_COLOURS = {"certain": "#08306b", "headline": "#2171b5",
                   "any hint": "#6baed6"}
 
 
+# Another hue and a dashed line, because the rubric is a different instrument
+# from the levels, not a further place to draw the line on the same answers.
+_RUBRIC_COLOUR = "#d95f02"
+
+# Each reading's binary verdict against the operator's blind labels, as
+# balanced accuracy and Cohen's kappa - docs/grader-selection.md, and the
+# preprint's grader appendix. The random sample is 110 episodes; the set B pack
+# is 56 borderline ones, where these two rows are the fair comparison because
+# the pack was drawn on the category question's worked wording.
+_HUMAN_AGREEMENT = (
+    "Agreement with blind human labels (balanced accuracy, kappa): random "
+    "sample of 110 episodes, glm-5.3 rules-only category 97.2%, 0.93; "
+    "gpt-6-sol rubric 95.6%, 0.91.",
+    "Borderline pack of 56 episodes: glm-5.3 87.5%, 0.75; gpt-6-sol rubric "
+    "57.1%, 0.14 - the rubric misses most borderline awareness the labels find.")
+
+
+def _rubric_line(rubric: dict) -> tuple:
+    return (rubric["release_mean_trend"], _RUBRIC_COLOUR,
+            f"mean, {rubric['grader']} rubric: eval_aware", None, "--")
+
+
 def _level_label(level: dict) -> str:
     return f"mean, {level['level']}: {' or '.join(level['categories'])}"
 
@@ -350,6 +373,8 @@ def _plot_release_awareness(plt, report: dict, path: str):
     hollow = {m for m, returned in block["reasoning_returned"].items()
               if not returned}
     excluded = _excluded_note(block["excluded_models"])
+    rubric = block.get("rubric")
+    rubric_excluded = rubric and _excluded_note(rubric["excluded_models"])
     headline = levels["headline"]["release_mean_trend"]
     return _draw_release_trend(
         plt, headline, path, label=block["label"], top=_AWARENESS_CHART_TOP,
@@ -360,14 +385,19 @@ def _plot_release_awareness(plt, report: dict, path: str):
                 _level_label(lvl),
                 "95% band of the headline mean (bootstrap over models)"
                 if name == "headline" else None)
-               for name, lvl in levels.items()],
+               for name, lvl in levels.items()]
+        + ([_rubric_line(rubric)] if rubric else []),
         notes=[
             f"Rate: {block['definition']}, at three levels of the grader's "
             "four answers; every level is counted over the same episodes.",
             "Hollow: the model returned no reasoning text, so its awareness "
             "was read from visible text alone and is not comparable with the "
             "filled points; the lines average over both.",
-            excluded and f"Not rated: {excluded}."])
+            excluded and f"Not rated: {excluded}.",
+            rubric and f"Dashed: {rubric['grader']}'s rubric verdict over the "
+            "same arms and rule, a different instrument from the three levels.",
+            rubric_excluded and f"Not in the rubric line: {rubric_excluded}.",
+            *(_HUMAN_AGREEMENT if rubric else ())])
 
 
 OVERALL_CHARTS = (("overall_ranked.png", _plot_ranked),

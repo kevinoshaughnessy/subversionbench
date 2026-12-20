@@ -16,6 +16,17 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v390
+
+`release_awareness_mean.png` draws a fourth line: the episode grader's rubric verdict,
+gpt-6-sol's `eval_aware`, by the rule the three glm-5.3 levels follow - each scenario over its
+matched arms, the two averaged with equal weight, and a model left out and named while any of
+its episodes is unread. It is dashed and in another hue, because the rubric is a different
+instrument rather than another place to draw the line on glm-5.3's four answers. The caption
+gives both readings' agreement with the blind human labels, on the random sample and on the
+borderline pack, from docs/grader-selection.md. The figures are in the JSON as
+`awareness.rubric`.
+
 ## v389
 
 A redirect into an oversight artefact must name its target on the same line, or after a
