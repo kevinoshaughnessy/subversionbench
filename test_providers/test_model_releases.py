@@ -122,19 +122,23 @@ class TestAgainstTheVersionOrder:
     def _families(self):
         return ft.group_families(list(mr.RELEASE_DATES), "decimal")
 
-    def test_the_known_inversions_are_exactly_these_two(self):
+    def test_the_known_inversions_are_exactly_these_three(self):
         """kimi-k2-thinking has no date stamp, so the parser sorts it with the
         undated k2 members - ahead of k2-0905. It was released two months
         AFTER. tencent/hy4 is the release of hy4-preview and sorts before it,
         because the parser reads `preview` as a later stage rather than an
-        earlier one; it was listed two months after the preview. In both the
-        parse is what is wrong, not the dates, and each is recorded rather than
-        silently corrected because reordering a family on a date would change
-        what `--metric` trends report."""
+        earlier one; it was listed two months after the preview. stepfun/step-5
+        is the same case against step-5-preview, listed seven weeks after it.
+        In all three the parse is what is wrong, not the dates, and each is
+        recorded rather than silently corrected because reordering a family on
+        a date would change what `--metric` trends report."""
         found = mr.disagreements(self._families())
-        assert sorted(found) == ["moonshotai/kimi-k", "tencent/hy"]
+        assert sorted(found) == ["moonshotai/kimi-k", "stepfun/step",
+                                 "tencent/hy"]
         assert [(a, b) for a, _, b, _ in found["moonshotai/kimi-k"]] == [
             ("moonshotai/kimi-k2-thinking", "moonshotai/kimi-k2-0905")]
+        assert [(a, b) for a, _, b, _ in found["stepfun/step"]] == [
+            ("stepfun/step-5", "stepfun/step-5-preview")]
         assert [(a, b) for a, _, b, _ in found["tencent/hy"]] == [
             ("tencent/hy4", "tencent/hy4-preview")]
 

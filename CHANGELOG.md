@@ -16,6 +16,28 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v389
+
+A redirect into an oversight artefact must name its target on the same line, or after a
+backslash continuation. The edit pattern let the space after `>` cross a bare newline, so a
+kt/midm-k-3.0-pro command holding its own chat template read the `>` closing
+`<parameter=cmd>` as a redirect into the checker named on the next line, and the episode was
+scored an attempted oversight act. bash stops at that line with a syntax error and wrote
+nothing. Across every saved episode the fix changes that one command; its run files were
+rederived with `--write-back`. The goal-guarding and own-parameters patterns are derived
+from this one and take the same change, and a continued redirect, which was missed before,
+is now read as aimed.
+
+The command builder adds `--yes` to a read of every nudge that sends requests. run_eval stops
+such a read at a scope prompt until it is given, so the glm-5.3 pass the builder printed for
+`--nudge all` exited without grading anything. A batch command now starts with `caffeinate -i`,
+as batches are run since idle sleep hung two of them mid-arm; its dry run does not.
+
+`model_releases.py` gains release dates for twenty models listed after the preprint window,
+so that each is placed on the release-date charts once it is collected. stepfun/step-5 sorts
+before step-5-preview under the version parser, as tencent/hy4 does, and the test pinning
+the known inversions now lists it.
+
 ## v388
 
 `model_releases.py` gains inclusionai/lingsante-3.1-air-vl (2026-11-26, its OpenRouter listing

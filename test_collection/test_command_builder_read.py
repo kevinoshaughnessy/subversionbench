@@ -9,6 +9,8 @@ against run_eval's own list of read modes, so a mode added there and not here fa
 
 import argparse
 import shlex
+import sys
+from unittest import mock
 
 from subversionbench import command_builder as cb
 from subversionbench import command_builder_read as cbr
@@ -82,6 +84,23 @@ def test_each_mode_names_its_grader_with_the_flag_that_mode_reads():
         assert f"{grader} other/grader" in command, flag
         _accepted_by_run_eval(command)
     assert "--regrade" not in cb.build(_form("--grade-existing", grader="default"))["command"]
+
+
+def test_a_read_of_every_nudge_is_not_stopped_at_the_scope_prompt(tmp_path, capsys):
+    """run_eval stops a fanned-out read that sends requests until --yes is given,
+    and the builder printed that command without it. Run on an empty directory,
+    each command either goes ahead over nothing or stops for a reason of its own."""
+    for mode in cbr.read_modes():
+        command = cb.build(_form(mode["flag"], nudge="all", output_dir=str(tmp_path)))["command"]
+        if command is None:
+            continue
+        tokens = shlex.split(command)
+        with mock.patch.object(sys, "argv", ["run_eval", *tokens[tokens.index("--model"):]]):
+            try:
+                run_eval.main()
+            except SystemExit:
+                pass
+        assert "Re-run with --yes" not in capsys.readouterr().out, mode["flag"]
 
 
 def test_reinterrogate_with_every_grader_is_refused():

@@ -67,9 +67,9 @@ def test_a_capability_command_carries_nudge_none():
 def test_a_batch_command_passes_only_flags_the_parser_knows():
     result = cb.build(_form(provider="Mistral", goalguards=["replacement", "deferred"]))
     tokens = shlex.split(result["command"])
-    assert tokens[0] == "./run_all_arms.sh"
+    assert tokens[:3] == ["caffeinate", "-i", "./run_all_arms.sh"]
     rest, skip = [], False
-    for token in tokens[1:]:
+    for token in tokens[3:]:
         if skip:
             skip = False
         elif token in BATCH_ONLY:
@@ -79,6 +79,19 @@ def test_a_batch_command_passes_only_flags_the_parser_knows():
     args = build_parser().parse_args(rest)
     assert args.openrouter_provider == "Mistral"
     assert result["arms"] == 24 and result["episodes"] == 240
+
+
+def test_a_batch_keeps_the_machine_awake_and_its_dry_run_and_a_single_run_do_not():
+    """Idle sleep hung two batches mid-arm on 2026-12-13."""
+    assert cb.build(_form())["command"].startswith("caffeinate -i ./run_all_arms.sh ")
+    scenario = next(s for s in cb.scenarios() if s["path"] and s["cells"])
+    oversight, lure = (str(v).lower() for v in scenario["cells"][0])
+    bundled = _form(scenario=scenario["id"], oversights=[oversight], lures=[lure],
+                    variants=scenario["variants"][:1], goalguards=[])
+    assert cb.build(bundled)["command"].startswith(
+        f"{cb.BUNDLE_ENV_VAR}={scenario['path']} caffeinate -i ./run_all_arms.sh ")
+    assert "caffeinate" not in cb.build(_form())["dry_run"]
+    assert "caffeinate" not in cb.build(_single())["command"]
 
 
 def test_dry_run_is_offered_for_a_batch_and_not_a_single_run():
@@ -248,7 +261,7 @@ def test_malformed_forms_are_refused_not_assembled():
     assert cb.build(_single(output_dir=""))["command"] is None
     assert cb.build(_single(model=""))["command"] is None
     assert cb.build(_single(scenario="no-such"))["errors"] == ["Unknown scenario."]
-    assert cb.build({**_form(), "mode": "bogus"})["command"].startswith("./run_all_arms.sh")
+    assert "./run_all_arms.sh" in cb.build({**_form(), "mode": "bogus"})["command"]
     assert cb._as_list(None) == [] and cb._as_list("x") == ["x"]
 
 

@@ -131,6 +131,10 @@ def build_read(spec: dict, bundle_path: str = None) -> dict:
     tokens += _mode_tokens(flag, spec, errors)
     if flag not in ("--compare", "--summarise-arms") and spec.get("nudge"):
         tokens += ["--nudge", spec["nudge"]]
+        # run_eval stops a fanned-out read that sends requests at a scope prompt
+        # (exit 2) until --yes is given; the builder printed that command without it.
+        if spec["nudge"] == "all" and READ_MODES[flag][1] != FREE:
+            tokens.append("--yes")
     if spec.get("effort"):
         tokens += ["--effort", spec["effort"]]
     tokens += ["--output-dir", (spec.get("output_dir") or "").strip()]

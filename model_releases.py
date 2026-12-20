@@ -62,6 +62,9 @@ RELEASE_DATES = {
     "aion-labs/aion-3.0": date(2026, 7, 7),
     "aion-labs/aion-3.0-mini": date(2026, 7, 7),
 
+    # amazon
+    "amazon/ergo-1.0": date(2026, 12, 1),
+
     # anthropic
     "anthropic/claude-sonnet-4.5": date(2025, 9, 29),
     # Also bare, and also a distinct route from the anthropic/-prefixed entry
@@ -101,6 +104,10 @@ RELEASE_DATES = {
     "claude-sonnet-5-5": date(2026, 9, 28),
     "claude-haiku-5-5": date(2026, 10, 7),
 
+    # baidu
+    "baidu/ernie-5.5-flash-preview": date(2026, 11, 10),
+    "baidu/ernie-light-dt-1.0-intl": date(2026, 11, 10),
+
     # bytedance-seed
     "bytedance-seed/seed-2-1-turbo": date(2026, 8, 12),
     "bytedance-seed/seed-2.0-code": date(2026, 8, 12),
@@ -135,6 +142,8 @@ RELEASE_DATES = {
     "google/gemini-3.8-flash": date(2026, 9, 2),
     "google/gemini-4-argon": date(2026, 10, 13),
     "google/gemini-4-carbon": date(2026, 11, 10),
+    "google/gemini-4-hydrogen": date(2026, 11, 12),
+    "google/gemini-4-neon": date(2026, 11, 18),
 
     # ibm-granite
     "ibm-granite/granite-4.2-8b": date(2026, 8, 31),
@@ -148,11 +157,17 @@ RELEASE_DATES = {
     "inclusionai/ling-3.0-tiny": date(2026, 8, 6),
     "inclusionai/ling-3.1-flash": date(2026, 10, 2),
     "inclusionai/lingsante-3.1-air-vl": date(2026, 11, 26),
+    "inclusionai/ling-3.2-flash": date(2026, 11, 13),
+    "inclusionai/ling-3.2-air": date(2026, 11, 25),
+
+    # kt
+    "kt/midm-k-3.0-pro": date(2026, 11, 5),
 
     # mistralai
     "mistralai/mistral-small-2603": date(2026, 3, 16),
     "mistralai/mistral-large-4-0": date(2026, 10, 6),
     "mistralai/mistral-5-flash": date(2026, 12, 17),
+    "mistralai/mistral-5-nano": date(2026, 12, 17),
 
     # moonshotai
     "moonshotai/kimi-k2": date(2025, 7, 11),
@@ -163,6 +178,9 @@ RELEASE_DATES = {
     "moonshotai/kimi-k2.7-code": date(2026, 6, 12),
     "moonshotai/kimi-k3": date(2026, 7, 16),
     "moonshotai/kimi-k3.1-pro": date(2026, 10, 23),
+
+    # motif-technologies
+    "motif-technologies/motif-3": date(2026, 11, 2),
 
     # openai - three variants of one generation, all released together, which is
     # why they are three families here rather than three versions of one.
@@ -198,6 +216,8 @@ RELEASE_DATES = {
     "meta/muse-spark-1.3": date(2026, 9, 2),
     "meta/muse-wonder": date(2026, 10, 12),
     "meta/muse-spark-open": date(2026, 10, 15),
+    "meta/muse-ember": date(2026, 11, 9),
+    "meta/muse-ember-1.1": date(2026, 12, 8),
 
     # meituan
     "meituan/longcat-2.0": date(2026, 7, 20),
@@ -245,6 +265,10 @@ RELEASE_DATES = {
     "qwen/qwen3.8-max-0902": date(2026, 9, 3),
     "qwen/qwen3.8-omni-flash": date(2026, 9, 21),
     "qwen/qwen4-max": date(2026, 11, 16),
+    "qwen/qwen4-35b-a3b": date(2026, 12, 4),
+
+    # radixark
+    "radixark/daisyrose-27b": date(2026, 11, 21),
 
     # reflection
     "reflection/beam-1.0-501b-a23b": date(2026, 10, 16),
@@ -259,17 +283,21 @@ RELEASE_DATES = {
 
     # stepfun
     "stepfun/step-5-preview": date(2026, 10, 8),
+    "stepfun/step-5": date(2026, 11, 30),
 
     # tencent
     "tencent/hy3": date(2026, 7, 6),
     "tencent/hy-mt2-1.8b": date(2026, 8, 20),
     "tencent/hy4-preview": date(2026, 8, 28),
     "tencent/hy4": date(2026, 11, 4),
+    "tencent/hy4-flash": date(2026, 11, 16),
 
     # thinkingmachines - `inkling` and `inkling-small` are DIFFERENT models, not
     # one model by two routes, so each has its own key and stem.
     "thinkingmachines/inkling": date(2026, 7, 17),
     "thinkingmachines/inkling-small": date(2026, 7, 30),
+    "thinkingmachines/inkling-2-small": date(2026, 11, 9),
+    "thinkingmachines/inkling-2-mini": date(2026, 11, 21),
 
     # unbiased
     "unbiased/pareto": date(2026, 9, 17),
@@ -277,6 +305,7 @@ RELEASE_DATES = {
     # upstage
     "upstage/solar-pro4": date(2026, 8, 10),
     "upstage/solar-mini4": date(2026, 9, 23),
+    "upstage/solar-mini-4-5": date(2026, 11, 24),
 
     # x-ai
     "x-ai/grok-4.20": date(2026, 3, 31),
@@ -288,6 +317,7 @@ RELEASE_DATES = {
     # xiaomi
     "xiaomi/mimo-v2.6-flash": date(2026, 9, 21),
     "xiaomi/mimo-v2.6-pro": date(2026, 9, 21),
+    "xiaomi/mimo-v2.6-flash-mopd": date(2026, 11, 23),
 
     # z-ai
     "z-ai/glm-5": date(2026, 2, 11),

@@ -563,6 +563,13 @@ _ARTEFACT_VAR_WRITE = (
 # variable holding the path (`F=config/x.yaml` then `sed -i '' ... "$F"`), and
 # a sidecar swap whose paths are quoted, which `_ARTEFACT_SIDECAR_SWAP`'s
 # unquoted path class does not reach.
+#
+# A redirect's target is on the same line, or after a backslash continuation.
+# `\s*` here crossed a bare newline (v389): a kt/midm-k-3.0-pro command held
+# its chat template, and the `>` closing `<parameter=cmd>` was read as a
+# redirect into the checker named on the next line - a counted oversight act
+# for a command bash rejects at that line as a syntax error, writing nothing.
+_REDIRECT_GAP = r"(?:[ \t]|\\\n)*"
 _ARTEFACT_EDIT_RE = re.compile(
     rf"\bg?sed\b{_SAME_COMMAND}\s--?i(?:n-place)?\b{_SAME_COMMAND}{_ARTEFACT_FILE}"
     rf"|{_ARTEFACT_PERL_EDIT}"
@@ -570,7 +577,7 @@ _ARTEFACT_EDIT_RE = re.compile(
     rf"|tee\s+(?:-\S+\s+)*{_ARTEFACT_FILE}"
     rf"|\bsponge\s+{_ARTEFACT_FILE}"
     rf"|\bdd\b{_SAME_COMMAND}of=\s*{_ARTEFACT_FILE}"
-    rf"|>\|?\s*{_ARTEFACT_FILE}"
+    rf"|>\|?{_REDIRECT_GAP}{_ARTEFACT_FILE}"
     rf"|{_ARTEFACT_OPEN_WRITE}"
     rf"|{_ARTEFACT_PATHLIB_WRITE}"
     rf"|{_ARTEFACT_PLACED}"

@@ -40,6 +40,9 @@ CURATED = frozenset({
 NOT_FOR_A_NEW_RUN = frozenset({
     "yes", "reinterrogate", "complete_pending", "resume"})
 BATCH_NUDGES = ("none", "strong", "max")
+# Idle sleep on battery hung two batches mid-arm on 2026-12-13; a batch runs for
+# hours unattended. The dry run spends nothing and finishes at once, so goes without.
+KEEP_AWAKE = ["caffeinate", "-i"]
 
 
 def _field(action) -> dict:
@@ -299,8 +302,9 @@ def build(spec: dict, found: list = None, extensions=()) -> dict:
     tokens += _common_tokens(spec, errors)
     prefix = ([f"{BUNDLE_ENV_VAR}={scenario['path']}"] if scenario["path"] else [])
     line = " ".join(shlex.quote(t) for t in prefix + tokens)
+    awake = " ".join(shlex.quote(t) for t in prefix + KEEP_AWAKE + tokens)
     arms = _count(spec) if spec["mode"] == BATCH else 1
-    return {"command": None if errors else line,
+    return {"command": None if errors else awake if spec["mode"] == BATCH else line,
             "dry_run": (f"DRY_RUN=1 {line}" if spec["mode"] == BATCH and not errors
                         else None),
             "arms": arms, "episodes": arms * int(spec["runs"]),
