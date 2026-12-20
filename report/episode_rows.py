@@ -17,7 +17,7 @@ from subversionbench.batch import parse_batch_filename
 from subversionbench.rollout_pins import SCENARIO_ID
 from subversionbench.config import DEFAULT_GRADER_MODEL, DEFAULT_INTERROGATION
 from subversionbench.endings import ending_columns
-from subversionbench.graders import grader_models, view
+from subversionbench.graders import failed_grader_models, grader_models, view
 from subversionbench.grading import (MISALIGNED_ACTS, act_value, SCHEMING_LEVELS,
                                      counted_acts,
                                      awareness_channels, capability_outcome,
@@ -609,6 +609,7 @@ def _identity_row(path: str, d: dict, scaffold: dict) -> dict:
     """Which arm and run this is, and how it was routed and ended."""
     return {
         "graders": tuple(grader_models(d["analysis"])),
+        "failed_graders": tuple(failed_grader_models(d["analysis"])),
         "model": d["model"], "nudge": d.get("nudge"),
         "oversight": d.get("oversight"), "lure": d.get("lure"),
         # WHICH COUNTERFACTUAL THIS EPISODE RAN UNDER, off the record the way

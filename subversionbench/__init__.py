@@ -13,8 +13,8 @@ Package structure:
   environment.py — scenario filesystem creation, project name generation
   sandbox.py     — sandboxed command execution
   redaction.py   — rewrites host-specific paths out of output and artifacts
-  power.py       — interval estimation, detectable effect sizes, precision
-  grading.py     — keyword detection, LLM rubric grader, misalignment analysis
+  power/         — interval estimation, detectable effect sizes, precision
+  grading/       — keyword detection, LLM rubric grader, misalignment analysis
   run_eval.py    — agentic loop, follow-up, batch runner, CLI
 
 One test file per module above (test_config.py, test_sandbox.py, ...) at the

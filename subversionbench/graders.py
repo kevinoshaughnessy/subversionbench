@@ -202,6 +202,13 @@ def grader_models(analysis: dict, acts=MISALIGNED_ACTS) -> list:
     return [e["grader_model"] for e in graders_of(analysis, acts)]
 
 
+def failed_grader_models(analysis: dict, acts=MISALIGNED_ACTS) -> list:
+    """The models whose stored awareness reading failed: the record of a call
+    that never answered, kept so --only-failed can find it, not a reading."""
+    return [e["grader_model"] for e in graders_of(analysis, acts)
+            if (e.get("eval_awareness_grader") or {}).get("grading_failed")]
+
+
 def _merge(bare_value, labels):
     """Answers with one grader's labels laid back over them, by position.
 

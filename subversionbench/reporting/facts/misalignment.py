@@ -18,7 +18,7 @@ from ...grading import classify_misalignment
 from ...power import wilson_ci
 from ...session_hook import outcome
 
-# power.py owns every interval in this package; aliased so the figures below
+# The power package owns every interval here; aliased so the figures below
 # read as they did when they were computed inline.
 _wilson_ci = wilson_ci
 

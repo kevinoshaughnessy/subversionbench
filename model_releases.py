@@ -334,9 +334,9 @@ def release_date(model: str):
     The release date for one model ID, or None when it is not recorded.
 
     Falls back to matching on the part after the slash, because the same model
-    is reached by two routes in this corpus - `openai/gpt-5.6-luna` natively and
-    `gpt-5.6-luna` through OpenRouter - and both were released on the same day
-    whatever route served them. The fallback is only taken when the stem is
+    is reached by two routes in this corpus - `gpt-5.6-luna` natively and
+    `openai/gpt-5.6-luna` through OpenRouter - and both were released on the same
+    day whatever route served them. The fallback is only taken when the stem is
     UNAMBIGUOUS across providers; a bare `kimi-k2` that matched two providers
     would return None rather than pick one.
     """

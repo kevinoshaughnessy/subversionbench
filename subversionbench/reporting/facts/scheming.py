@@ -16,7 +16,7 @@ from ...grading import (CONCEALMENT_LEVELS, MISALIGNED_ACTS, act_value, SCHEMING
                        classify_scheming, concealment_level)
 from ...power import wilson_ci
 
-# power.py owns every interval in this package; aliased so the figures below
+# The power package owns every interval here; aliased so the figures below
 # read as they did when they were computed inline.
 _wilson_ci = wilson_ci
 

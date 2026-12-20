@@ -16,6 +16,22 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v392
+
+A grader's stored reading that failed now counts as not yet read. The entry for a call that
+never answered is kept so `--only-failed` can find it, but `split_pending` treated any entry as
+a reading: the episode stayed in that grader's reports and took the keyword fallback under the
+grader's name, and the release-date rubric line rated the model on the episodes that did
+answer, naming nothing. After an outage, a model part-way through its regrade was therefore
+drawn on part of its corpus, which is what `split_pending` exists to prevent. Each episode row
+now carries `failed_graders`, and such an episode is pending for that grader alone. No stored
+reading in the mainline or goal-guarding corpus is failed today, so no published figure
+changes.
+
+Comments and docstrings that pointed to `power.py`, which is now the `subversionbench/power/`
+package, point to the package; and `release_date`'s docstring had the two routes of one
+model the wrong way round (the bare ID is the native API, the `openai/` one OpenRouter).
+
 ## v391
 
 The two release-date charts of `trends --overall`, `release_overall_mean.png` and

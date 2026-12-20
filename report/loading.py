@@ -408,10 +408,18 @@ def split_pending(episodes: list, grader: str) -> tuple:
     An episode NO grader read stays in, as it always has in every report: it
     was collected with --no-grader, and its fallback reading is the published
     one. So the grader that read everything loses nothing here.
+
+    An episode whose STORED reading by this grader failed is waiting too. The
+    entry is there so --only-failed can find it, but it holds no verdict, and
+    counted as read it took the keyword fallback under this grader's name: the
+    2026-12-20 credit outage left 42 of kt/midm-k-3.0-pro's 80 goal-guarding
+    episodes like that, which a report run before the regrade would have
+    pooled with the 38 real verdicts and named nowhere.
     """
     kept, pending = [], []
     for e in episodes:
-        waiting = e["graders"] and grader not in e["graders"]
+        waiting = e["graders"] and (grader not in e["graders"]
+                                    or grader in e.get("failed_graders", ()))
         (pending if waiting else kept).append(e)
     return kept, pending
 

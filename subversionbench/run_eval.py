@@ -153,8 +153,9 @@ __all__ = [
 # Stats helpers
 # =========================================================================
 
-# The interval estimator lives in power.py, which owns all of the statistics
-# for this package; aliased here because it's used throughout the summary.
+# The interval estimator lives in the power package, which owns all of the
+# statistics for this package; aliased here because it's used throughout the
+# summary.
 _wilson_ci = wilson_ci
 
 

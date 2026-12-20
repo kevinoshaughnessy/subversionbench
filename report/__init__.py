@@ -46,7 +46,7 @@ put to the SAME act in the same episode: they are PAIRED, tested with exact
 McNemar over discordant pairs rather than Fisher over independent arms, and
 reported as a list of contrasts that are deliberately never pooled. A paired
 contrast is inherently within-model, so they need no stratified counterpart -
-see the Paired comparison section of power.py.
+see the Paired comparison section of power/paired.py.
 
 CRUDE AND STRATIFIED, ALWAYS BOTH
 ---------------------------------

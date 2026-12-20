@@ -124,6 +124,22 @@ class TestTheRubricLine:
             "mainline": 1.0, "goal-guarding": 1.0}
 
 
+    def test_a_model_whose_rubric_failed_is_named_not_rated(self):
+        def load(_d, grader):
+            graded = dict(_episode(None), aware=True, aware_source="grader",
+                          graders=[grader], failed_graders=[])
+            failed = dict(graded, aware=False, aware_source="keywords",
+                          failed_graders=[grader])
+            return [graded, failed, failed]
+        with mock.patch.object(overall_awareness, "load_episodes", load):
+            block = overall_awareness.rubric_awareness(
+                "a", "b", matched, effective_counts, grader="rubric/g")
+        assert "p/m" not in block["by_model"]
+        assert block["excluded_models"]["p/m"] == [
+            "mainline reading pending (2 episodes)",
+            "goal-guarding reading pending (2 episodes)"]
+
+
 class TestTheChart:
     TREND = {"bandwidth_days": 60, "min_models_near": 5, "resamples": 1000,
              "n_models": 3,

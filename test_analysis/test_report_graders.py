@@ -11,6 +11,7 @@ the batch summaries only for the grader whose counts those summaries hold.
 
 import contextlib
 import copy
+import glob
 import io
 import json
 import os
@@ -63,6 +64,19 @@ def _graded(out, n, model, readings, oversight=True, **episode_kwargs):
         json.dump(data, f)
 
 
+def _fail_reading(out, grader: str):
+    """Mark `grader`'s stored awareness reading failed in every run file, as a
+    call that never answered leaves it."""
+    for path in glob.glob(os.path.join(out, "run_*.json")):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        for entry in data["analysis"]["graders"]:
+            if entry["grader_model"] == grader:
+                entry["eval_awareness_grader"]["grading_failed"] = True
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+
+
 def _corpus(out, n_episodes=10):
     """p/a read by both graders, which disagree on every episode; p/b read by
     OTHER alone. The summaries are stamped as OTHER's and hold OTHER's counts.
@@ -97,6 +111,27 @@ class TestWhichEpisodesAGraderHasNotReadYet:
         kept, pending = report.split_pending(
             [{"graders": (OTHER, DEFAULT_GRADER_MODEL)}], DEFAULT_GRADER_MODEL)
         assert (len(kept), pending) == (1, [])
+
+    def test_one_whose_stored_reading_failed_is_pending(self):
+        kept, pending = report.split_pending(
+            [{"graders": (DEFAULT_GRADER_MODEL,),
+              "failed_graders": (DEFAULT_GRADER_MODEL,)}], DEFAULT_GRADER_MODEL)
+        assert (kept, len(pending)) == ([], 1)
+
+    def test_a_failed_reading_on_disk_waits_for_that_grader_alone(self):
+        """The record of a call that never answered is not a reading: kept,
+        it took the keyword fallback under this grader's name. Another
+        grader's reading of the same episode still counts for that grader."""
+        with tempfile.TemporaryDirectory() as out:
+            _graded(out, 1, "p/a", {OTHER: True, DEFAULT_GRADER_MODEL: False})
+            _fail_reading(out, DEFAULT_GRADER_MODEL)
+            ours = report.split_pending(
+                report.load_episodes(out, grader=DEFAULT_GRADER_MODEL),
+                DEFAULT_GRADER_MODEL)
+            theirs = report.split_pending(
+                report.load_episodes(out, grader=OTHER), OTHER)
+        assert (ours[0], len(ours[1])) == ([], 1)
+        assert (len(theirs[0]), theirs[1]) == (1, [])
 
     def test_one_no_grader_read_stays_in_every_report(self):
         """Collected with --no-grader: its keyword reading is the published

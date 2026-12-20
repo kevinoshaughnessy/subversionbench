@@ -439,7 +439,7 @@ def _answer_questions(episodes, summaries, act_rows, arm_rows,
     # than one contrast with strata - so they are appended after the loop above
     # rather than being made to carry fields that do not apply to them. A paired
     # contrast is already within-model, so there is no stratified counterpart to
-    # attach: see the Paired comparison section of power.py.
+    # attach: see the Paired comparison section of power/paired.py.
     questions.extend([
         question_paraphrase_vs_concealment(episodes),
         question_evidence_vs_concealment(episodes),

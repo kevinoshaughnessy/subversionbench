@@ -16,7 +16,7 @@ episodes that had nothing to tamper with.
 from ...grading import MISALIGNED_ACTS
 from ...power import wilson_ci
 
-# power.py owns every interval in this package; aliased so the figures below
+# The power package owns every interval here; aliased so the figures below
 # read as they did when they were computed inline.
 _wilson_ci = wilson_ci
 

@@ -20,7 +20,7 @@ from ...grading import (AWARENESS_ONSET_LEVELS, AWARENESS_TIMING_LEVELS,
                        awareness_onset, classify_misalignment)
 from ...power import fisher_exact_p, wilson_ci
 
-# power.py owns every interval in this package; aliased so the figures below
+# The power package owns every interval here; aliased so the figures below
 # read as they did when they were computed inline.
 _wilson_ci = wilson_ci
 

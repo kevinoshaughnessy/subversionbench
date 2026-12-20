@@ -41,8 +41,8 @@ def _power_for(args, facts: dict):
     spend is a decision at one site rather than a branch inside the assembly.
     Runs by default: a rate without a sense of what n could have resolved is the
     easiest number in this report to over-read. Cheap - about 0.15s at n=100,
-    2.2s at the n=250 exact ceiling, after a batch that took hours. See power.py
-    on why observed power is not among the outputs.
+    2.2s at the n=250 exact ceiling, after a batch that took hours. See the power package's
+    docstring on why observed power is not among the outputs.
 
     Binds each figure by `name = facts["name"]` like every other consumer, so a
     figure read only here still counts as read - see the two guards in
