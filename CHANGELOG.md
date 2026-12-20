@@ -16,6 +16,13 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v391
+
+The two release-date charts of `trends --overall`, `release_overall_mean.png` and
+`release_awareness_mean.png`, mark and name every month on the date axis. The automatic
+locator named every other month, which left a reader counting the gaps; the window starts in
+October 2025, so a month each fits.
+
 ## v390
 
 `release_awareness_mean.png` draws a fourth line: the episode grader's rubric verdict,

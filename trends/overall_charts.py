@@ -290,7 +290,10 @@ def _draw_release_trend(plt, trend: dict, path: str, *, label: str, top: float,
     _draw_models(ax, shown, hollow, points_label, point_colour)
     if name_above is not None:
         _name_models(ax, shown, name_above)
-    locator = mdates.AutoDateLocator(minticks=4, maxticks=9)
+    # Every month named: the window is fixed to start in October 2025, so the
+    # span is a year or so and a month each fits, where the automatic locator
+    # labelled every other month and left a reader counting the gaps.
+    locator = mdates.MonthLocator()
     ax.xaxis.set_major_locator(locator)
     ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
     last = max(date.fromisoformat(m["released"]) for m in trend["models"])

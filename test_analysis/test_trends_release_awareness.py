@@ -169,6 +169,27 @@ class TestTheChart:
                 os.path.join(root, "awareness.png"))
             assert path and os.path.getsize(path) > 0
 
+    def test_every_month_on_the_axis_is_marked(self):
+        skip_without("matplotlib")
+        from datetime import date
+
+        from matplotlib import dates as mdates
+
+        from subversionbench import charting
+        drawn = {}
+        with mock.patch.object(overall_charts.charting, "save",
+                               lambda _p, fig, path, _dpi: drawn.update(fig=fig) or path):
+            overall_charts._draw_release_trend(
+                charting.import_pyplot(), self.TREND, "unused.png",
+                label="rate", top=100.0, title_note="")
+        ticks = [mdates.num2date(t).date()
+                 for t in drawn["fig"].axes[0].get_xticks()]
+        months = [(t.year, t.month) for t in ticks]
+        assert months[0] == (2025, 10) and all(t.day == 1 for t in ticks)
+        assert len(months) == len(set(months)) == (
+            (ticks[-1].year - 2025) * 12 + ticks[-1].month - 10 + 1)
+        assert ticks[-1] <= date(2026, 7, 13)
+
     def test_the_rubric_is_a_dashed_line_of_its_own(self):
         line = overall_charts._rubric_line(
             {"grader": "o/rubric", "release_mean_trend": self.TREND})
