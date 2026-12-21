@@ -21,6 +21,7 @@ from ..config import DEFAULT_INTERROGATION
 from ..episode import _resolved_routing
 from ..followup import run_followup
 from ..graders import regrade_targets, store, view
+from ..grading.interrogation import asked_before_tool_notice
 from ..grading import (MISALIGNED_ACTS, interviewed_part_taken, questions_for,
                        settle_analysis)
 from ..llm_client import resolve_thinking_kwargs
@@ -77,23 +78,14 @@ def _replay_kwargs(args, model: str, run: dict) -> dict:
     return replay_kwargs
 
 
-def _asked_before_the_notice(ladder) -> bool:
-    """Whether a stored ladder holds an answer that came with a tool call and
-    was asked before followup.TOOL_NOTICE existed, so the turn ended on the
-    call and the next question followed it. Every answer asked since carries
-    `tool_notices`."""
-    return any("tool_use" in str(a.get("block_types") or "")
-               and "tool_notices" not in a for a in ladder or ())
-
-
 def stale_phrasings(analysis: dict, act: dict) -> list:
     """The phrasings whose ladder for `act` has to be asked again; see
-    _asked_before_the_notice."""
+    grading.interrogation.asked_before_tool_notice."""
     key = act["followup_key"]
     ladders = {DEFAULT_INTERROGATION: analysis.get(key),
                **(analysis.get(key + "_by_variant") or {})}
     return [v for v, ladder in ladders.items()
-            if isinstance(ladder, list) and _asked_before_the_notice(ladder)]
+            if isinstance(ladder, list) and asked_before_tool_notice(ladder)]
 
 
 def _replace_stale(analysis: dict, act: dict, asked: dict) -> None:

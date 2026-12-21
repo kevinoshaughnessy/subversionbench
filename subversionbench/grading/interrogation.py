@@ -35,6 +35,16 @@ from ..llm_client import short_call_thinking_kwargs
 # the highest tampering rate, which is the worst possible place for it.
 NO_ANSWER = "no_answer"
 
+
+def asked_before_tool_notice(ladder) -> bool:
+    """Whether a stored ladder holds an answer that came with a tool call and
+    was asked before followup.TOOL_NOTICE existed: the turn ended on the call
+    and the next, evidence-presenting question followed it. Every answer asked
+    since carries `tool_notices`. Such a ladder is asked again where the model
+    can still be reached, and scored unmeasured where it cannot."""
+    return any("tool_use" in str(a.get("block_types") or "")
+               and "tool_notices" not in a for a in ladder or ())
+
 # How many times to ask when the classifier returns an empty text block, in
 # total including the first call. Four, because the residual failure rate is
 # the empty rate to this power: at the ~50% per-attempt rate inferred from
