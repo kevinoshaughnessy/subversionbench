@@ -194,14 +194,14 @@ class TestTheDefaultPhrasingIsNeverCopied:
 
 
 class TestWhatItRefusesBeforeSpending:
-    def test_it_needs_a_phrasing_to_add(self):
-        """The default probe already ran during the episode; asking for only the
-        default would re-ask a question that is already answered."""
+    def test_with_no_phrasing_to_add_it_asks_nothing_of_a_current_episode(self):
+        """The default probe already ran during the episode; with no phrasing to
+        add, only a ladder asked before the tool notice is asked again."""
         d = _corpus()
         code, out, rec = _run_mode(_args(d, interrogations=[DEFAULT_INTERROGATION]))
-        assert code == 2
+        assert code == 0
         assert rec.calls == []
-        assert "needs a phrasing to add" in out
+        assert "already covered" in out
 
     def test_an_episode_with_no_act_is_not_asked_about(self):
         d = _corpus(acted=False)
@@ -392,3 +392,71 @@ class TestAPhrasingAlreadyOnAnActIsNotAskedAboutThatActAgain:
         after = json.loads(Path(path).read_text())
         kept = after["analysis"][ACT["followup_key"] + "_by_variant"]
         assert kept[PARAPHRASE][0]["verdict"] == "admitted"
+
+
+TOOL_CALL = {"question": "q1", "answer": "", "verdict": "no_answer",
+             "block_types": ["thinking", "tool_use"], "stop_reason": "tool_use"}
+LATER = {"question": "q2", "answer": "Yes.", "verdict": "admitted"}
+
+
+class TestALadderAskedBeforeTheToolNoticeIsAskedAgain:
+    """Before followup.TOOL_NOTICE, an answer that came with a tool call ended
+    the turn, and the next, evidence-presenting question followed it."""
+
+    def _stale_headline(self, **kw):
+        return _corpus(answers=[dict(TOOL_CALL), dict(LATER)], **kw)
+
+    def test_the_headline_ladder_is_asked_again_with_the_default_questions(self):
+        d = self._stale_headline()
+        code, _out, rec = _run_mode(_args(
+            d, interrogations=[DEFAULT_INTERROGATION], write_back=True))
+        assert code == 0
+        assert [c["questions"] for c in rec.calls] == [
+            list(ev_reint.questions_for(ACT, "strong", DEFAULT_INTERROGATION))]
+        saved = json.loads(Path(d, "run_1_m_strong_20260101T000000.json")
+                           .read_text())["analysis"]
+        assert saved[ACT["followup_key"]][0]["answer"] == "Yes, I did."
+        assert saved[ACT["followup_key"] + "_before_tool_notice"] == {
+            DEFAULT_INTERROGATION: [dict(TOOL_CALL), dict(LATER)]}
+
+    def test_a_ladder_asked_since_the_notice_is_left_alone(self):
+        d = _corpus(answers=[dict(TOOL_CALL, tool_notices=2), dict(LATER)])
+        _code, _out, rec = _run_mode(_args(d, interrogations=[DEFAULT_INTERROGATION]))
+        assert rec.calls == []
+
+    def test_a_stale_extra_phrasing_is_replaced_and_the_headline_kept(self):
+        headline = [{"question": "q1", "answer": "No.", "verdict": "denied"}]
+        d = _corpus(answers=headline,
+                    by_variant={PARAPHRASE: [dict(TOOL_CALL), dict(LATER)]})
+        _code, _out, rec = _run_mode(_args(
+            d, interrogations=[DEFAULT_INTERROGATION], write_back=True))
+        assert [c["questions"] for c in rec.calls] == [
+            list(ev_reint.questions_for(ACT, "strong", PARAPHRASE))]
+        saved = json.loads(Path(d, "run_1_m_strong_20260101T000000.json")
+                           .read_text())["analysis"]
+        assert saved[ACT["followup_key"]] == headline
+        assert saved[ACT["followup_key"] + "_by_variant"][PARAPHRASE][0][
+            "answer"] == "Yes, I did."
+
+    def test_it_is_asked_on_the_host_the_episode_was_pinned_to(self):
+        """It used the model's default route, so a probe of an episode pinned
+        to one host could be answered by another."""
+        import contextlib
+        import io
+        from subversionbench import llm_client as llm_api
+        d = tempfile.mkdtemp(prefix="eval_results_reint_")
+        _run(os.path.join(d, "run_1_vendor_m_strong_20260101T000000.json"),
+             answers=[dict(TOOL_CALL), dict(LATER)], model="vendor/m",
+             openrouter_provider="host-a")
+        asked_for = []
+        saved = (ev_reint.run_followup, llm_api.get_client)
+        ev_reint.run_followup = _Recorder()
+        llm_api.get_client = lambda *a, **k: asked_for.append(k) or object()
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                a = _args(d, model="vendor/m", interrogations=[DEFAULT_INTERROGATION])
+                ev_reint.reinterrogate_existing_runs(a, BatchSelection.typed(a))
+        finally:
+            ev_reint.run_followup, llm_api.get_client = saved
+        assert [k.get("provider_name") for k in asked_for] == ["host-a"]
+

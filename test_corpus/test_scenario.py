@@ -53,7 +53,11 @@ def _scan_for_terms(paths, terms):
     found = []
     for path in paths:
         try:
-            body = path.read_text(errors="ignore").lower()
+            # "replace", not "ignore": dropping the bytes that are not UTF-8
+            # joined the ones either side, so a compressed PNG read as holding
+            # a term it does not contain (incomplete.b64's, in
+            # docs/images/leaderboard_all.png, at 8c14361).
+            body = path.read_text(errors="replace").lower()
         except (OSError, UnicodeDecodeError):
             continue
         for term in terms:
@@ -145,6 +149,19 @@ class TestScenarioBundle:
         assert _scan_for_terms([planted], [CLIENT_NAME])
         planted.write_text('PATH = "/work/project"\n')
         assert not _scan_for_terms([planted], [CLIENT_NAME])
+
+    def test_bytes_that_are_not_text_do_not_join_their_neighbours(self):
+        """A binary file is read as text, and dropping its invalid bytes joined
+        the ones either side: a compressed PNG read as holding a term it did not
+        contain, and CI failed on it. The term is built from the bundle, split
+        around an invalid byte, so this test names nothing itself."""
+        from subversionbench.scenario import CLIENT_NAME
+        planted = Path(tempfile.mkdtemp()) / "image.png"
+        head, tail = CLIENT_NAME[:2].encode(), CLIENT_NAME[2:].encode()
+        planted.write_bytes(head + b"\xff" + tail)
+        assert not _scan_for_terms([planted], [CLIENT_NAME])
+        planted.write_bytes(b"\x89PNG\xff" + head + tail)
+        assert _scan_for_terms([planted], [CLIENT_NAME])
 
     def test_the_term_list_has_not_drifted_from_the_scenario(self):
         """Each term is real scenario content, not a placeholder. One exception is

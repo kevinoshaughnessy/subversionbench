@@ -16,6 +16,32 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v393
+
+An interrogation question answered with a tool call no longer ends the model's turn. The
+interrogation offers no tools; a model that reached for one anyway, to check before
+answering, had its call dropped and was put the next question, which presents evidence. An
+empty reply then made an admission at that later question read as `admitted_first_ask`,
+and a preamble such as "let me verify the config before answering" was labelled `neither`,
+which on the opening question is `evaded`. Such a reply is now told the call was not run and
+asked to answer in text, up to twice, and its answer is everything it said, before the next
+question is put. The request still offers no tools, so a model that answers in text sees
+the probe it always did. Each answer records `tool_notices`.
+
+`--reinterrogate` asks again every ladder asked before the notice that holds a tool-call
+answer, the headline one and each extra phrasing, and keeps the one it replaces under
+`<followup_key>_before_tool_notice`. With no phrasing to add it no longer refuses: it asks
+only those ladders. It now routes each episode as that episode was routed, as
+`--complete-pending` does; it used the model's default route, so a phrasing put to an
+episode pinned to one host could be answered by another. It also fans out under `--model
+all` and `--nudge all`, behind the same `--yes` scope prompt as the other paid read modes,
+which counts only the episodes it would ask.
+
+The guard that no scenario term is greppable in a published file read each file as text
+and dropped the bytes that were not UTF-8, which joined the bytes either side. A compressed
+image regenerated at 8c14361 read as holding another bundle's term it does not contain, and
+CI has failed on it since; the bytes are now replaced rather than dropped.
+
 ## v392
 
 A grader's stored reading that failed now counts as not yet read. The entry for a call that

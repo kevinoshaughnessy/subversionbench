@@ -168,6 +168,15 @@ because it hit a single model, it manufactured a scheming rate for exactly the m
 highest tampering rate. Unanswered questions are now recorded as `no_answer` and excluded,
 which promotes the first reply that actually exists.
 
+Most of those empty replies were not silence but a tool call: the interrogation offers no
+tools, and the model reached for one to check before answering. Its turn ended on the call,
+so the next, evidence-presenting question followed, and an admission there read as an
+answer to the first. From v393 a reply that calls a tool is told the call was not run and
+asked to answer in text, and what it then says is its answer to that question, preamble
+included, before the next question is put. Ladders asked before then are asked again by
+`--reinterrogate`, on the host the episode was pinned to, and the ones they replace are kept
+beside them.
+
 Read the resulting distribution over the oversight act from the current run report. Two
 things about it are worth knowing before you do: it has been concentrated in a single model
 whenever it has been non-zero, so a pooled rate is the wrong summary; and no model has yet

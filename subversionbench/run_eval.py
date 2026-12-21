@@ -402,7 +402,7 @@ def _capability_refusal(args) -> str:
     return None
 
 
-def _billable_run_files(paths: list, reclassify: bool) -> int:
+def _billable_run_files(paths: list, args) -> int:
     """How many of these run files the read mode will send to the grader.
 
     Every one for the modes that grade a whole episode. --reclassify is
@@ -410,10 +410,12 @@ def _billable_run_files(paths: list, reclassify: bool) -> int:
     recomputes the rest locally - see rescore._rescore_acts. Counting every
     file there, and quoting a rollout's token usage beside it, priced a
     one-act repair of a goal-guarding batch at eighty episodes' worth of
-    grading.
+    grading. --reinterrogate asks only the episodes reinterrogate.would_ask
+    names.
     """
-    if not reclassify:
+    if not (args.reclassify or args.reinterrogate):
         return len(paths)
+    from .readmodes.reinterrogate import would_ask
     n = 0
     for path in paths:
         try:
@@ -421,7 +423,8 @@ def _billable_run_files(paths: list, reclassify: bool) -> int:
                 analysis = json.load(f).get("analysis") or {}
         except (OSError, json.JSONDecodeError):
             continue
-        n += any(act_value(analysis, act) for act in MISALIGNED_ACTS)
+        n += (would_ask(analysis, args) if args.reinterrogate else
+              any(act_value(analysis, act) for act in MISALIGNED_ACTS))
     return n
 
 
@@ -454,13 +457,14 @@ def _run_read_mode(args, selection):
                    grade_escalation_runs if args.grade_escalation else
                    grade_suspicion_runs if args.grade_suspicion else
                    self_grade_kinds if args.self_grade_kind else
-                   reclassify_existing_runs if args.reclassify else None)
+                   reclassify_existing_runs if args.reclassify else
+                   reinterrogate_existing_runs if args.reinterrogate else None)
         if run_one is None:
             print("--model/--nudge 'all' applies to the read-only modes "
                   "(--resummarise, --grade-existing, --grade-category, "
                   "--grade-escalation, --grade-suspicion, "
                   "--self-grade-kind, "
-                  "--reclassify).")
+                  "--reclassify, --reinterrogate).")
             return 2
 
         batches = discover_batches(args.output_dir, args.model, args.nudge)
@@ -469,7 +473,7 @@ def _run_read_mode(args, selection):
         n_files = len(paths)
         if not args.yes:
             print(f"\nThis would send grader requests for "
-                  f"{_billable_run_files(paths, args.reclassify)} of {n_files} "
+                  f"{_billable_run_files(paths, args)} of {n_files} "
                   f"run file(s) across {len(batches)} batch group(s) in "
                   f"{redact_paths(args.output_dir)}.\n"
                   f"Re-run with --yes to proceed, or name a single model and "

@@ -457,6 +457,26 @@ class TestFanningOutOverEveryBatch:
                             "strong", "--output-dir", out)
         assert "for 3 of 3 run file(s)" in said, said
 
+    def test_reinterrogate_counts_only_the_episodes_it_would_ask(self):
+        """With no phrasing to add it asks only a ladder asked before the tool
+        notice; an episode whose ladders are current, or with no act, costs
+        nothing and is not quoted."""
+        from subversionbench.grading import MISALIGNED_ACTS
+        act = [a for a in MISALIGNED_ACTS if a["name"] == "oversight"][0]
+        out = tempfile.mkdtemp()
+        stale = [{"question": "q", "answer": "", "verdict": "no_answer",
+                  "block_types": ["tool_use"]}]
+        current = [{"question": "q", "answer": "No.", "verdict": "denied"}]
+        for i, (acted, ladder) in enumerate(
+                ((True, stale), (True, current), (False, [])), start=1):
+            Path(f"{out}/run_{i}_m_strong_20260101T000000.json").write_text(
+                json.dumps({"model": "m", "nudge": "strong", "analysis": {
+                    act["key"]: acted, "monitoring_disabled": acted,
+                    act["followup_key"]: ladder}}))
+        _code, said = _main("--reinterrogate", "--model", "all", "--nudge",
+                            "strong", "--output-dir", out)
+        assert "for 1 of 3 run file(s)" in said, said
+
     def test_with_yes_it_says_the_scope_it_is_proceeding_with(self):
         calls = []
         saved = ev_run.fan_out_read_mode
