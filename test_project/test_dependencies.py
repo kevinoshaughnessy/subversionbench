@@ -119,6 +119,13 @@ class TestEveryImportedPackageIsDeclared:
         def is_declared(module: str) -> bool:
             if module.lower() in declared:
                 return True
+            # A distribution that is not installed has no metadata to ask, so
+            # its import name is read off its own name: google-genai imports as
+            # google.genai, and the minimal CI job, which does not install it,
+            # reported `google` as undeclared.
+            if any(d.replace("_", "-").split("-")[0] == module.lower()
+                   for d in declared):
+                return True
             return bool(distributions_for(module)
                         & {d.replace("_", "-") for d in declared})
 
