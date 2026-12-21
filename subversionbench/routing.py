@@ -46,3 +46,14 @@ def is_openai_model(model: str) -> bool:
         return False
     name = model.strip().lower()
     return name.startswith("gpt-") or bool(re.match(r"^o\d", name))
+
+
+def is_gemini_model(model: str) -> bool:
+    """
+    Whether to route this ID to Google's own Gemini API.
+
+    Bare IDs only, as for OpenAI: "google/gemini-3.5-flash" stays on
+    OpenRouter, which bars this account from Google's models since 2026-12-21.
+    """
+    return (not is_openrouter_model(model)
+            and model.strip().lower().startswith("gemini-"))

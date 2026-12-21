@@ -16,6 +16,22 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v395
+
+A bare `gemini-*` ID now reaches the model through Google's own Gemini API, with
+`GEMINI_API_KEY`, the way a bare `gpt-*` ID reaches OpenAI's. OpenRouter bars this account
+from Google's models, so the `google/...` route is closed; the two are different rollout
+paths, as `openai/...` and the bare OpenAI ID are. `gemini_client.py` translates to and from
+Anthropic-shaped blocks like the other adapters, and carries the two things this route needs
+that the others do not: each thought signature goes back on the part it came on, kept on the
+block as base64 so a saved conversation replays it, and a function call the API returns
+without an id is matched to its result by a local one. Thought summaries are always asked
+for; `--effort` is sent as `thinking_level` only when typed, and a grader's short call is
+asked for the low level, as on the other routes. The `gemini` extra installs `google-genai`
+3.7 or later below 4. Google's wording for a rejected key and a spent quota is recognised by
+the auth and quota checks, and the CI guard against a named credential now reads every
+route's key from the table the routes use.
+
 ## v394
 
 A ladder asked before the tool notice that holds a tool-call answer now has no concealment

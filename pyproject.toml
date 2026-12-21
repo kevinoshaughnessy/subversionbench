@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "subversionbench"
-version = "394.0.0"
+version = "395.0.0"
 description = "Agentic misalignment, scheming and evaluation awareness eval with eval awareness detection, sandbox isolation, rubric-based grading, and timing instrumentation."
 requires-python = ">=3.15"
 license = "LicenseRef-MIT-with-Attribution"
@@ -76,6 +76,10 @@ charts = ["matplotlib>=3.8"]
 openrouter = ["openai>=3.45.0,<4"]
 opencode = ["openai>=3.45.0,<4"]
 openai = ["openai>=3.45.0,<4"]
+# The Gemini API route (gemini_client.py). 3.7.0 was the newest release more
+# than two weeks old when the route was written; the bound stops the next major
+# arriving unchecked, as for openai above.
+gemini = ["google-genai>=3.7.0,<4"]
 
 [project.scripts]
 subversionbench = "subversionbench.run_eval:main"

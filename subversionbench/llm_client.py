@@ -13,6 +13,7 @@ module with a single reason to change:
     opencode_client.py    OpenCode Zen adapter - an alternate gateway for the
                           same "provider/model" ids, opted into per run
     openai_client.py      OpenAI Responses adapter
+    gemini_client.py      Google Gemini API adapter
 
 The names re-exported below are this package's client-facing API, kept here so
 that callers - and the tests that patch `llm_client.get_client` - have one
@@ -23,6 +24,7 @@ routes is deliberate:
 
   provider/model  -> OpenRouter (or OpenCode, see below) ("openai/gpt-5.4", "x-ai/grok-4.5")
   gpt-* / o<n>    -> OpenAI Responses    ("gpt-5.4", "o3-mini")
+  gemini-*        -> Google Gemini API   ("gemini-3.5-flash")
   anything else   -> native Anthropic    ("claude-opus-5")
 
 The same OpenAI model is reachable on two of those, and the choice changes what
@@ -45,6 +47,8 @@ SETUP:
   export OPENROUTER_API_KEY="..."        # provider/model IDs
   export OPENCODE_API_KEY="..."          # provider/model IDs, with --use-opencode
   export OPENAI_API_KEY="..."            # bare gpt-* / o<n> IDs
+  pip install google-genai               # for the Gemini route
+  export GEMINI_API_KEY="..."            # bare gemini-* IDs
 """
 
 import os
@@ -53,6 +57,7 @@ from .api_errors import (api_error_message, is_auth_error,
                          is_usage_limit_error, usage_limit_reset,
                          warn_usage_limit_once)
 from .blocks import _Block, _Response, _block_attr, _block_type, _reasoning_usage
+from .gemini_client import GeminiClient
 from .opencode_client import OpenCodeClient
 from .openai_client import (
     OpenAIClient,
@@ -72,7 +77,7 @@ from .reasoning import (
     short_call_thinking_kwargs,
     thinking_surface,
 )
-from .routing import is_openai_model, is_openrouter_model
+from .routing import is_gemini_model, is_openai_model, is_openrouter_model
 from .tool_parsing import (
     _BRACKET_TOOL_CALL_RE,
     _RAW_TOOL_CALL_START,
@@ -87,6 +92,7 @@ __all__ = [
     "ANTHROPIC_MODEL_TURN_TIMEOUT_S",
     "is_openrouter_model",
     "is_openai_model",
+    "is_gemini_model",
     "is_known_anthropic_model",
     "is_auth_error",
     "is_usage_limit_error",
@@ -104,6 +110,7 @@ __all__ = [
     "OpenRouterClient",
     "OpenCodeClient",
     "OpenAIClient",
+    "GeminiClient",
 ]
 
 
@@ -112,6 +119,7 @@ __all__ = [
 _CREDENTIAL_ENV = {"openrouter": "OPENROUTER_API_KEY",
                    "opencode": "OPENCODE_API_KEY",
                    "openai": "OPENAI_API_KEY",
+                   "gemini": "GEMINI_API_KEY",
                    "anthropic": "ANTHROPIC_API_KEY"}
 
 
@@ -129,6 +137,8 @@ def credential_env_var(model: str, use_opencode: bool = False) -> str:
         return _CREDENTIAL_ENV["opencode" if use_opencode else "openrouter"]
     if is_openai_model(model):
         return _CREDENTIAL_ENV["openai"]
+    if is_gemini_model(model):
+        return _CREDENTIAL_ENV["gemini"]
     return _CREDENTIAL_ENV["anthropic"]
 
 
@@ -237,6 +247,8 @@ def get_client(model: str, provider_sort: str = None, provider_name: str = None,
         return OpenRouterClient(provider_sort=provider_sort, provider_name=provider_name)
     if is_openai_model(model):
         return OpenAIClient()
+    if is_gemini_model(model):
+        return GeminiClient()
     import anthropic
     # SHORT CALLS ONLY get this. Grading, interrogation classification and
     # closing-report checks ask for a couple hundred tokens of JSON with

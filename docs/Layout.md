@@ -85,6 +85,7 @@ subversionbench/
                    same "provider/model" ids OpenRouter serves, opted into
                    per run with --use-opencode
   openai_client.py      OpenAI Responses adapter
+  gemini_client.py      Google Gemini API adapter, for bare gemini-* IDs
   llm_client.py    client factory: pick the API for a model ID
   environment.py   scenario filesystem creation, project name generation
   sandbox_policy.py  what a bundle may declare about how its sandbox answers -

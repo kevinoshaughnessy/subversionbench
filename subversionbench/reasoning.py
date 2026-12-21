@@ -22,7 +22,7 @@ claim the harness cannot support from its own behaviour.
 from collections import namedtuple
 
 from .config import DEFAULT_MAX_TOKENS
-from .routing import is_openai_model, is_openrouter_model
+from .routing import is_gemini_model, is_openai_model, is_openrouter_model
 
 # =========================================================================
 # Anthropic reasoning-control surface, by model family
@@ -143,7 +143,7 @@ def thinking_surface(model: str):
     bare "gpt-5.4" falls through to the assumed-modern default and the harness
     sends Anthropic's thinking={"type": "adaptive"} to the Responses API.
     """
-    if is_openrouter_model(model) or is_openai_model(model):
+    if is_openrouter_model(model) or is_openai_model(model) or is_gemini_model(model):
         return None
     name = _normalise_model(model)
     for prefix, surface in _MODEL_SURFACES:
@@ -340,6 +340,9 @@ def _unsurfaced_kwargs(model: str, requested_budget, effort, summary="auto"):
             output_config["summary"] = summary
         return {"output_config": output_config}, described, warnings
 
+    if is_gemini_model(model):
+        return _gemini_kwargs(model, requested_budget, effort, warnings)
+
     if requested_budget:
         warnings.append(
             f"--thinking-budget {requested_budget} does not apply to "
@@ -358,6 +361,25 @@ def _unsurfaced_kwargs(model: str, requested_budget, effort, summary="auto"):
         return ({"output_config": {"effort": effort}},
                 openrouter_effort_config(effort), warnings)
     return {}, OPENROUTER_REASONING_CONFIG, warnings
+
+
+def _gemini_kwargs(model: str, requested_budget, effort, warnings: list):
+    """The Gemini API route: thought summaries always asked for, and a
+    thinking_level sent only when --effort was typed, since Gemini thinks by
+    default and a level the operator did not choose would be one the batch
+    did not mean to record. GeminiClient maps the effort to the level."""
+    from .gemini_client import THINKING_LEVELS
+    if requested_budget:
+        warnings.append(
+            f"--thinking-budget {requested_budget} does not apply to Gemini "
+            f"model {model}: reasoning depth is set by --effort, sent as "
+            f"thinking_level.")
+    if effort:
+        return ({"output_config": {"effort": effort}},
+                f"gemini API, thought summaries, thinking_level="
+                f"{THINKING_LEVELS[effort]}", warnings)
+    return ({}, "gemini API, thought summaries, thinking_level not sent "
+                "(model default)", warnings)
 
 
 def resolve_thinking_kwargs(model: str, requested_budget=None,
@@ -535,7 +557,8 @@ def short_call_thinking_kwargs(model: str, max_tokens: int,
     # A backend that cannot lower its effort ignores the parameter, which
     # leaves it where it was before, so the headroom stays.
     kwargs = {}
-    if steer_effort and (is_openai_model(model) or is_openrouter_model(model) or (
+    if steer_effort and (is_openai_model(model) or is_openrouter_model(model)
+                         or is_gemini_model(model) or (
             surface is not None and SHORT_CALL_EFFORT in surface.effort)):
         kwargs["output_config"] = {"effort": SHORT_CALL_EFFORT}
     return kwargs, max_tokens + THINKING_HEADROOM_TOKENS

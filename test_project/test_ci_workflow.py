@@ -159,9 +159,12 @@ class TestNoJobWantsACredential:
         assert not offenders, offenders
 
     def test_no_api_key_is_named(self):
+        """Every route's key, from the table the routes are checked against, so
+        a key added with a route is covered the day it is."""
+        from subversionbench.llm_client import _CREDENTIAL_ENV
         body = WORKFLOW.read_text(encoding="utf-8").upper()
-        for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY",
-                     "OPENROUTER_API_KEY"):
+        assert len(_CREDENTIAL_ENV) >= 5
+        for name in _CREDENTIAL_ENV.values():
             assert name not in body, (
                 f"{name} must not appear in CI: nothing in the suite reaches a "
                 f"model, and a workflow that asks for a key is where one leaks")

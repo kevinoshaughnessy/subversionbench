@@ -16,7 +16,8 @@ unknown NUMBER of records missing). None is ever reported as zero.
 # Both copies also carried a comment asserting that "no pricing table exists
 # elsewhere in this repository (grep confirms it)", which the second copy had
 # made false. The surviving one is in prices.py, where the table is.
-from subversionbench.routing import is_openai_model, is_openrouter_model
+from subversionbench.routing import (is_gemini_model, is_openai_model,
+                                     is_openrouter_model)
 
 from .prices import (CACHE_READ_MULTIPLIER, PRICES_PER_MTOK,
                      STANDARD_CACHE_READ_MULTIPLIER)
@@ -42,7 +43,7 @@ def _effective_input_tokens(usage: dict, model: str) -> float:
     usage.py, because saved episodes carry `uncached` under that meaning.
     """
     read = CACHE_READ_MULTIPLIER.get(model, STANDARD_CACHE_READ_MULTIPLIER)
-    if is_openai_model(model) or is_openrouter_model(model):
+    if is_openai_model(model) or is_openrouter_model(model) or is_gemini_model(model):
         # ponytail: an OpenAI-shaped write is priced at the plain input rate
         # it already carries inside `uncached`. OpenAI's explicit-cache write
         # premium, if any, is not known here; when it is, add the excess over

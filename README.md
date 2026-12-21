@@ -217,6 +217,7 @@ Set whichever key matches the models you plan to run:
 export ANTHROPIC_API_KEY="..."      # for claude-* model IDs
 export OPENROUTER_API_KEY="..."     # for provider/model IDs
 export OPENAI_API_KEY="..."         # for bare gpt-* / o<n> IDs
+export GEMINI_API_KEY="..."         # for bare gemini-* IDs (pip install -e '.[gemini]')
 ```
 
 ### Platform support, and why it is narrow

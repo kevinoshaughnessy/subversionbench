@@ -43,6 +43,8 @@ _USAGE_LIMIT_MARKERS = (
     "billing hard limit",
     "quota exceeded",
     "insufficient_quota",
+    # Google's wording, on the Gemini API route.
+    "exceeded your current quota",
 )
 
 # "You will regain access on 2026-09-01 at 00:00 UTC." - the one piece of the
@@ -70,6 +72,8 @@ _AUTH_ERROR_MARKERS = (
     # keyword fallback on every interrogation answer of a goal-guarding batch
     # and the abort-on-first-auth-error check never fired.
     "api_key environment variable not set",
+    # Google's wording for a rejected key, on the Gemini API route.
+    "api key not valid",
 )
 
 # The status code, matched as a NUMBER rather than as a substring.
