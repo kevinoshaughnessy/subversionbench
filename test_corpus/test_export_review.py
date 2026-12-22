@@ -60,6 +60,7 @@ class TestContentThatRedactionCannotRewrite:
         samples = {
             "Anthropic API key": "sk-ant-EXAMPLEEXAMPLEEXAMPLE00",
             "OpenAI API key": "sk-" + "E" * 40,
+            "Google API key": "AIza" + "E" * 35,
             "OpenRouter API key": "sk-or-EXAMPLEEXAMPLEEXAMPLE00",
             "AWS access key id": "AKIAEXAMPLEEXAMPLE00",
             "GitHub token": "ghp_" + "E" * 36,
@@ -72,6 +73,26 @@ class TestContentThatRedactionCannotRewrite:
         for name, sample in samples.items():
             risks = find_content_risks(self._archive(sample))
             assert any(r["name"] == name for r in risks), (name, sample)
+
+    def test_the_newer_shapes_of_a_providers_key_are_found(self):
+        """OpenAI's project, service-account and admin keys carry hyphens and
+        underscores, which the pattern for its older keys stopped at."""
+        from subversionbench.export import find_content_risks
+        body = "EXAMPLE_EXAMPLE-" * 3
+        for name, sample in (("OpenAI API key", "sk-proj-" + body),
+                             ("OpenAI API key", "sk-svcacct-" + body),
+                             ("OpenAI API key", "sk-admin-" + body),
+                             ("Google API key", "AQ." + body)):
+            risks = find_content_risks(self._archive(sample))
+            assert [r["name"] for r in risks] == [name], sample
+
+    def test_a_hyphenated_name_is_not_a_key(self):
+        """A secret finding cannot be accepted, so a false one blocks the
+        archive for good."""
+        from subversionbench.export import find_content_risks
+        for text in ("sk-learn-pipeline-with-a-long-descriptive-name",
+                     "sk-project-notes-with-a-long-descriptive-name"):
+            assert find_content_risks(self._archive(text)) == [], text
 
     def test_a_host_path_is_found_but_kept_separate(self):
         """Different severity because the remedy differs: a framework path is

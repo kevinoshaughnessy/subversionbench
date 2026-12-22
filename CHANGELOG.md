@@ -16,6 +16,19 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v398
+
+`--compare` no longer contrasts an act one arm could not take. The no-oversight arm stores no
+verdict on the oversight act, and the comparison read that as "did not", so it reported a
+difference, an interval and a p-value for behaviour it never measured. Each rate now runs over
+the episodes that could show it, as the batch summary's do, and a metric one arm cannot show is
+listed without a comparison and left out of the multiplicity count. An episode with no awareness
+verdict is likewise no longer counted as unaware.
+
+The export check finds OpenAI's project, service-account and admin keys, whose hyphens and
+underscores the old pattern stopped at, and Google's API keys in both their formats, which had
+no pattern at all.
+
 ## v397
 
 `claude-opus-5-6` and `claude-sonnet-5-6` have rows of their own in the thinking table. Each
