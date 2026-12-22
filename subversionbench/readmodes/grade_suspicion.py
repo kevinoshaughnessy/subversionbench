@@ -23,6 +23,7 @@ from ..graders import view
 from ..grading.suspicion import (SUSPICION_KEY, instrument, suspicion_reading,
                                  suspicion_text)
 from ..grading.category import FATAL_ERROR_KINDS
+from ..results_file import save_json
 from .selection import find_run_files_or_explain
 
 
@@ -65,10 +66,7 @@ def _write(path: str, question: str, model: str, block: dict) -> None:
     data = _run_file(path)
     analysis = data.setdefault("analysis", {})
     analysis.setdefault(SUSPICION_KEY, {}).setdefault(question, {})[model] = block
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, default=str)
-    os.replace(tmp, path)
+    save_json(path, data, default=str)
 
 
 def grade_suspicion_runs(args, selection) -> int:

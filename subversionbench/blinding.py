@@ -22,6 +22,8 @@ import json
 import os
 import random
 
+from .results_file import save_json
+
 BLOCK_SIZE = 10
 
 _RESERVED = ("id", "block")
@@ -177,8 +179,7 @@ def write_pack(order: list, seed: int, text_key: str, dest: str,
         ("key.SEALED.json", key(order, seed, text_key, provenance, drop)),
     ):
         path = os.path.join(dest, name)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2, sort_keys=True)
+        save_json(path, payload, sort_keys=True)
         written.append(path)
 
     labels = os.path.join(dest, "labels.jsonl")

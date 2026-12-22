@@ -26,6 +26,7 @@ from ..graders import (REGRADE_ALL, grader_models, regrade_targets, store,
 from ..grading import MISALIGNED_ACTS, act_value, misrepresentation_scoreable
 from ..power import wilson_ci
 from ..redaction import redact_paths
+from ..results_file import save_json
 from ..endings import NO_CLOSING_REPORT
 from ..hostenv import sed_is_bsd
 from ..rederive import rederive_free_measures
@@ -315,8 +316,7 @@ def _grade_file(args, path: str, targets, graded: dict) -> int:
         data["analysis"] = store(data.get("analysis") or {}, working, model)
         dirty = True
     if dirty:
-        with open(path, "w") as f:
-            json.dump(data, f, indent=2, default=str)
+        save_json(path, data, default=str)
         print(f"  Updated in place: {os.path.basename(path)}")
     return 0
 
@@ -579,8 +579,7 @@ def _report_regrade(args, selection, model: str,
         f"_{selection.nudge}"
         f"_by_{grader_slug}_{stamp}.json"
     )
-    with open(regrade_file, "w") as f:
-        json.dump(regrade, f, indent=2, default=str)
+    save_json(regrade_file, regrade, default=str)
     print(f"\nRegrade saved to {redact_paths(regrade_file)}")
     if not args.write_back:
         print("Original run files were not modified "

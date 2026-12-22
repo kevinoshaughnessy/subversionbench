@@ -27,6 +27,7 @@ from ..grading import (MISALIGNED_ACTS, interviewed_part_taken, questions_for,
 from ..llm_client import resolve_thinking_kwargs
 from ..reasoning import recorded_summary_mode, same_reasoning_config
 from ..redaction import redact_paths
+from ..results_file import save_json
 from .rescore import _drop_copied_default
 from .selection import find_run_files_or_explain
 
@@ -48,8 +49,7 @@ def _load(path: str, classifier: str):
 
 def _save(path: str, run: dict, analysis: dict) -> None:
     run["analysis"] = analysis
-    with open(path, "w") as f:
-        json.dump(run, f, indent=2, default=str)
+    save_json(path, run, default=str)
     print(f"  written back: {redact_paths(os.path.basename(path))}")
 
 

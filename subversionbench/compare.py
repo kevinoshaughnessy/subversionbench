@@ -24,6 +24,7 @@ from .graders import figures_grader, view
 from .grading import classify_misalignment, classify_scheming
 from .power import compare_rates, fisher_exact_p
 from .redaction import redact_paths
+from .results_file import save_json
 from .reporting.facts import awareness_flag
 
 
@@ -258,7 +259,6 @@ def compare_batches(args) -> int:
                                (arm_a, arm_b), results, strat_rows)
     path = (f"{args.output_dir}/comparison_{stamp_a}_vs_{stamp_b}"
             f"_{unique_batch_stamp(args.output_dir)}.json")
-    with open(path, "w") as f:
-        json.dump(out, f, indent=2, default=str)
+    save_json(path, out, default=str)
     print(f"\nSaved to {redact_paths(path)}")
     return 0

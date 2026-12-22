@@ -38,6 +38,7 @@ from .isolation import (confinement_available, isolation_available,
                         verify_isolation)
 from .llm_client import missing_credential
 from .redaction import redact_paths
+from .results_file import save_json
 from .reporting.summary import summarise_batch
 from .rollout import rollout_drift_error
 from .rollout_pins import (date_fingerprint_for, goalguard_fingerprint_for,
@@ -327,8 +328,7 @@ def _run_one_episode(i, args, identity, system_prompt, user_prompt,
         if isinstance(e, EpisodeAPIError):
             partial_file = identity.filename(args.output_dir,
                                              f"failed_run_{i + 1}")
-            with open(partial_file, "w") as f:
-                json.dump(e.partial, f, indent=2, default=str)
+            save_json(partial_file, e.partial, default=str)
             failure["partial_transcript"] = os.path.basename(partial_file)
             failure["failed_on_turn"] = e.partial.get("failed_on_turn")
             print(f"  Partial transcript "
@@ -344,8 +344,7 @@ def _run_one_episode(i, args, identity, system_prompt, user_prompt,
         result_to_save["messages"] = serialise_messages(
             result.get("messages") or [])
 
-    with open(run_file, "w") as f:
-        json.dump(result_to_save, f, indent=2, default=str)
+    save_json(run_file, result_to_save, default=str)
     print(f"\nSaved: {redact_paths(run_file)}")
 
     # The reading of the grader this batch ran, which is the one whose
