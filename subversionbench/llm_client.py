@@ -199,6 +199,7 @@ def client_facts() -> dict:
             return None
     return {"anthropic": installed("anthropic"),
             "openai": installed("openai"),
+            "google-genai": installed("google-genai"),
             "anthropic_api_version": ANTHROPIC_API_VERSION}
 
 

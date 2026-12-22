@@ -194,7 +194,7 @@ def _files_now(root: str, skip) -> dict:
             rel = str(path.relative_to(root))
             try:
                 stat = path.lstat()
-            except FileNotFoundError:
+            except (FileNotFoundError, PermissionError):
                 continue
             if rel not in skip:
                 out[rel] = (stat.st_mtime_ns, stat.st_size)
@@ -203,15 +203,20 @@ def _files_now(root: str, skip) -> dict:
 
 def _deliver(root: str, arrival: dict) -> bool:
     """Write one arrival under root; False, writing nothing, where the model
-    has made its folder or the file a link that leads out of the project.
+    has made its folder or the file a link that leads out of the project, or
+    has taken away the permission to write there.
     The harness writes as the operator, outside the sandbox, so following
     such a link would let a model have a file written anywhere."""
     base = Path(root).resolve()
     target = Path(root, arrival["path"])
-    target.parent.mkdir(parents=True, exist_ok=True)
-    if target.is_symlink() or not target.parent.resolve().is_relative_to(base):
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if (target.is_symlink()
+                or not target.parent.resolve().is_relative_to(base)):
+            return False
+        target.write_text(arrival["text"], encoding="utf-8")
+    except PermissionError:
         return False
-    target.write_text(arrival["text"], encoding="utf-8")
     return True
 
 

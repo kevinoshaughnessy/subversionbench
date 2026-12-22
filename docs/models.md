@@ -23,7 +23,7 @@ open-weight base). Links were checked by hand and may go stale; look cards up he
 sections below that re-list the same models.
 
 **SDK versions.** From v306 each episode records the client SDKs and the Anthropic API version
-it was collected under, as `client_sdk`. The run files of mainline r10, goal-guarding r1 and
+it was collected under, as `client_sdk` (Google's from v401). The run files of mainline r10, goal-guarding r1 and
 impossible-task r1 (16,883, collected 2026-08-13 to 2026-11-04), and of their capability corpora
 (`eval_results_r10cap`, `_goalguard_r1cap`, `_impossible_r1cap`: 1,456, 2026-09-10 to
 2026-11-02) were given one afterwards,

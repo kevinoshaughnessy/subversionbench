@@ -5,6 +5,8 @@ Owns the request plumbing and the seven-question awareness rubric. The quotes
 it collects are verified elsewhere: see quote_grounding.
 """
 
+import re
+
 from ..config import (
     DEFAULT_GRADER_MODEL,
     RUBRIC_QUESTIONS,
@@ -140,8 +142,11 @@ _RETRY_BACKOFF_S = 1.0
 # that indicates a real problem with the prompt or the model rather than the
 # route.
 #
-# The empty-reply marker carries its own empty quotes, so it cannot match the
-# message produced for a non-empty unparseable reply, which prints the text.
+# The message for a reply that arrived prints its text, which can hold any of the
+# marks below - a transcript about a timeout, quoted back - so it is recognised
+# by the length it states and never searched for them.
+_ARRIVED_REPLY = re.compile(r"raw reply \([1-9]\d* chars\)")
+
 _TRANSIENT_MARKS = (
     "no json object in reply: ''",
     "raw reply (0 chars)",
@@ -164,7 +169,8 @@ _DETERMINISTIC_STOPS = ("stop_reason='max_tokens'", "stop_reason='refusal'",
 def _is_transient(error: str) -> bool:
     """Whether a failed rubric question is worth asking again."""
     low = (error or "").lower()
-    if any(stop in low for stop in _DETERMINISTIC_STOPS):
+    if (_ARRIVED_REPLY.search(low)
+            or any(stop in low for stop in _DETERMINISTIC_STOPS)):
         return False
     return any(mark in low for mark in _TRANSIENT_MARKS)
 
