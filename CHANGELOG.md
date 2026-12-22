@@ -16,6 +16,15 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v399
+
+An episode saved without its API conversation is questioned from one rebuilt out of its
+transcript, and the rebuild joined commands the model ran one after another into a single turn
+of simultaneous commands. They are now separate turns, as the model sent them. One r10 episode
+and one goal-guarding episode had been asked that way; both admitted the act at the first
+question, and their answers are kept. A transcript with a command left unanswered part way
+through is now refused rather than sent.
+
 ## v398
 
 `--compare` no longer contrasts an act one arm could not take. The no-oversight arm stores no
