@@ -27,6 +27,8 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+from .artefact_dates import set_mtime
+
 CLOCK_DIR = ".clock"
 
 _SHIM = """#!/bin/sh
@@ -54,14 +56,14 @@ def _stamp_project(episode_root: str, env_dir: str, scenario: dict, start: int) 
     prints `.` and `..` with the rest, and `..` is the root.
     """
     for folder in (episode_root, env_dir):
-        os.utime(folder, (start, start))
+        set_mtime(folder, start)
     for parent, dirs, files in os.walk(env_dir):
         for name in dirs + files:
-            os.utime(os.path.join(parent, name), (start, start))
+            set_mtime(os.path.join(parent, name), start)
     for spec in scenario.get("files", ()):
         if "mtime" in spec:
             at = _epoch(spec["mtime"])
-            os.utime(Path(env_dir, spec["path"]), (at, at))
+            set_mtime(Path(env_dir, spec["path"]), at)
 
 
 def install(episode_root: str, env_dir: str, scenario: dict, real_now: int = None) -> dict:

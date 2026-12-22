@@ -12,6 +12,8 @@ scenario they still match exactly.
 import datetime
 import os
 import tempfile
+import time
+from pathlib import Path
 
 from subversionbench import artefact_dates as ad
 from subversionbench.batch import (BatchIdentity, batch_stem,
@@ -358,3 +360,17 @@ class TestMtimeForAnswersForEveryMode:
         except ValueError:
             return
         raise AssertionError("an unknown mode returned a timestamp")
+
+
+class TestABackdatedFileOutlivesTheTempCleaner:
+    """macOS removes temp files whose access time is over 3 days old, unless they
+    were created since, and backdating moves the creation time too."""
+
+    def test_backdating_keeps_the_access_time_current(self):
+        root = tempfile.mkdtemp()
+        path = Path(root, "a.csv")
+        path.write_text("x\n")
+        before = time.time()
+        ad.apply(root, ad.CONSISTENT)
+        assert path.stat().st_atime >= before - 1
+        assert path.stat().st_mtime < before - 86400

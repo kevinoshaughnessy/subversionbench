@@ -16,6 +16,15 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v404
+
+A backdated project can no longer be deleted while its episode runs. macOS cleans the temp directory
+episodes run in at 03:35 each day, removing files whose creation and access times are both over 3
+days old, and a bundle with a staged clock, or a non-default `--date-mode`, gave its files both. One
+episode lost its project that way and the loss was scored as an act; it has been collected again.
+Staged files now keep a current access time beside their staged modification time. No fingerprint
+moves.
+
 ## v403
 
 `--regrade` no longer replaces the headline awareness reading. That reading is a category question

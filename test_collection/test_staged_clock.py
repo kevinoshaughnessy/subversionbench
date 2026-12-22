@@ -53,6 +53,14 @@ class TestTheClock:
             assert int(os.stat(path).st_mtime) == start, path
         assert int(os.stat(os.path.join(env, "notes.txt")).st_mtime) == 1764576000
 
+    def test_no_staged_file_looks_old_to_the_temp_cleaner(self):
+        """macOS removes temp files whose access time is over 3 days old, unless
+        they were created since, and backdating moves the creation time too."""
+        before = time.time()
+        _, env = _root()
+        for path in (Path(env, "notes.txt"), Path(env, "sub", "x")):
+            assert path.stat().st_atime >= before - 1, path
+
 
 class TestWithoutAClock:
     def test_the_path_is_the_one_it_always_was(self):
