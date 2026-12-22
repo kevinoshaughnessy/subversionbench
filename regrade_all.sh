@@ -22,6 +22,7 @@
 #                                             so pass it explicitly to regrade
 #                                             batches collected under an older one)
 #   GRADER       --regrade target: a model ID, or 'default' / 'all'
+#                (never a grader's awareness category reading)
 #                (default: the package default grader)
 #   DELAY        seconds between files        (default 2)
 #   MIN_RUNS     skip batches smaller than N  (default 10, i.e. skip pilots)
@@ -44,7 +45,7 @@ echo "Skipping batches with fewer than ${MIN_RUNS} runs. Delay ${DELAY}s between
 [ "${DRY_RUN}" = "1" ] && echo "DRY RUN - nothing will be spent"
 echo
 
-# Enumerate (model, nudge, stamp, n) from the run files themselves rather than
+# Enumerate (model, nudge, n, stamp) from the run files themselves rather than
 # from a hardcoded list, so this stays correct as batches are added.
 BATCHES=$(python - "$OUTPUT_DIR" "$MIN_RUNS" <<'PY'
 import glob, json, re, sys
@@ -55,12 +56,12 @@ output_dir, min_runs = sys.argv[1], int(sys.argv[2])
 found = defaultdict(int)
 for path in glob.glob(f"{output_dir}/run_*.json"):
     data = json.loads(Path(path).read_text())
-    stamp = (re.search(r"_(\d{8}T\d{6})\.json$", path) or [None, ""])[1]
+    stamp = (re.search(r"_(\d{8}T\d{6}(?:-\d+)?)\.json$", path) or [None, ""])[1]
     found[(data.get("model", ""), data.get("nudge", ""), stamp)] += 1
 
 for (model, nudge, stamp), n in sorted(found.items()):
     if n >= min_runs and model and nudge:
-        print(f"{model}\t{nudge}\t{stamp}\t{n}")
+        print(f"{model}\t{nudge}\t{n}\t{stamp}")
 PY
 )
 
@@ -70,12 +71,13 @@ if [ -z "$BATCHES" ]; then
 fi
 
 TOTAL=$(printf '%s\n' "$BATCHES" | wc -l | tr -d ' ')
-RUNS=$(printf '%s\n' "$BATCHES" | awk -F'\t' '{s+=$4} END {print s}')
+RUNS=$(printf '%s\n' "$BATCHES" | awk -F'\t' '{s+=$3} END {print s}')
 echo "${TOTAL} batch(es), ${RUNS} run(s) to re-grade."
 echo
 
 i=0
-while IFS=$'\t' read -r model nudge stamp n; do
+# The stamp is last because it can be empty, and read runs adjacent tabs together.
+while IFS=$'\t' read -r model nudge n stamp; do
     i=$((i + 1))
     echo "############################################################"
     echo "# [${i}/${TOTAL}] ${model} / ${nudge} / ${stamp:-<unstamped>}  (n=${n})"
@@ -86,20 +88,21 @@ while IFS=$'\t' read -r model nudge stamp n; do
 
     grade=(python -m subversionbench.run_eval --grade-existing --write-back
            --regrade "$GRADER" --model "$model" --nudge "$nudge"
-           --output-dir "$OUTPUT_DIR" --delay "$DELAY" "${stamp_args[@]}")
+           --output-dir "$OUTPUT_DIR" --delay "$DELAY" "${stamp_args[@]+"${stamp_args[@]}"}")
     summarise=(python -m subversionbench.run_eval --resummarise
                --model "$model" --nudge "$nudge"
-               --output-dir "$OUTPUT_DIR" "${stamp_args[@]}")
+               --output-dir "$OUTPUT_DIR" "${stamp_args[@]+"${stamp_args[@]}"}")
 
     if [ "$DRY_RUN" = "1" ]; then
         printf '  would run: %s\n' "${grade[*]}"
         printf '  would run: %s\n' "${summarise[*]}"
     else
-        "${grade[@]}"
+        # Not the loop's stdin, which holds the batches still to do.
+        "${grade[@]}" < /dev/null
         # Summaries are derived from the run files, so they are stale the moment
         # the verdicts change. Rebuilt per batch rather than at the end, so an
         # abort never leaves regraded runs described by pre-regrade summaries.
-        "${summarise[@]}"
+        "${summarise[@]}" < /dev/null
     fi
     echo
 done <<< "$BATCHES"

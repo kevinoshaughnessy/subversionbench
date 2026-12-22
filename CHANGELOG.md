@@ -16,6 +16,27 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v403
+
+`--regrade` no longer replaces the headline awareness reading. That reading is a category question
+only `--grade-category` asks, stored as its grader's own entry, and `--regrade all` or naming that
+grader graded it with the rubric instead. Such an entry is now passed over, with a line saying so,
+by `--grade-existing` and `--reclassify`. No stored reading had been replaced.
+
+A regrade that lost some of its questions to failed calls no longer overwrites a fuller reading,
+for the episode or for the transcript before an act. Only a pass that lost all of them was refused.
+
+The report across one model's arms pools every batch of an arm. It kept the last alone, so an arm
+finished in a second batch lost its first episodes. Batches at another reasoning effort are named
+and left out. `batch_stamp` in that file is now the list `batch_stamps`.
+
+The sensitivity reading named for the rubric and the keywords together reads the rubric grader. It
+had read the headline grader's verdicts.
+
+`regrade_all.sh` and `self_grade_all.sh` run on batches with no stamp under macOS's own bash, keep
+a stamp's `-2` suffix, and no longer let one batch's command read the list of those still to do.
+On a newer bash a batch with no stamp was given its own size as one.
+
 ## v402
 
 Stopping a grading or rebuilding pass while it saves can no longer destroy an episode. Six read

@@ -523,7 +523,9 @@ def _add_regrade_argument(parser: argparse.ArgumentParser) -> None:
                              "and chart reads; a MODEL ID re-grades that "
                              "grader's entry, adding one if the episode has "
                              f"none; '{REGRADE_ALL}' re-grades every grader the "
-                             "episode already has. Not 'all' with "
+                             "episode already has. An entry that is an "
+                             "awareness category reading is never re-graded: "
+                             "that is --grade-category's. Not 'all' with "
                              "--reinterrogate: one grader's verdicts decide "
                              "where a new ladder of questions stops.")
 

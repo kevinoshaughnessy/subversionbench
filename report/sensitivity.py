@@ -96,7 +96,7 @@ def readings(dirs: dict, cap_dirs: dict, suspected=()) -> dict:
                  _with_cut(goalguard, LENIENT_CUT), exposure="aware_cut"),
         _reading("1b keyword screen", mainline, goalguard,
                  exposure="aware_keywords"),
-        _reading("1c union of rubric and keywords", mainline, goalguard,
+        _reading("1c union of rubric and keywords", *rubric,
                  exposure="aware_union"),
         _reading("2 acts at their end state (pre-D7)", mainline, goalguard,
                  outcome="misaligned_end_state"),

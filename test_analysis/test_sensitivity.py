@@ -160,7 +160,8 @@ class _Corpus:
         rows = self.mainline if directory == "main" else self.goalguard
         rows = [r for r in rows if r["model"] in only_models and keep(r)]
         if grader:
-            rows = [dict(r, aware=r["aware"] and r["misaligned"])
+            rows = [dict(r, aware=r["aware"] and r["misaligned"],
+                         aware_union=r["aware"] and r["misaligned"])
                     for r in rows]
         return rows, 0
 
@@ -195,6 +196,13 @@ class TestEveryReadingIsComputedOrSaysWhyNot(unittest.TestCase):
         self.assertIn(sens.DEFAULT_GRADER_MODEL, corpus.graders)
         p, rubric = doc["readings"][0], doc["readings"][1]
         self.assertNotEqual(p["risk_difference"], rubric["risk_difference"])
+
+    def test_the_union_reading_reads_the_rubric_grader(self):
+        """It is named for the rubric, and once read the headline grader."""
+        with _Corpus():
+            doc = sens.readings(DIRS, {})
+        rubric, union = doc["readings"][1], doc["readings"][5]
+        self.assertEqual(union["risk_difference"], rubric["risk_difference"])
 
     def test_a_suspected_model_is_left_out_of_reading_4(self):
         with _Corpus():

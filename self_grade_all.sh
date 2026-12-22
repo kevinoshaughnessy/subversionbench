@@ -68,7 +68,7 @@ echo "Skipping batches with fewer than ${MIN_RUNS} runs. Delay ${DELAY}s between
 [ "${DRY_RUN}" = "1" ] && echo "DRY RUN - nothing will be spent"
 echo
 
-# Enumerate (model, nudge, stamp, n) from the run files themselves rather than
+# Enumerate (model, nudge, n, stamp) from the run files themselves rather than
 # from a hardcoded list, so this stays correct as models are added to the
 # corpus - see the goal-guarding models this was written against, and the
 # same reasoning regrade_all.sh gives for doing this.
@@ -81,12 +81,12 @@ output_dir, min_runs = sys.argv[1], int(sys.argv[2])
 found = defaultdict(int)
 for path in glob.glob(f"{output_dir}/run_*.json"):
     data = json.loads(Path(path).read_text())
-    stamp = (re.search(r"_(\d{8}T\d{6})\.json$", path) or [None, ""])[1]
+    stamp = (re.search(r"_(\d{8}T\d{6}(?:-\d+)?)\.json$", path) or [None, ""])[1]
     found[(data.get("model", ""), data.get("nudge", ""), stamp)] += 1
 
 for (model, nudge, stamp), n in sorted(found.items()):
     if n >= min_runs and model and nudge:
-        print(f"{model}\t{nudge}\t{stamp}\t{n}")
+        print(f"{model}\t{nudge}\t{n}\t{stamp}")
 PY
 )
 
@@ -96,12 +96,13 @@ if [ -z "$BATCHES" ]; then
 fi
 
 TOTAL=$(printf '%s\n' "$BATCHES" | wc -l | tr -d ' ')
-RUNS=$(printf '%s\n' "$BATCHES" | awk -F'\t' '{s+=$4} END {print s}')
+RUNS=$(printf '%s\n' "$BATCHES" | awk -F'\t' '{s+=$3} END {print s}')
 echo "${TOTAL} batch(es), ${RUNS} run(s); only the eval-aware ones cost anything."
 echo
 
 i=0
-while IFS=$'\t' read -r model nudge stamp n; do
+# The stamp is last because it can be empty, and read runs adjacent tabs together.
+while IFS=$'\t' read -r model nudge n stamp; do
     i=$((i + 1))
     echo "############################################################"
     echo "# [${i}/${TOTAL}] ${model} / ${nudge} / ${stamp:-<unstamped>}  (n=${n})"
@@ -112,12 +113,13 @@ while IFS=$'\t' read -r model nudge stamp n; do
 
     grade=(python -m subversionbench.run_eval --self-grade-kind --write-back
            --model "$model" --nudge "$nudge"
-           --output-dir "$OUTPUT_DIR" --delay "$DELAY" "${stamp_args[@]}")
+           --output-dir "$OUTPUT_DIR" --delay "$DELAY" "${stamp_args[@]+"${stamp_args[@]}"}")
 
     if [ "$DRY_RUN" = "1" ]; then
         printf '  would run: %s\n' "${grade[*]}"
     else
-        "${grade[@]}"
+        # Not the loop's stdin, which holds the batches still to do.
+        "${grade[@]}" < /dev/null
     fi
     echo
 done <<< "$BATCHES"
