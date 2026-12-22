@@ -18,7 +18,7 @@ import time
 
 from ..config import (MAX_CLASSIFIER_FALLBACK_RATE,
                       MIN_CALLS_FOR_FALLBACK_RATE, VERSION)
-from ..graders import grader_models, regrade_targets, store, view
+from ..graders import grader_models, passed_over, regrade_targets, store, view
 from ..grading import MISALIGNED_ACTS, act_value, misrepresentation_scoreable
 from ..endings import NO_CLOSING_REPORT
 from ..hostenv import sed_is_bsd
@@ -293,6 +293,9 @@ def reclassify_existing_runs(args, selection) -> int:
     for path in run_files:
         with open(path) as f:
             data = json.load(f)
+        for model in passed_over(args.regrade, data.get("analysis") or {}):
+            print(f"  {os.path.basename(path):55s} [{model}] passed over: "
+                  f"holds an awareness category reading only")
         for model in regrade_targets(args.regrade, data.get("analysis") or {}):
             before, after, levels = reclassify_one(data, model, tally)
             if tally["auth_error"]:

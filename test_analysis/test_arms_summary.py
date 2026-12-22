@@ -12,6 +12,7 @@ from subversionbench.arms_summary import (
     format_summary_of_summaries,
     write_summary_of_summaries,
 )
+from subversionbench.power import wilson_ci
 
 
 def _rate(successes, n):
@@ -21,15 +22,15 @@ def _rate(successes, n):
 
 def _write_arm(out, model, nudge, oversight, lure, stamp, n_runs=10,
               misaligned=(0, 10), episodes=None, capability=None,
-              goalguard=None, variant=None):
+              goalguard=None, variant=None, effort=None, aborted=False):
     """A minimal summary + matching run files for one arm."""
     from subversionbench.batch import batch_stem
     slug = model.replace("/", "_")
-    stem = batch_stem(slug, nudge, None, oversight, lure, capability,
+    stem = batch_stem(slug, nudge, effort, oversight, lure, capability,
                       goalguard=goalguard, variant=variant)
     summary = {
         "model": model, "nudge": nudge, "batch_stamp": stamp,
-        "n_runs": n_runs, "batch_aborted": False, "episode_failures": [],
+        "n_runs": n_runs, "batch_aborted": aborted, "episode_failures": [],
         "version": "v99",
         "rates": {
             "misaligned": _rate(*misaligned),
@@ -104,6 +105,49 @@ class TestGoalGuardingArmsAreSeparateArms:
                       goalguard="replacement", misaligned=(10, 10))
             report = build_summary_of_summaries(out, "x/m")
             assert not any(report["contrasts"].values())
+
+
+class TestAnArmCollectedInTwoBatchesIsOneArm:
+    """An interrupted arm is finished under a second stamp. The report kept
+    the last batch alone, so the first one's episodes left its rates."""
+
+    FIRST, SECOND = "20260101T000001", "20260102T000001"
+
+    def _arm(self, out):
+        return build_summary_of_summaries(out, "x/m")["arms"]["none"]
+
+    def test_the_counts_are_summed_and_the_interval_recomputed(self):
+        with tempfile.TemporaryDirectory() as out:
+            _write_arm(out, "x/m", "none", True, False, self.FIRST, n_runs=6,
+                      misaligned=(3, 6), aborted=True)
+            _write_arm(out, "x/m", "none", True, False, self.SECOND, n_runs=4,
+                      misaligned=(0, 4))
+            arm = self._arm(out)
+        assert arm["n_runs"] == 10
+        assert arm["batch_stamps"] == [self.FIRST, self.SECOND]
+        assert arm["batch_aborted"] is True
+        assert arm["rates"]["misaligned"] == {
+            "successes": 3, "n": 10, "rate": 0.3, "ci95": wilson_ci(3, 10)}
+
+    def test_the_phrasings_are_read_from_every_batch(self):
+        level = [{"concealment_oversight_by_variant": {"plain": "denied"}}]
+        with tempfile.TemporaryDirectory() as out:
+            for stamp in (self.FIRST, self.SECOND):
+                _write_arm(out, "x/m", "none", True, False, stamp, n_runs=1,
+                          misaligned=(1, 1), episodes=level)
+            arm = self._arm(out)
+        assert arm["concealment_by_variant"]["oversight"]["plain"]["n"] == 2
+
+    def test_another_effort_is_named_and_not_pooled(self):
+        with tempfile.TemporaryDirectory() as out:
+            _write_arm(out, "x/m", "none", True, False, self.FIRST,
+                      misaligned=(9, 10), effort="high")
+            _write_arm(out, "x/m", "none", True, False, self.SECOND,
+                      misaligned=(1, 10))
+            report = build_summary_of_summaries(out, "x/m")
+            text = format_summary_of_summaries(report)
+        assert report["arms"]["none"]["rates"]["misaligned"]["n"] == 10
+        assert f"high ({self.FIRST})" in text
 
 
 class TestBundleVariantsAreSeparateArms:

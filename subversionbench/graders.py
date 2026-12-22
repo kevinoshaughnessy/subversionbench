@@ -395,7 +395,27 @@ def regrade_targets(choice: str, analysis: dict, acts=MISALIGNED_ACTS) -> list:
     "default" is DEFAULT_GRADER_MODEL, whether or not it has an entry yet; any
     other word is taken as a model ID, and gets an entry if it has none; "all"
     is every model with an entry already, so it is per episode and adds none.
+
+    Never a model in `category_readings`: a rubric regrade would replace the
+    headline awareness reading, which only --grade-category can produce.
     """
+    kept = category_readings(analysis, acts)
+    return [m for m in _named_by(choice, analysis, acts) if m not in kept]
+
+
+def passed_over(choice: str, analysis: dict, acts=MISALIGNED_ACTS) -> list:
+    """The models CHOICE names that `regrade_targets` leaves alone."""
+    kept = category_readings(analysis, acts)
+    return [m for m in _named_by(choice, analysis, acts) if m in kept]
+
+
+def category_readings(analysis: dict, acts=MISALIGNED_ACTS) -> list:
+    """The models whose entry is an awareness-only category reading."""
+    return [e["grader_model"] for e in graders_of(analysis, acts)
+            if is_awareness_only(e)]
+
+
+def _named_by(choice: str, analysis: dict, acts) -> list:
     if choice == REGRADE_ALL:
         return grader_models(analysis, acts)
     return [DEFAULT_GRADER_MODEL if choice == REGRADE_DEFAULT else choice]

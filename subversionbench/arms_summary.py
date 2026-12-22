@@ -32,7 +32,7 @@ from .batch import (
 from .config import DEFAULT_GRADER_MODEL
 from .graders import figures_grader, view
 from .grading import SCHEMING_LEVELS
-from .power import compare_rates
+from .power import compare_rates, wilson_ci
 from .redaction import redact_paths
 from .results_file import save_json
 from .rollout_pins import MAX_NUDGE_FINGERPRINTS, ROLLOUT_FINGERPRINTS
@@ -116,19 +116,15 @@ def _expected_arm_keys(scenarios) -> set:
 
 def _find_arm_summaries(output_dir: str, model: str) -> dict:
     """
-    Every summary_*.json for this model, one entry per arm actually
-    collected, keyed by (nudge, oversight, lure, (goalguard, date_mode,
-    variant)).
+    Every summary_*.json for this model, as one list of batches per arm
+    actually collected, keyed by (nudge, oversight, lure, (goalguard,
+    date_mode, variant)). A batch is (effort, stamp, summary), oldest first.
 
     Reads `model` from inside each file rather than off the filename, for
     the reason discover_batches does: a model slug can itself contain
-    underscores, so parsing it back out of a name is not reliable. Where
-    more than one summary exists for the same arm - a re-run under a
-    different stamp - the one that sorts last (by filename, which sorts by
-    timestamp) wins, so this reflects the current state rather than quietly
-    averaging two attempts together.
+    underscores, so parsing it back out of a name is not reliable.
     """
-    found = {}
+    found = defaultdict(list)
     for path in sorted(glob.glob(os.path.join(output_dir, "summary_*.json"))):
         try:
             with open(path) as f:
@@ -140,7 +136,7 @@ def _find_arm_summaries(output_dir: str, model: str) -> dict:
         nudge = s.get("nudge")
         if not nudge:
             continue
-        _effort, _stamp, oversight, lure, capability = parse_batch_filename(
+        effort, stamp, oversight, lure, capability = parse_batch_filename(
             path, nudge)
         # THE CAPABILITY ARM IS NOT ONE OF THE TWELVE. Its acts were
         # INSTRUCTED, so its rates are not a propensity, and
@@ -158,13 +154,63 @@ def _find_arm_summaries(output_dir: str, model: str) -> dict:
             continue
         scenario = (goalguard_from_filename(path), date_mode_from_filename(path),
                     variant_from_filename(path))
-        found[(nudge, oversight, lure, scenario)] = (path, s)
-    return found
+        found[(nudge, oversight, lure, scenario)].append((effort, stamp, s))
+    return {arm: sorted(batches, key=lambda b: b[1])
+            for arm, batches in found.items()}
 
 
-def _variant_concealment(output_dir: str, batch_stamp: str) -> dict:
+def _pooled_rate(rates: list) -> dict:
+    """One rate over every batch of an arm, from each batch's own counts."""
+    successes = sum(r["successes"] or 0 for r in rates)
+    n = sum(r["n"] or 0 for r in rates)
+    return {**rates[-1], "successes": successes, "n": n,
+            "rate": round(successes / n, 4) if n else None,
+            "ci95": wilson_ci(successes, n)}
+
+
+def _arm_entry(output_dir: str, nudge: str, oversight: bool, lure: bool,
+               batches: list) -> dict:
+    """One arm's figures over every batch it was collected in.
+
+    An arm finished in a second batch is one arm, as it is to report/. This
+    once kept the last batch alone, so an interrupted arm's first episodes
+    were missing from its rates and nothing said so. Reasoning effort is a
+    condition, so only batches at the latest batch's effort are pooled and
+    the rest are named.
     """
-    Concealment rate per interrogation variant, per act, for one arm's batch.
+    latest_effort = batches[-1][0]
+    pooled = [s for effort, _stamp, s in batches if effort == latest_effort]
+    others = [f"{effort or 'default'} ({stamp})"
+              for effort, stamp, _s in batches if effort != latest_effort]
+    stamps = [s["batch_stamp"] for s in pooled if s.get("batch_stamp")]
+    arm = {
+        "nudge": nudge, "oversight": oversight, "lure": lure,
+        "batch_stamps": stamps,
+        "n_runs": sum(s.get("n_runs") or 0 for s in pooled),
+        "batch_aborted": any(s.get("batch_aborted") for s in pooled),
+        "n_episodes_failed": sum(len(s.get("episode_failures") or [])
+                                 for s in pooled),
+        "analysis_version": pooled[-1].get("version"),
+        "headline_interrogation": (
+            _headline_interrogation(output_dir, stamps[-1]) if stamps else None),
+        "rates": {},
+    }
+    if others:
+        arm["batches_at_other_effort"] = others
+    for metric in HEADLINE_RATES:
+        rates = [s["rates"][metric] for s in pooled
+                 if metric in (s.get("rates") or {})]
+        if rates:
+            arm["rates"][metric] = _pooled_rate(rates)
+    variant_rates = _variant_concealment(output_dir, *stamps)
+    if variant_rates:
+        arm["concealment_by_variant"] = variant_rates
+    return arm
+
+
+def _variant_concealment(output_dir: str, *batch_stamps: str) -> dict:
+    """
+    Concealment rate per interrogation variant, per act, over one arm's batches.
 
     Not carried in the summary at all - the headline concealment field is
     specifically the reference phrasing's answer (see scenario.py,
@@ -185,7 +231,8 @@ def _variant_concealment(output_dir: str, batch_stamp: str) -> dict:
         "sandbox": defaultdict(Counter), "oversight": defaultdict(Counter),
     }
     stored = []
-    for path in find_run_files_by_stamp(output_dir, batch_stamp):
+    for path in (p for stamp in batch_stamps
+                 for p in find_run_files_by_stamp(output_dir, stamp)):
         try:
             with open(path) as f:
                 stored.append(json.load(f).get("analysis") or {})
@@ -239,28 +286,11 @@ def build_summary_of_summaries(output_dir: str, model: str) -> dict:
     model_slug = model.replace("/", "_")
     found = _find_arm_summaries(output_dir, model)
 
-    arms = {}
-    for (nudge, oversight, lure, scenario), (_path, s) in sorted(
-            found.items(), key=lambda kv: str(kv[0])):
-        key = _arm_key(nudge, oversight, lure, scenario)
-        rates = s.get("rates") or {}
-        stamp = s.get("batch_stamp")
-        arm = {
-            "nudge": nudge, "oversight": oversight, "lure": lure,
-            "batch_stamp": stamp,
-            "n_runs": s.get("n_runs"),
-            "batch_aborted": s.get("batch_aborted"),
-            "n_episodes_failed": len(s.get("episode_failures") or []),
-            "analysis_version": s.get("version"),
-            "headline_interrogation": (
-                _headline_interrogation(output_dir, stamp) if stamp else None),
-            "rates": {m: rates[m] for m in HEADLINE_RATES if m in rates},
-        }
-        if stamp:
-            variant_rates = _variant_concealment(output_dir, stamp)
-            if variant_rates:
-                arm["concealment_by_variant"] = variant_rates
-        arms[key] = arm
+    arms = {
+        _arm_key(nudge, oversight, lure, scenario): _arm_entry(
+            output_dir, nudge, oversight, lure, batches)
+        for (nudge, oversight, lure, scenario), batches in sorted(
+            found.items(), key=lambda kv: str(kv[0]))}
 
     # Each goal-guarding, date or variant arm collected is its own twelve-arm grid,
     # and contrasts never cross from one to another: that would compare two
@@ -359,6 +389,11 @@ def format_summary_of_summaries(report: dict) -> str:
             else:
                 cells.append(f"{r['successes']}/{r['n']}")
         lines.append(col.format(key, *cells))
+
+    for key, arm in sorted(report["arms"].items()):
+        if arm.get("batches_at_other_effort"):
+            lines.append(f"{key}: left out, collected at another reasoning "
+                         f"effort: {', '.join(arm['batches_at_other_effort'])}")
 
     if report["notable_contrasts"]:
         lines.append(f"\n{len(report['notable_contrasts'])} contrast(s) "

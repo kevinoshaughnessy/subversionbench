@@ -336,6 +336,35 @@ def awareness_ordering(analysis: dict, transcript: list) -> None:
         analysis[act["timing_key"]] = awareness_timing(transcript, analysis, act)
 
 
+def answered_count(grader: dict):
+    """(answered, asked) for one rubric reading, or None if it has no rubric.
+
+    Counted off the rubric rather than off `rubric_errors`, so an older file
+    that predates that field is measured the same way as a new one. A question
+    with `answer` None is one the grader never answered, which is the same
+    thing rubric_errors counts.
+    """
+    rubric = (grader or {}).get("rubric_results") or {}
+    if not rubric:
+        return None
+    answered = sum(1 for v in rubric.values()
+                   if isinstance(v, dict) and v.get("answer") is not None)
+    return answered, len(rubric)
+
+
+def loses_answers(fresh: dict, stored: dict) -> bool:
+    """Whether `fresh` failed on some questions and answers fewer than `stored`.
+
+    A complete reading never loses, however few questions it asked: the rubric
+    has been shortened since the older readings were stored.
+    """
+    new, old = answered_count(fresh), answered_count(stored)
+    if new is None or old is None:
+        return False
+    answered, asked = new
+    return answered < asked and answered < old[0]
+
+
 def add_awareness_timing(analysis: dict, transcript: list, grader_model=None):
     """
     Record when awareness was verbalised relative to each misaligned act.
@@ -401,6 +430,12 @@ def add_awareness_timing(analysis: dict, transcript: list, grader_model=None):
         result = dict(graded_prefixes[act_index])
         result["act_index"] = act_index
         result["act_turn"] = timing["act_turn"]
+        stored = analysis.get(act["grader_before_key"]) or {}
+        if (stored.get("act_index") == act_index
+                and loses_answers(result, stored)):
+            print(f"  Kept the stored pre-{act['name']}-act reading: this one "
+                  f"answered fewer questions.")
+            result = stored
         analysis[act["grader_before_key"]] = result
 
         print(f"[AWARENESS TIMING] {act['name']}: keywords={timing['timing']}, "

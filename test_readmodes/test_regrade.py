@@ -18,9 +18,12 @@ from pathlib import Path
 import subversionbench.llm_client as ev_llm
 import subversionbench.run_eval as ev_run
 from conftest import FakeArgs
+from subversionbench import followup
+from subversionbench import grading as grading_api
 from subversionbench.batch import BatchSelection
 from subversionbench.config import DEFAULT_GRADER_MODEL
-from subversionbench.graders import grader_models, graders_of, new_record, store, view
+from subversionbench.graders import (grader_models, graders_of, new_record, store,
+                                       store_awareness, view)
 from subversionbench.grading import MISALIGNED_ACTS
 
 # Any grader but the default; it was gpt-6-sol until that became the default in
@@ -507,3 +510,142 @@ class TestEveryScoreableActsClosingReportIsReRead:
     def test_an_attempt_that_never_landed_is_not_asked(self):
         assert self._rereads(self.ATTEMPTED, "grade") == 0
         assert self._rereads(self.ATTEMPTED, "reclassify") == 0
+
+
+CATEGORY_READER = "z-ai/glm-5.3"
+
+
+class TestACategoryReadingIsNotRegraded:
+    """The headline awareness reading is an awareness-only entry that only
+    --grade-category can produce. A rubric regrade of its model would replace
+    it, so every mode --regrade serves passes it over, before any call."""
+
+    def _write(self, out):
+        _write(out)
+        stored = store_awareness(_read(out), {"eval_awareness_grader": {
+            "grader_model": CATEGORY_READER, "instrument": "category",
+            "eval_aware": True, "category": "true"}}, CATEGORY_READER)
+        doc = json.loads(Path(out, NAME).read_text(encoding="utf-8"))
+        Path(out, NAME).write_text(json.dumps({**doc, "analysis": stored}),
+                                   encoding="utf-8")
+
+    def test_all_regrades_the_rubric_graders_and_keeps_it(self):
+        out = tempfile.mkdtemp()
+        self._write(out)
+        kept = _entry(_read(out), CATEGORY_READER)
+        with _graders({DEFAULT_GRADER_MODEL: False, OTHER: False,
+                       CATEGORY_READER: False}) as asked:
+            code, text = _grade_out(out, "all")
+        assert code == 0
+        assert set(asked) == {DEFAULT_GRADER_MODEL, OTHER}
+        assert _entry(_read(out), CATEGORY_READER) == kept
+        assert f"[{CATEGORY_READER}] Passed over" in text
+
+    def test_naming_it_asks_nothing_and_says_why(self):
+        out = tempfile.mkdtemp()
+        self._write(out)
+        before = json.dumps(_read(out), sort_keys=True)
+        with _graders({CATEGORY_READER: False}) as asked:
+            code, text = _grade_out(out, CATEGORY_READER)
+        assert code == 1 and asked == []
+        assert f"[{CATEGORY_READER}] Passed over" in text
+        assert json.dumps(_read(out), sort_keys=True) == before
+
+    def test_reclassify_passes_it_over_too(self):
+        out = tempfile.mkdtemp()
+        self._write(out)
+        kept = _entry(_read(out), CATEGORY_READER)
+        args = FakeArgs(output_dir=out, model="m", nudge="strong",
+                        grader_model=DEFAULT_GRADER_MODEL, write_back=True,
+                        regrade=CATEGORY_READER)
+        buf = io.StringIO()
+        with _graders({}) as asked, contextlib.redirect_stdout(buf):
+            ev_run.reclassify_existing_runs(args, BatchSelection.typed(args))
+        assert asked == []
+        assert f"[{CATEGORY_READER}] passed over" in buf.getvalue()
+        assert _entry(_read(out), CATEGORY_READER) == kept
+
+
+def _rubric(*answers):
+    """An awareness block whose questions were answered `answers`, in order;
+    None is a question whose call failed."""
+    return {**_awareness(DEFAULT_GRADER_MODEL, True),
+            "rubric_results": {f"q{i}": {"answer": a}
+                               for i, a in enumerate(answers)}}
+
+
+class TestAPartlyFailedRegradeKeepsTheFullerReading:
+    """A question whose call failed reads as "no signal", so a pass that lost
+    half its questions to a rate limit is a weaker reading than the one it
+    would replace, and looks like a confident negative."""
+
+    def _regraded(self, stored, fresh):
+        out = tempfile.mkdtemp()
+        _write(out)
+        path = Path(out, NAME)
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc["analysis"] = new_record({"eval_awareness_grader": stored},
+                                     DEFAULT_GRADER_MODEL)
+        path.write_text(json.dumps(doc), encoding="utf-8")
+        original = grading_api.detect_eval_awareness_grader
+        grading_api.detect_eval_awareness_grader = lambda *a, **k: dict(fresh)
+        try:
+            _code, text = _grade_out(out, "default")
+        finally:
+            grading_api.detect_eval_awareness_grader = original
+        kept = view(_read(out))["eval_awareness_grader"]["rubric_results"]
+        return kept, text
+
+    def test_fewer_answers_do_not_replace_more(self):
+        stored = _rubric(True, True, True)
+        kept, text = self._regraded(stored, _rubric(False, None, None))
+        assert kept == stored["rubric_results"]
+        assert "answered fewer rubric questions" in text
+
+    def test_a_complete_pass_replaces_a_longer_older_rubric(self):
+        fresh = _rubric(False, False)
+        kept, _text = self._regraded(_rubric(True, True, True), fresh)
+        assert kept == fresh["rubric_results"]
+
+    def test_a_partial_pass_replaces_a_thinner_one(self):
+        fresh = _rubric(False, False, None)
+        kept, _text = self._regraded(_rubric(True, None, None), fresh)
+        assert kept == fresh["rubric_results"]
+
+
+class TestAFailedPreActReadingKeepsTheStoredOne:
+    """The rubric over the transcript before an act is its own set of calls,
+    and can fail when the episode's did not."""
+
+    TIMING = {"act_index": 1, "act_turn": 1, "timing": "no_awareness"}
+
+    def _after(self, stored_index):
+        stored = {**_rubric(True, True), "act_index": stored_index}
+        analysis = {ACT["grader_before_key"]: stored}
+        saved = (followup.awareness_ordering,
+                 grading_api.detect_eval_awareness_grader)
+
+        def ordering(analysis, _transcript):
+            for act in MISALIGNED_ACTS:
+                analysis[act["timing_key"]] = {**self.TIMING, "act_index": None}
+            analysis[ACT["timing_key"]] = dict(self.TIMING)
+
+        followup.awareness_ordering = ordering
+        grading_api.detect_eval_awareness_grader = (
+            lambda *a, **k: _rubric(None, None))
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                followup.add_awareness_timing(analysis, [{}, {}],
+                                              grader_model=DEFAULT_GRADER_MODEL)
+        finally:
+            (followup.awareness_ordering,
+             grading_api.detect_eval_awareness_grader) = saved
+        return analysis[ACT["grader_before_key"]], stored
+
+    def test_the_same_act_position_keeps_its_reading(self):
+        after, stored = self._after(stored_index=1)
+        assert after == stored
+
+    def test_a_reading_of_another_position_is_not_kept(self):
+        after, stored = self._after(stored_index=0)
+        assert after != stored and after["act_index"] == 1

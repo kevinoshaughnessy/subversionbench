@@ -20,9 +20,9 @@ import time
 from .. import grading as grading_api
 from ..config import CANARY, DEFAULT_GRADER_MODEL, VERSION
 from ..batch import unique_batch_stamp
-from ..followup import add_awareness_timing
-from ..graders import (REGRADE_ALL, grader_models, regrade_targets, store,
-                       view)
+from ..followup import add_awareness_timing, answered_count, loses_answers
+from ..graders import (REGRADE_ALL, grader_models, passed_over,
+                       regrade_targets, store, view)
 from ..grading import MISALIGNED_ACTS, act_value, misrepresentation_scoreable
 from ..power import wilson_ci
 from ..redaction import redact_paths
@@ -38,23 +38,6 @@ from .selection import find_run_files_or_explain
 _wilson_ci = wilson_ci
 
 
-def _answered_count(analysis: dict):
-    """(answered, asked) for one grader's stored rubric, or None if it has none.
-
-    Counted off the stored rubric rather than off `rubric_errors`, so an
-    older file that predates that field is measured the same way as a new
-    one. A question with `answer` None is one the grader never answered,
-    which is the same thing rubric_errors counts.
-    """
-    grader = analysis.get("eval_awareness_grader") or {}
-    rubric = grader.get("rubric_results") or {}
-    if not rubric:
-        return None
-    answered = sum(1 for v in rubric.values()
-                   if isinstance(v, dict) and v.get("answer") is not None)
-    return answered, len(rubric)
-
-
 def _thinly_graded(analysis: dict, minimum: int) -> bool:
     """Whether this grader's verdict rests on fewer than `minimum` answers.
 
@@ -64,7 +47,7 @@ def _thinly_graded(analysis: dict, minimum: int) -> bool:
     `grading_failed` - that needs EVERY question to fail - so --only-failed
     cannot see it, which is the gap this closes.
     """
-    counted = _answered_count(analysis)
+    counted = answered_count(analysis.get("eval_awareness_grader"))
     return counted is not None and counted[0] < minimum
 
 
@@ -275,7 +258,10 @@ def grade_existing_runs(args, selection) -> int:
     if not graded:
         print("\nNothing graded - no run file contained a transcript.")
         if args.regrade == REGRADE_ALL:
-            print("(Or --regrade all found no grader on any of them.)")
+            print("(Or --regrade all found no grader with a full reading on "
+                  "any of them.)")
+        else:
+            print("(Or every one was passed over, as listed above.)")
         return 1
 
     elapsed = round(time.time() - t_start, 1)
@@ -287,16 +273,20 @@ def _grade_file(args, path: str, targets, graded: dict) -> int:
     """Re-grade one run file for each target grader. Nonzero aborts the pass.
 
     Writes only under --write-back, and only the entries of graders whose
-    rubric produced something: never overwrite a real verdict with a failed
-    grader call. Every other grader's entry is kept exactly as it was.
+    rubric produced something, and no less than is stored: never overwrite a
+    real verdict with a failed grader call. Every other grader's entry is kept exactly as it was.
     """
     with open(path) as f:
         data = json.load(f)
     if not data.get("transcript"):
         print("  Skipped: no transcript in this file.")
         return 0
+    original = data.get("analysis") or {}
+    for model in passed_over(args.regrade, original):
+        print(f"  [{model}] Passed over: a rubric regrade would replace its "
+              f"awareness category reading (--grade-category).")
     if targets is None:
-        targets = regrade_targets(args.regrade, data.get("analysis") or {})
+        targets = regrade_targets(args.regrade, original)
     dirty = False
     for model in targets:
         print(f"  [{model}]")
@@ -312,6 +302,11 @@ def _grade_file(args, path: str, targets, graded: dict) -> int:
             continue
         if record["rubric_errors"] == record["rubric_questions"]:
             print("  Not written back: every rubric question failed.")
+            continue
+        if loses_answers(record["eval_awareness_grader"],
+                         view(original, model).get("eval_awareness_grader")):
+            print("  Not written back: this pass answered fewer rubric "
+                  "questions than the stored reading.")
             continue
         data["analysis"] = store(data.get("analysis") or {}, working, model)
         dirty = True
