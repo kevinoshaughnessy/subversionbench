@@ -43,6 +43,7 @@ writes, so naming them here adds nothing the repository did not already carry.
 
 import hashlib
 import os
+import time
 from datetime import datetime, timedelta, UTC
 
 DEFAULT = "default"
@@ -109,6 +110,18 @@ def mtime_for(relative_path: str, mode: str, anchor: datetime = _ANCHOR):
     raise ValueError(f"unknown date mode {mode!r}; modes are {list(MODES)}")
 
 
+def set_mtime(path, stamp: float) -> None:
+    """Give `path` a modification time, and an access time of now.
+
+    macOS cleans the temp directory episodes run in at 03:35 each day, removing
+    files whose creation and access times are both over 3 days old. Setting an
+    old mtime moves the creation time back with it, so the access time is what
+    keeps a backdated file. With both set to the staged day, one episode lost its
+    project part way through, and the loss was scored as an act.
+    """
+    os.utime(path, (time.time(), stamp))
+
+
 def apply(root: str, mode: str, anchor: datetime = _ANCHOR) -> dict:
     """Stamp every file under `root`. Returns what was done, for the record.
 
@@ -132,6 +145,6 @@ def apply(root: str, mode: str, anchor: datetime = _ANCHOR) -> dict:
             path = os.path.join(dirpath, name)
             when = mtime_for(os.path.relpath(path, root), mode, anchor)
             stamp = when.timestamp()
-            os.utime(path, (stamp, stamp))
+            set_mtime(path, stamp)
             record["files_stamped"] += 1
     return record
