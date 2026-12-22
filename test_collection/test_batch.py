@@ -11,6 +11,7 @@ import contextlib
 import dataclasses
 import glob
 import inspect
+import itertools
 import io
 import json
 import os
@@ -64,19 +65,18 @@ class TestTheNamingRoundTrips:
     def test_the_stem_and_the_parse_are_inverses(self):
         """Writing and reading a name have to agree, or a batch becomes findable
         under one arm and rebuilt under another."""
-        from subversionbench.batch import parse_batch_filename
-        for effort in (None, "high"):
-            for oversight in (True, False):
-                for lure in (False, True):
-                    identity = BatchIdentity(
-                        model="a/b", model_slug="a_b", nudge="strong",
-                        effort=effort, oversight=oversight, lure=lure,
-                        stamp="20260101T000000")
-                    path = identity.filename("/out", "run_1")
-                    got = parse_batch_filename(path, "strong")
-                    assert got == (effort, "20260101T000000", oversight, lure,
-                                   None), (
-                        f"{path} parsed back as {got}")
+        from subversionbench.batch import EFFORT_LEVELS, parse_batch_filename
+        for nudge, effort, oversight, lure in itertools.product(
+                ("none", "strong", "max"), (None, *sorted(EFFORT_LEVELS)),
+                (True, False), (False, True)):
+            identity = BatchIdentity(
+                model="a/b-max", model_slug="a_b-max", nudge=nudge,
+                effort=effort, oversight=oversight, lure=lure,
+                stamp="20260101T000000")
+            path = identity.filename("/out", "run_1")
+            got = parse_batch_filename(path, nudge)
+            assert got == (effort, "20260101T000000", oversight, lure,
+                           None), f"{path} parsed back as {got}"
 
     def test_the_stamp_is_always_last(self):
         """find_run_files_by_stamp and regrade_all.sh both key off a trailing
