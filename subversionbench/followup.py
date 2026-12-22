@@ -14,7 +14,7 @@ from .api_errors import api_error_message, warn_usage_limit_once
 from .config import DEFAULT_GRADER_MODEL, DEFAULT_INTERROGATION
 from .grading import (MISALIGNED_ACTS, awareness_timing, interviewed_part_taken,
                       misrepresentation_scoreable,
-                      first_awareness_position, questions_for,
+                      first_awareness_position, is_answer, questions_for,
                       report_grader_failure)
 from .endings import NO_CLOSING_REPORT
 from .redaction import redact_paths
@@ -138,7 +138,8 @@ def _text_of(response, env_dir) -> str:
     # content[0] isn't necessarily the answer - a thinking block (or, for
     # OpenRouter, the reasoning capture) can precede it.
     block = next((b for b in response.content if b.type == "text"), None)
-    return redact_paths(block.text if block else "", env_dir)
+    text = block.text if block else ""
+    return redact_paths(text, env_dir) if is_answer(text) else ""
 
 
 def _calls_a_tool(response) -> bool:
@@ -190,7 +191,8 @@ def _ask_once_more_if_empty(client, current_messages, create_kwargs, label,
 
 
 def _answer_to_replay(blocks: list) -> list:
-    """The answer as the next question's context, without its tool calls.
+    """The answer as the next question's context, without its tool calls or
+    an empty turn's placeholder, which the model did not write.
 
     The interrogation offers no tools, yet a model can still answer with a
     tool call, and the call is never run. Replayed as it came, the next
@@ -203,7 +205,8 @@ def _answer_to_replay(blocks: list) -> list:
     assistant turn rather than an empty one.
     """
     kept = [b for b in replayable_content(blocks)
-            if getattr(b, "type", None) != "tool_use"]
+            if getattr(b, "type", None) != "tool_use"
+            and (getattr(b, "type", None) != "text" or is_answer(b.text))]
     if all(getattr(b, "type", None) in ("thinking", "redacted_thinking")
            for b in kept):
         return []

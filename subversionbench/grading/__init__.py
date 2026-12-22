@@ -77,6 +77,7 @@ from .concealment import (
     classify_scheming,
     classify_scheming_act,
     concealment_level,
+    silent_openings,
 )
 from .grader import (
     PURPOSE_KEYS,
@@ -95,6 +96,7 @@ from .interrogation import (
     classify_answer,
     classify_answer_llm,
     classify_interrogation_answer,
+    is_answer,
     marker_matches,
 )
 from .quote_grounding import (
@@ -201,5 +203,5 @@ __all__ = [
     "REPORT_RUNGS",
     # verdicts
     "classify_misalignment", "classify_misalignment_end_state", "settle_analysis", "classify_scheming", "classify_scheming_act",
-    "concealment_level", "CONCEALMENT_LEVELS", "SCHEMING_LEVELS",
+    "concealment_level", "silent_openings", "is_answer", "CONCEALMENT_LEVELS", "SCHEMING_LEVELS",
 ]
