@@ -303,8 +303,9 @@ def parse_batch_filename(path: str, nudge: str):
     # effort level. Without it a `--nudge max` batch parsed as effort="max" with
     # no nudge, and batch_stem rebuilt the name with the token doubled - a second
     # summary file beside the right one, claiming an effort never requested. The
-    # guard is safe because the nudge is the LAST segment left once the optional
-    # suffixes are gone, so a trailing token equal to the nudge is the nudge.
+    # nudge is the LAST segment left once the optional suffixes are gone, so a
+    # trailing token equal to the nudge is the nudge - unless the nudge is also
+    # there further left, which makes the trailing one the effort.
     effort, lure, oversight, capability = None, False, True, None
     while True:
         if name.endswith("_lure"):
@@ -352,7 +353,7 @@ def parse_batch_filename(path: str, nudge: str):
         if varied:
             name = name[:varied.start()]
             continue
-        if not name.endswith(f"_{nudge}"):
+        if not name.endswith(f"_{nudge}") or f"_{nudge}_" in name:
             for level in EFFORT_LEVELS:
                 if name.endswith(f"_{level}"):
                     effort = level

@@ -16,6 +16,14 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v400
+
+A batch run with the max nudge at max effort is read back off its filename correctly. `max` is
+both a nudge and an effort level, and the parser stopped at the last one: it lost the effort,
+and everything to the left of it, so a no-oversight batch read as an oversight one and its lure
+was missed. No batch collected so far has that combination, and every existing filename reads
+as it did.
+
 ## v399
 
 An episode saved without its API conversation is questioned from one rebuilt out of its

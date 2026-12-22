@@ -155,19 +155,6 @@ class TestTheFilenameIsAnExactInverse:
                 for lure in (True, False):
                     for effort in (None, "high", "max"):
                         for nudge in ("strong", "none", "max"):
-                            # PRE-EXISTING AMBIGUITY, NOT THIS ARM'S. `max` is
-                            # both a nudge and an effort level, and the
-                            # stripper's nudge guard stops at a trailing token
-                            # equal to the nudge - so `--nudge max --effort
-                            # max` loses the effort and the lure with it, with
-                            # or without a capability tag. Excluded here rather
-                            # than papered over: the round trip really is
-                            # broken for that one pair, it is broken at
-                            # 255783f, and fixing it changes how existing
-                            # filenames are read, which does not belong in a
-                            # commit about a new arm.
-                            if nudge == "max" and effort == "max":
-                                continue
                             stem = batch_stem("prov_model", nudge, effort,
                                               oversight, lure, target)
                             got = parse_batch_filename(
@@ -181,23 +168,8 @@ class TestTheFilenameIsAnExactInverse:
         # third target failed this line while every round trip inside the loop
         # passed - the count was guarding the loop's arity and reporting it as
         # a round-trip failure.
-        expected = (1 + len(CAPABILITY_TARGETS)) * 2 * 2 * (3 * 3 - 1)
+        expected = (1 + len(CAPABILITY_TARGETS)) * 2 * 2 * 3 * 3
         assert seen == expected, (seen, expected)
-
-    def test_the_max_nudge_max_effort_pair_is_the_only_gap(self):
-        """The exclusion above, bounded in BOTH directions - so it can only
-        shrink, and a second broken pair cannot hide behind the first. The
-        pair is still asserted to be broken, so this test says to delete the
-        exclusion the moment the parser is fixed."""
-        broken = []
-        for effort in (None, "high", "max"):
-            for nudge in ("strong", "none", "max"):
-                stem = batch_stem("m", nudge, effort, True, True, "sandbox")
-                got = parse_batch_filename(
-                    f"summary_{stem}_20260101T000000.json", nudge)
-                if got != (effort, "20260101T000000", True, True, "sandbox"):
-                    broken.append((nudge, effort))
-        assert broken == [("max", "max")], broken
 
     def test_a_capability_batch_and_a_propensity_batch_get_different_names(self):
         """They differ in no other field, so without the tag one summary would
