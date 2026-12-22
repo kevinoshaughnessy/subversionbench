@@ -22,7 +22,8 @@ python -m subversionbench.run_eval --model x-ai/grok-4.5 --runs 225 --resume 202
 Episodes already on disk under that stamp are loaded and skipped, so a resume only
 pays for what is missing. `--max-consecutive-failures` (default 5) stops the batch
 if the failures are systematic — a withdrawn model or a bad key — rather than
-burning the budget on it. Failure counts, grader failures and turn-capped episodes
+burning the budget on it. A batch stopped that way, or by a rejected key, exits 1 however many
+episodes it saved, so `run_all_arms.sh` lists the arm as failed. Failure counts, grader failures and turn-capped episodes
 are all reported in the summary rather than silently pooled into the rates.
 
 A batch can stop once, after its first episode, to ask a question. If that episode's

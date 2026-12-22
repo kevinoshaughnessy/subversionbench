@@ -151,6 +151,27 @@ class TestThinkingSurface:
         assert not is_known_anthropic_model("claude-opus-6")
         assert is_known_anthropic_model("claude-opus-5")
 
+    def test_a_point_release_is_never_sent_a_disable_it_may_reject(self):
+        """Opus 5.5, Sonnet 5.5 and both 5.6 models each took the 5 row's
+        can_disable by prefix, and answer "disabled" with a 400. The 5.6 pair
+        has rows; the last three stand for releases nobody has listed."""
+        from subversionbench.reasoning import short_call_thinking_kwargs
+
+        for model in ("claude-opus-5-6", "claude-sonnet-5-6",
+                      "claude-opus-5-9", "claude-haiku-5-6-20270101",
+                      "claude-opus-6"):
+            kwargs, tokens = short_call_thinking_kwargs(model, 200)
+            assert "thinking" not in kwargs, model
+            assert kwargs["output_config"] == {"effort": "low"}, model
+            assert tokens > 200, model
+
+    def test_a_dated_snapshot_is_not_a_point_release(self):
+        from subversionbench.reasoning import thinking_surface
+
+        for model in ("claude-opus-5", "claude-haiku-5-5"):
+            assert (thinking_surface(f"{model}-20270101")
+                    == thinking_surface(model)), model
+
     def test_no_entry_is_shadowed_by_an_earlier_prefix(self):
         """The ordering rule the table states, checked over the whole table.
 

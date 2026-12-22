@@ -460,7 +460,7 @@ class TestZipShNeverArchivesTheHeldOutCorpus:
         """A skip would be wrong here. --dirs means "this one and no others", so
         dropping it silently would report success over an archive the caller
         never got."""
-        with self._made("eval_results_zzztest_heldout") as name:
+        with self._made("eval_results_zzztest_heldout_named") as name:
             result = subprocess.run(
                 [os.path.join(self._root(), "zip.sh"), "--dirs", name],
                 cwd=self._root(), capture_output=True, text=True, timeout=120)

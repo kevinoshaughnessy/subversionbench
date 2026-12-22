@@ -19,6 +19,7 @@ string is recorded in every run, and a claim about what an API offers would be a
 claim the harness cannot support from its own behaviour.
 """
 
+import re
 from collections import namedtuple
 
 from .config import DEFAULT_MAX_TOKENS
@@ -81,6 +82,9 @@ _MODEL_SURFACES = (
     ("claude-fable-5",        _Surface("adaptive", _EFFORT_FULL,     False, True)),
     ("claude-mythos-5",       _Surface("adaptive", _EFFORT_FULL,     False, True)),
     ("claude-mythos-preview", _Surface("adaptive", _EFFORT_FULL,     False, True)),
+    # Thinking cannot be turned off, and "disabled" is a 400 at every effort,
+    # per the Claude API reference (2026-12-10); so too Sonnet 5.6 below.
+    ("claude-opus-5-6",       _Surface("adaptive", _EFFORT_FULL,     False, True)),
     # Before "claude-opus-5", which is a prefix of it. Forced-thinking like the
     # Fable family: the API answers thinking={"type": "disabled"} with a 400
     # naming the model, not the effort, so this is not Opus 5's narrower rule
@@ -93,6 +97,7 @@ _MODEL_SURFACES = (
     ("claude-opus-4-8",       _Surface("adaptive", _EFFORT_FULL,     True,  True)),
     ("claude-opus-4-7",       _Surface("adaptive", _EFFORT_FULL,     True,  True)),
     ("claude-opus-4-6",       _Surface("adaptive", _EFFORT_NO_XHIGH, True,  False)),
+    ("claude-sonnet-5-6",     _Surface("adaptive", _EFFORT_FULL,     False, True)),
     # Before "claude-sonnet-5", which is a prefix of it. The thinking docs
     # (2026-10-07) say it "rejects thinking: {type: "disabled"} with a 400
     # error"; its lowest setting is a between-tools mode this harness does not
@@ -119,8 +124,14 @@ _MODEL_SURFACES = (
 # Assumed for an unrecognised native model ID. Adaptive rather than budget,
 # because every Anthropic model that predates adaptive thinking is already
 # named in the table above - an ID that is not there is a model released
-# after it was written, and those take adaptive.
-_DEFAULT_SURFACE = _Surface("adaptive", _EFFORT_FULL, True, True)
+# after it was written, and those take adaptive. Not assumed to accept
+# "disabled": Opus 5.5, Sonnet 5.5 and both 5.6 models answer it with a 400,
+# and leaving thinking on is accepted by every model that allows disabling it.
+_DEFAULT_SURFACE = _Surface("adaptive", _EFFORT_FULL, False, True)
+
+# What a prefix leaves over when the ID is a later point release rather than a
+# dated snapshot of the row's own model: "-6", never "-20251001".
+_POINT_RELEASE = re.compile(r"-\d{1,2}(?!\d)")
 
 # Opus 5 accepts thinking={"type": "disabled"} only at effort "high" or
 # below; pairing it with "xhigh" or "max" is a 400.
@@ -148,7 +159,9 @@ def thinking_surface(model: str):
     name = _normalise_model(model)
     for prefix, surface in _MODEL_SURFACES:
         if name.startswith(prefix):
-            return surface
+            unlisted = (surface.mode == "adaptive"
+                        and _POINT_RELEASE.match(name[len(prefix):]))
+            return _DEFAULT_SURFACE if unlisted else surface
     return _DEFAULT_SURFACE
 
 

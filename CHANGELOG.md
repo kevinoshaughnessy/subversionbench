@@ -16,6 +16,17 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v397
+
+`claude-opus-5-6` and `claude-sonnet-5-6` have rows of their own in the thinking table. Each
+took the 5 row by prefix, so a short grader call sent `thinking: disabled`, which both answer
+with a 400 - the failure Opus 5.5 and Sonnet 5.5 had before them. A point release with no row no
+longer takes the older model's: it, and any Claude ID the table does not know, is assumed not to
+accept a disable and is asked for the low effort with room to think instead.
+
+A batch that aborts - too many failures in a row, or a rejected key - now exits 1 even where it
+saved episodes. It exited 0, so `run_all_arms.sh` left the arm off its list of failures.
+
 ## v396
 
 An interrogation question the model returned nothing to is no longer read as answered. The
