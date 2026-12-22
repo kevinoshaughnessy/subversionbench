@@ -32,6 +32,7 @@ from ..graders import view
 from ..batch import unique_batch_stamp
 from ..config import CANARY, VERSION
 from ..redaction import redact_paths
+from ..results_file import save_json
 from .selection import find_run_files_or_explain
 
 SELF_KIND_FIELD = "awareness_kind_self"
@@ -91,8 +92,7 @@ def _grade_one(path: str, model: str, write_back: bool) -> dict:
 
     if write_back and kind is not None:
         data.setdefault("analysis", {})[SELF_KIND_FIELD] = block
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, default=str)
+        save_json(path, data, default=str)
         print(f"  Written to analysis.{SELF_KIND_FIELD}")
 
     return {"run_file": os.path.basename(path),
@@ -215,8 +215,7 @@ def _report(args, selection, model: str, rows: list, n_files: int,
     stamp = unique_batch_stamp(args.output_dir)
     out = (f"{args.output_dir}/kindself_{selection.model_slug}"
            f"_{selection.nudge}_{stamp}.json")
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump(document, f, indent=2, default=str)
+    save_json(out, document, default=str)
     print(f"\nSaved to {redact_paths(out)}")
     if not args.write_back:
         print("Run files were not modified (pass --write-back to record the "

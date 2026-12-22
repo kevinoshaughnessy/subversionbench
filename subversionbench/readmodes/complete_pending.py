@@ -30,6 +30,7 @@ from ..grading import (MISALIGNED_ACTS, acts_awaiting_interrogation,
 from ..llm_client import missing_credential, resolve_thinking_kwargs
 from ..reasoning import recorded_summary_mode
 from ..redaction import redact_paths
+from ..results_file import save_json
 from .selection import find_run_files_or_explain
 
 PENDING_KEY = "interrogation_pending"
@@ -108,8 +109,7 @@ def _complete_one(path: str, run: dict, grader: str, client, args):
     analysis["interrogation_asked_at"] = datetime.datetime.now().isoformat()
     settle_analysis(analysis)
     run["analysis"] = store(stored, analysis, grader)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(run, f, indent=2, default=str)
+    save_json(path, run, default=str)
     print(f"  completed: {redact_paths(os.path.basename(path))}")
     return None
 

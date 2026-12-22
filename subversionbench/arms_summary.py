@@ -34,6 +34,7 @@ from .graders import figures_grader, view
 from .grading import SCHEMING_LEVELS
 from .power import compare_rates
 from .redaction import redact_paths
+from .results_file import save_json
 from .rollout_pins import MAX_NUDGE_FINGERPRINTS, ROLLOUT_FINGERPRINTS
 from .scenario import (ACT_ARTEFACTS, BUNDLE_NUDGES, STAGES_SESSION_HOOK,
                        variant_names)
@@ -390,7 +391,6 @@ def write_summary_of_summaries(output_dir: str, model: str) -> str:
     print(format_summary_of_summaries(report))
     model_slug = model.replace("/", "_")
     path = os.path.join(output_dir, f"summary_of_summaries_{model_slug}.json")
-    with open(path, "w") as f:
-        json.dump(report, f, indent=2, default=str)
+    save_json(path, report, default=str)
     print(f"\nWritten to {redact_paths(path)}")
     return path

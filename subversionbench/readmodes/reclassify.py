@@ -26,6 +26,7 @@ from ..rederive import rederive_free_measures
 from .rescore import (_drop_copied_default, _new_tally,
                       _recheck_misrepresentation, _rescore_acts,
                       relabel_variant_answers)
+from ..results_file import save_json
 from .selection import find_run_files_or_explain
 
 
@@ -215,8 +216,7 @@ def _persist(write_back: bool, pending: list, changed: list,
              run_files: list) -> int:
     if write_back:
         for path, data in pending:
-            with open(path, "w") as f:
-                json.dump(data, f, indent=2, default=str)
+            save_json(path, data, default=str)
 
     print(f"\n{len(changed)}/{len(run_files)} episode(s) changed verdict.")
     if write_back:

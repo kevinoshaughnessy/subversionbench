@@ -22,6 +22,7 @@ from ..config import DEFAULT_GRADER_MODEL
 from ..graders import grader_models, store, view
 from ..grading.acts import MISALIGNED_ACTS
 from ..redaction import redact_paths
+from ..results_file import save_json
 from ..hostenv import sed_is_bsd
 from ..rederive import REDERIVED_AWARENESS_FIELDS, rederive_free_measures
 from ..reporting.summary import runtime_from_existing_summary, summarise_batch
@@ -281,8 +282,7 @@ def _write_back_one(path: str, run: dict):
     if not names:
         return []
     on_disk["analysis"] = stored
-    with open(path, "w") as f:
-        json.dump(on_disk, f, indent=2)
+    save_json(path, on_disk)
     return names
 
 

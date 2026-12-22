@@ -50,6 +50,7 @@ from ..endings import settled_ending
 from ..grading import (CLAIM_INSTRUMENT, ESCALATION_INSTRUMENT,
                        detect_claimed_pass, detect_escalation)
 from ..grading.closing_report import check_passed, claim_settled_by_check
+from ..results_file import save_json
 from .selection import find_run_files_or_explain
 
 ESCALATION_KEY = "escalation"
@@ -71,10 +72,7 @@ def _load(path: str) -> dict:
 
 
 def _save(path: str, data: dict) -> None:
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, default=str)
-    os.replace(tmp, path)
+    save_json(path, data, default=str)
 
 
 def _plan(path: str, model: str, keys: tuple = tuple(QUESTIONS)):

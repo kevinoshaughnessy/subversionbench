@@ -35,6 +35,7 @@ from ..grading.category import (FATAL_ERROR_KINDS as _FATAL_ERRORS,
                                 calls_needed, category_reading)
 from ..graders import (awareness_keys, graders_of, is_awareness_only,
                        store_awareness, view)
+from ..results_file import save_json
 from .selection import find_run_files_or_explain
 
 
@@ -88,10 +89,7 @@ def _write(path: str, model: str, blocks: dict) -> None:
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     data["analysis"] = store_awareness(data.get("analysis") or {}, keep, model)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, default=str)
-    os.replace(tmp, path)
+    save_json(path, data, default=str)
 
 
 def grade_category_runs(args, selection) -> int:

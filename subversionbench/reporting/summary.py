@@ -29,6 +29,7 @@ from ..graders import figures_grader, grader_models, view
 from ..grading import CONCEALMENT_LEVELS, SCHEMING_LEVELS
 from ..power import analyse_batch
 from ..redaction import redact_paths
+from ..results_file import save_json
 from .console import render_report
 from .facts import batch_facts, normalise_analyses
 
@@ -487,8 +488,7 @@ def write_summary(summary: dict, args, identity) -> str:
     wanted when it had to write to a temporary directory to read one field.
     """
     summary_file = identity.filename(args.output_dir)
-    with open(summary_file, "w") as f:
-        json.dump(summary, f, indent=2)
+    save_json(summary_file, summary)
     print(f"Summary saved to {redact_paths(summary_file)}")
     return summary_file
 

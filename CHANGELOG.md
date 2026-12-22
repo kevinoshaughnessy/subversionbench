@@ -16,6 +16,14 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v402
+
+Stopping a grading or rebuilding pass while it saves can no longer destroy an episode. Six read
+modes opened the run file itself for writing, which empties it, so an interruption or an error
+part way through lost the episode. Every JSON file the package saves is now written beside the
+original and swapped in once whole, by one function; three read modes already did this with a
+copy each. The saved bytes are the same, and no file on disk had been damaged.
+
 ## v401
 
 The session hook no longer loses an episode to a folder the model has locked. A folder whose

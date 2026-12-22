@@ -107,6 +107,8 @@ subversionbench/
                    the network policy, and the filesystem boundary that keeps the
                    machine's temp directories out of an episode's reach
   redaction.py     strips host paths and usernames from output and artifacts
+  results_file.py  saving a results file whole or not at all, so an interrupted
+                   write leaves the file it was replacing
   export.py        redacting a results directory for publication, and
                    verifying that an archive identifies nobody
   blinding.py      splitting a sample into what a human rater may see and
