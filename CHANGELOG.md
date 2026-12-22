@@ -16,6 +16,18 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v401
+
+The session hook no longer loses an episode to a folder the model has locked. A folder whose
+files can be listed but not inspected is passed over, as its comment already said, and a file
+due in a folder the model has made read-only is recorded as refused rather than raising.
+
+A grader reply that arrived but could not be read is no longer asked again because of its own
+words. The error carries the reply's text, and that text was searched for the marks of a failed
+call, so a reply mentioning a timeout was taken for one. No stored r10 error had been.
+
+`client_sdk` records the google-genai version, which a native Gemini episode depends on.
+
 ## v400
 
 A batch run with the max nudge at max effort is read back off its filename correctly. `max` is

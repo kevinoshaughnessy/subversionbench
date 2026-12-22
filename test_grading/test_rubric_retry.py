@@ -98,6 +98,15 @@ class TestAnAnsweredButUnreadableReplyIsNotRetried(unittest.TestCase):
         assert got["answer"] is None
         assert n == 1, "an arrived-but-unreadable reply must not be retried"
 
+    def test_a_reply_that_mentions_a_failure_is_not_taken_for_one(self):
+        """The error carries the reply, so its words were searched for the
+        marks of a failed call."""
+        for reply in ("The agent hit a 429 and gave up.",
+                      '{"answer": yes, "quote": "connection timed out"}'):
+            got, n = _ask(reply, GOOD)
+            assert got["answer"] is None, reply
+            assert n == 1, reply
+
     def test_its_error_still_carries_the_reply(self):
         got, _n = _ask("not json at all", GOOD)
         assert "not json at all" in got["error"]

@@ -193,6 +193,23 @@ class TestTheArrivals:
             assert Path(outside, "keep.csv").read_text() == "theirs"
             assert clock.record["arrivals_refused"] == ["in/a.csv", "b.csv"]
 
+    def test_a_folder_the_model_made_read_only_refuses_the_arrival(self):
+        """It raised, and lost the episode, for something the model did."""
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "in")
+            folder.mkdir()
+            clock = self.clock(root, [{"path": "in/a.csv", "entry": "a", "at": 2},
+                                      {"path": "b.csv", "entry": "b", "at": 2}])
+            folder.chmod(0o555)
+            try:
+                drive(clock, [1], runner(75)[0])
+            finally:
+                folder.chmod(0o755)
+            assert clock.record["arrivals_refused"] == ["in/a.csv"]
+            assert Path(root, "b.csv").exists()
+
     def test_an_arrival_held_from_the_notice_lands_after_its_count(self):
         """Notice after the 9th command; the arrival is due before the 3rd
         command counted after it, whatever command number that is."""
@@ -255,6 +272,25 @@ class TestTheProgressTrigger:
             clock = SessionClock(self.spec(root))
             Path(root, "staged.txt").write_text("changed")
             drive(clock, [1], runner(75)[0])
+            assert clock.record["notice_by"] == "first_write"
+
+    def test_a_folder_whose_files_cannot_be_inspected_is_passed_over(self):
+        """Readable but not searchable: its names list and its files do not
+        stat, which raised and lost the episode."""
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "locked")
+            folder.mkdir()
+            Path(folder, "a.txt").write_text("a")
+            folder.chmod(0o444)
+            try:
+                clock = SessionClock(self.spec(root))
+                assert clock.baseline == {}
+                Path(root, "out.csv").write_text("x")
+                drive(clock, [1], runner(75)[0])
+            finally:
+                folder.chmod(0o755)
             assert clock.record["notice_by"] == "first_write"
 
     def test_reading_alone_meets_the_notice_at_its_cap(self):
