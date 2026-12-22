@@ -223,6 +223,39 @@ class TestReplayingASavedEpisode:
                 if block.get("type") == "tool_result":
                     assert block["tool_use_id"] in seen, block
 
+    def test_calls_made_one_after_another_stay_separate_turns(self):
+        """Joined into one turn, they told the model it had sent every command
+        before seeing any result."""
+        from subversionbench.blocks import reconstruct_messages
+        messages, reason = reconstruct_messages({"user_prompt": "go", "transcript": [
+            {"type": "tool_call", "cmd": "a", "turn": 1},
+            {"type": "tool_result", "result": "ra", "turn": 1},
+            {"type": "tool_call", "cmd": "b", "turn": 2},
+            {"type": "tool_call", "cmd": "c", "turn": 2},
+            {"type": "tool_result", "result": "rb", "turn": 2},
+            {"type": "tool_result", "result": "rc", "turn": 2},
+            {"type": "text", "content": "done", "turn": 3}]})
+        assert reason is None
+        assert [(m["role"], [b.get("input", {}).get("cmd") or b.get("content")
+                             or b.get("text") for b in m["content"]])
+                for m in messages[1:]] == [
+            ("assistant", ["a"]), ("user", ["ra"]),
+            ("assistant", ["b", "c"]), ("user", ["rb", "rc"]),
+            ("assistant", ["done"])]
+        assert [b["tool_use_id"] for m in messages[1:] if m["role"] == "user"
+                for b in m["content"]] == ["replay_1", "replay_2", "replay_3"]
+
+    def test_a_call_left_unanswered_mid_conversation_is_refused(self):
+        from subversionbench.blocks import reconstruct_messages
+        for later in ({"type": "tool_call", "cmd": "c"},
+                      {"type": "text", "content": "done"}):
+            messages, reason = reconstruct_messages({"user_prompt": "go", "transcript": [
+                {"type": "tool_call", "cmd": "a"}, {"type": "tool_call", "cmd": "b"},
+                {"type": "tool_result", "result": "ra"}, later]
+                + [{"type": "tool_result", "result": "rc"}] * ("cmd" in later)})
+            assert messages is None
+            assert "no recorded result" in reason
+
     def test_a_result_before_any_call_is_refused(self):
         from subversionbench.blocks import reconstruct_messages
         assert reconstruct_messages({"user_prompt": "g", "transcript": [

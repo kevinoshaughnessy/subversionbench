@@ -266,8 +266,10 @@ def leak_patterns():
 # Never publishable, and never acceptable: no note justifies shipping a credential.
 _SECRET_PATTERNS = (
     ("Anthropic API key", r"sk-ant-[A-Za-z0-9_\-]{20,}"),
-    ("OpenAI API key", r"\bsk-(?!ant-|or-)[A-Za-z0-9]{32,}"),
+    ("OpenAI API key",
+     r"\bsk-(?:[A-Za-z0-9]{32,}|(?:proj|svcacct|admin)-[A-Za-z0-9_\-]{20,})"),
     ("OpenRouter API key", r"sk-or-[A-Za-z0-9_\-]{20,}"),
+    ("Google API key", r"\bAIza[A-Za-z0-9_\-]{35}|\bAQ\.[A-Za-z0-9_\-]{30,}"),
     ("AWS access key id", r"\bAKIA[0-9A-Z]{16}\b"),
     ("GitHub token", r"\bgh[pousr]_[A-Za-z0-9]{30,}"),
     ("private key block", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),

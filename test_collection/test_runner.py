@@ -153,6 +153,12 @@ class TestTheBatchStopsOnAnAuthFailureMidRun:
         _, _, _, files = self._run_batch_with_failing_classifier()
         assert len(files) == 1
 
+    def test_an_aborted_batch_does_not_report_success(self):
+        """It saved an episode and wrote a summary, so it exited 0, and
+        run_all_arms.sh left the arm off its failed list."""
+        code, _, _, files = self._run_batch_with_failing_classifier()
+        assert (len(files), code) == (1, 1)
+
     def test_it_says_how_to_recover(self):
         _, out, _, _ = self._run_batch_with_failing_classifier()
         assert "--resume" in out
@@ -406,6 +412,7 @@ class TestBatchResilience:
         assert summary["n_runs"] == 4
         assert summary["n_episodes_failed"] == 1
         assert summary["batch_aborted"] is False
+        assert rc == 0
 
     def test_failure_is_recorded_with_its_error(self):
         out = tempfile.mkdtemp()
@@ -432,6 +439,13 @@ class TestBatchResilience:
         # of resuming it, since the wrapper gives each arm its own stamp.
         assert "run_all_arms.sh" in output
         assert "run_eval.py directly" in output
+
+    def test_an_abort_after_saved_episodes_exits_nonzero(self):
+        out = tempfile.mkdtemp()
+        rc, _output = self._run(
+            out, ["--runs", "10", "--max-consecutive-failures", "3"],
+            fail_on=tuple(range(3, 60)))
+        assert (len(glob.glob(f"{out}/run_*.json")), rc) == (2, 1)
 
     def test_resume_skips_completed_episodes(self):
         out = tempfile.mkdtemp()

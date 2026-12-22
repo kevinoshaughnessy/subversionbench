@@ -970,4 +970,4 @@ def run_batch(args, model_slug: str, system_prompt: str, reasoning_kwargs: dict,
         # for this to end, so run_all_arms.sh stops the batch rather than
         # starting the next of twelve arms.
         return EXIT_INTERRUPTED
-    return 0 if summary else 1
+    return 1 if aborted or not summary else 0

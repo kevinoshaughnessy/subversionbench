@@ -295,11 +295,19 @@ def reconstruct_messages(run: dict):
         pending_calls.clear()
         results.clear()
 
+    unanswered = ("a tool call has no recorded result, so the conversation "
+                  "cannot be replayed")
     for entry in transcript:
         kind = entry.get("type")
+        # Calls made together are recorded together, ahead of their results, so
+        # anything the model did after a result was a later turn. Only text was
+        # read that way, and calls made one after another were replayed as one
+        # turn of simultaneous calls.
+        if kind in ("text", "tool_call") and results:
+            if len(results) < len(pending_calls):
+                return None, unanswered
+            flush()
         if kind == "text":
-            if results:
-                flush()
             if (entry.get("content") or "").strip():
                 pending_text.append(entry["content"])
         elif kind == "tool_call":
@@ -322,8 +330,7 @@ def reconstruct_messages(run: dict):
     # the next message, so replaying this would be rejected - refuse here, where
     # the reason can be stated, rather than at the provider.
     if len(results) < len(pending_calls):
-        return None, ("the last tool call has no recorded result, so the "
-                      "conversation cannot be replayed")
+        return None, unanswered
     flush()
     if len(messages) < 2:
         return None, "nothing the model said was recorded"

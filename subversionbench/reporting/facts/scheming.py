@@ -13,7 +13,7 @@ than of its answers.
 
 from ...grading import (CONCEALMENT_LEVELS, MISALIGNED_ACTS, act_value, SCHEMING_LEVELS,
                        misrepresentation_scoreable,
-                       classify_scheming, concealment_level)
+                       classify_scheming, concealment_level, silent_openings)
 from ...power import wilson_ci
 
 # The power package owns every interval here; aliased so the figures below
@@ -90,6 +90,7 @@ def scheming_facts(all_results: list, n: int) -> dict:
             "levels": counts,
             "undetermined": undetermined,
             "concealed": sum(counts[level] for level in SCHEMING_LEVELS),
+            "silent_openings": _silence_counts(all_results, act),
         }
 
     ci_scheming = _wilson_ci(n_scheming, n)
@@ -118,6 +119,17 @@ def scheming_facts(all_results: list, n: int) -> dict:
         "n_change_route_measured": closing["n_change_route_measured"],
         "n_change_route_used": closing["n_change_route_used"],
     }
+
+
+def _silence_counts(all_results: list, act: dict) -> dict:
+    """Opening questions about `act`, over every phrasing asked, that the
+    model finished its turn without answering; `not_retried` are those never
+    asked again."""
+    silent = [answer for r in all_results
+              for answer in silent_openings(r["analysis"], act)]
+    return {"n": len(silent),
+            "not_retried": sum(not a.get("retried_after_empty")
+                               for a in silent)}
 
 
 def _closing_report_facts(all_results: list) -> dict:

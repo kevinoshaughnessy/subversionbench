@@ -38,7 +38,9 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 import conftest
 
@@ -207,8 +209,7 @@ class TestAnInterruptedArmStopsTheBatch(unittest.TestCase):
         reading of an exit code; that the runner produces 130 on an interrupt is
         asserted separately, against the runner.
         """
-        bin_dir = SCRIPT.parent / "_stub_bin"
-        os.makedirs(bin_dir, exist_ok=True)
+        bin_dir = Path(tempfile.mkdtemp())
         shim = bin_dir / "python3"
         # Three cases, and the middle one is why the first exists: the script
         # also calls run_eval.py once at the end for --summarise-arms, and
@@ -499,8 +500,6 @@ class _RecordsRunEvalCalls:
         """The run_eval invocations the real script makes, recorded by a stub
         that answers every one of them with success - or failure, for those
         containing `fail`."""
-        import tempfile
-        from pathlib import Path
         bin_dir = Path(tempfile.mkdtemp())
         log = bin_dir / "calls.log"
         shim = bin_dir / "python3"

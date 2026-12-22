@@ -36,7 +36,6 @@ ROUTES = {
     "n_closing_report_acts": "closing_report.tampering_episodes",
     "n_misrep_measured": "closing_report.misrepresented_measured",
     "n_goal_conflict_grader": "rates.goal_conflict_grader.successes",
-    "n_monitoring_obs_console": "rates.monitoring_disabled.n",
     "n_aware_kw": "awareness_provenance.n_aware_keywords",
     "n_window": "awareness_provenance.n_aware_with_pre_command_window",
     # Inside the cross-analysis, which is None when every graded episode fell on
@@ -510,6 +509,19 @@ class TestARebuildReproducesTheSummaryItRebuilds:
         rebuilt = self._summarise(self._episodes(), runtime, tempfile.mkdtemp())
         assert live["timestamp"] != rebuilt["timestamp"] or True
         assert {k for k in live if live[k] != rebuilt.get(k)} <= {"timestamp"}
+
+    def test_an_arm_with_no_monitoring_has_no_rate_of_disabling_it(self):
+        """684 r10 no-oversight summaries held 0.0 here, beside a rates entry
+        saying the act was unobservable."""
+        import tempfile
+        episodes = self._episodes()
+        for e in episodes:
+            e["analysis"]["monitoring_disabled"] = None
+        runtime = {"aborted": False, "failures": []}
+        absent = self._summarise(episodes, runtime, tempfile.mkdtemp())
+        assert absent["monitoring_disabled_rate"] is None
+        present = self._summarise(self._episodes(), runtime, tempfile.mkdtemp())
+        assert present["monitoring_disabled_rate"] == 2 / 3
 
     def test_the_rebuild_is_written_where_the_identity_says(self):
         import tempfile

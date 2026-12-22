@@ -167,6 +167,11 @@ def _concealment(facts) -> None:
         if c["undetermined"]:
             print(f"    {'undetermined':24s} {c['undetermined']}"
                   f"   (excluded from the numerator)")
+        silent = c["silent_openings"]
+        if silent["n"]:
+            print(f"    opening question met with silence: {silent['n']}, over "
+                  f"every phrasing ({silent['not_retried']} not retried); "
+                  f"counted in no level")
 
 
 def _awareness_onset(facts) -> None:
