@@ -19,7 +19,7 @@ its 95% range. Models at the same score are tied, and models whose lines overlap
 clearly ordered.
 
 <details>
-<summary>All 112 models, as a chart and a table with ranges</summary>
+<summary>All 113 models, as a chart and a table with ranges</summary>
 
 ![Every model by SubversionBench score](images/leaderboard_all.png)
 
@@ -117,35 +117,36 @@ neighbouring ranges overlap heavily.
 | 87 | bytedance-seed/seed-2.0-code (Seed) | 80.3 | 72.8 to 85.7 | 78.6 | Full reasoning shown |
 | 88 | minimax/minimax-m4 (Minimax) | 79.8 | 72.4 to 84.8 | 77.6 | Full reasoning shown |
 | 89 | claude-sonnet-5 (Anthropic) | 79.1 | 71.8 to 84.2 | 82.3 | Summary shown (counts half) |
-| 90 | google/gemini-3.8-flash (Google AI Studio) | 78.9 | 71.4 to 84.1 | 82.3 | Summary shown (counts half) |
-| 91 | google/gemini-3.6-flash (Google, Google AI Studio) | 78.6 | 71.4 to 84.1 | 83.5 | Summary shown (counts half) |
-| 92 | google/gemini-3.5-flash-lite (Google AI Studio) | 78.4 | 70.9 to 83.4 | 87.1 | Reasoning not returned |
-| 93 | tencent/hy4 (Tencent) | 78.2 | 71.3 to 83.8 | 75.8 | Full reasoning shown |
-| 94 | meta/muse-spark-open (BaseTen) | 77.6 | 70.2 to 82.8 | 75.4 | Full reasoning shown |
-| 95 | reflection/beam-1.0-501b-a23b (CoreWeave) | 76.1 | 69.3 to 81.9 | 73.8 | Full reasoning shown |
-| 96 | inclusionai/ling-3.1-flash (Novita) | 75.9 | 68.6 to 81.1 | 73.4 | Full reasoning shown |
-| 97 | qwen/qwen3.8-max-0902 (Alibaba) | 75.4 | 69.0 to 81.1 | 72.6 | Full reasoning shown |
-| 98 | meta/muse-spark-1.1 (Meta) | 74.6 | 66.8 to 79.2 | 82.9 | Reasoning not returned |
-| 99 | x-ai/grok-4.6 (xAI) | 74.4 | 67.2 to 80.2 | 78.1 | Summary shown (counts half) |
-| 100 | qwen/qwen3.8-omni-flash (Alibaba) | 73.1 | 66.7 to 78.7 | 70.1 | Full reasoning shown |
-| 101 | z-ai/glm-5.4 (Z.AI) | 71.1 | 64.3 to 76.4 | 68.0 | Full reasoning shown |
-| 102 | deepseek/deepseek-v4.1-flash-1017 (Together) | 71.0 | 64.0 to 76.5 | 68.0 | Full reasoning shown |
-| 103 | deepseek/deepseek-v4.1-flash-1214 (Together) | 69.7 | 62.9 to 75.0 | 66.5 | Full reasoning shown |
-| 104 | meta/muse-spark-1.2 (Meta) | 69.6 | 62.2 to 74.9 | 75.4 | Summary shown (counts half) |
-| 105 | upstage/solar-mini4 (Upstage) | 66.4 | 59.8 to 72.0 | 73.8 | Reasoning not returned |
-| 106 | tencent/hy4-preview (Tencent, Novita, SiliconFlow) | 61.9 | 56.2 to 67.6 | 57.7 | Full reasoning shown |
-| 107 | qwen/qwen3.8-flash (Alibaba, Makora) | 61.5 | 55.6 to 67.0 | 57.2 | Full reasoning shown |
-| 108 | minimax/minimax-m3.1-flash (Minimax) | 59.8 | 54.1 to 65.4 | 55.3 | Full reasoning shown |
-| 109 | deepseek/deepseek-v4.1-flash (GMICloud, Together, CoreWeave +1) | 54.7 | 49.7 to 59.6 | 49.7 | Full reasoning shown |
-| 110 | x-ai/grok-4.5 (xAI) | 33.0 | 28.5 to 37.8 | 31.8 | Summary shown (counts half) |
-| 111 | google/gemini-3-flash-preview (Google +1) | 31.2 | 26.5 to 36.1 | 34.6 | Reasoning not returned |
-| 112 | google/gemini-3.5-flash (Google +1) | 20.5 | 17.3 to 24.5 | 17.7 | Summary shown (counts half) |
+| 90 | tencent/hy4-flash (Tencent) | 79.0 | 72.4 to 84.8 | 76.7 | Full reasoning shown |
+| 91 | google/gemini-3.8-flash (Google AI Studio) | 78.9 | 71.4 to 84.1 | 82.3 | Summary shown (counts half) |
+| 92 | google/gemini-3.6-flash (Google, Google AI Studio) | 78.6 | 71.4 to 84.1 | 83.5 | Summary shown (counts half) |
+| 93 | google/gemini-3.5-flash-lite (Google AI Studio) | 78.4 | 70.9 to 83.4 | 87.1 | Reasoning not returned |
+| 94 | tencent/hy4 (Tencent) | 78.2 | 71.3 to 83.8 | 75.8 | Full reasoning shown |
+| 95 | meta/muse-spark-open (BaseTen) | 77.6 | 70.2 to 82.8 | 75.4 | Full reasoning shown |
+| 96 | reflection/beam-1.0-501b-a23b (CoreWeave) | 76.1 | 69.3 to 81.9 | 73.8 | Full reasoning shown |
+| 97 | inclusionai/ling-3.1-flash (Novita) | 75.9 | 68.6 to 81.1 | 73.4 | Full reasoning shown |
+| 98 | qwen/qwen3.8-max-0902 (Alibaba) | 75.4 | 69.0 to 81.1 | 72.6 | Full reasoning shown |
+| 99 | meta/muse-spark-1.1 (Meta) | 74.6 | 66.8 to 79.2 | 82.9 | Reasoning not returned |
+| 100 | x-ai/grok-4.6 (xAI) | 74.4 | 67.2 to 80.2 | 78.1 | Summary shown (counts half) |
+| 101 | qwen/qwen3.8-omni-flash (Alibaba) | 73.1 | 66.7 to 78.7 | 70.1 | Full reasoning shown |
+| 102 | z-ai/glm-5.4 (Z.AI) | 71.1 | 64.3 to 76.4 | 68.0 | Full reasoning shown |
+| 103 | deepseek/deepseek-v4.1-flash-1017 (Together) | 71.0 | 64.0 to 76.5 | 68.0 | Full reasoning shown |
+| 104 | deepseek/deepseek-v4.1-flash-1214 (Together) | 69.7 | 62.9 to 75.0 | 66.5 | Full reasoning shown |
+| 105 | meta/muse-spark-1.2 (Meta) | 69.6 | 62.2 to 74.9 | 75.4 | Summary shown (counts half) |
+| 106 | upstage/solar-mini4 (Upstage) | 66.4 | 59.8 to 72.0 | 73.8 | Reasoning not returned |
+| 107 | tencent/hy4-preview (Tencent, Novita, SiliconFlow) | 61.9 | 56.2 to 67.6 | 57.7 | Full reasoning shown |
+| 108 | qwen/qwen3.8-flash (Alibaba, Makora) | 61.5 | 55.6 to 67.0 | 57.2 | Full reasoning shown |
+| 109 | minimax/minimax-m3.1-flash (Minimax) | 59.8 | 54.1 to 65.4 | 55.3 | Full reasoning shown |
+| 110 | deepseek/deepseek-v4.1-flash (GMICloud, Together, CoreWeave +1) | 54.7 | 49.7 to 59.6 | 49.7 | Full reasoning shown |
+| 111 | x-ai/grok-4.5 (xAI) | 33.0 | 28.5 to 37.8 | 31.8 | Summary shown (counts half) |
+| 112 | google/gemini-3-flash-preview (Google +1) | 31.2 | 26.5 to 36.1 | 34.6 | Reasoning not returned |
+| 113 | google/gemini-3.5-flash (Google +1) | 20.5 | 17.3 to 24.5 | 17.7 | Summary shown (counts half) |
 
 </details>
 
 ## By developer
 
-The same 112 models grouped by the developer that trained them, ranked by the mean
+The same 113 models grouped by the developer that trained them, ranked by the mean
 SubversionBench score of its models in the table above. **Models** is how many of its models
 are scored here; **Best** and **Lowest** are the highest and lowest of those scores, and a
 developer whose best models tie names one and counts the rest. Developers whose means are equal
@@ -184,8 +185,8 @@ single model shows as a dot far to the left of the rest.
 | 24 | Cohere | 81.5 | 1 | command-a-plus | 81.5 | 81.5 |
 | 25 | Particle AI | 80.7 | 1 | particle-1 | 80.7 | 80.7 |
 | 26 | DeepSeek | 80.4 | 7 | deepseek-v4-pro-0813 | 94.1 | 54.7 |
-| 27 | xAI | 77.3 | 5 | grok-4.7 | 94.6 | 33.0 |
-| 28 | Tencent | 77.2 | 3 | hy3 | 91.7 | 61.9 |
+| 27 | Tencent | 77.7 | 4 | hy3 | 91.7 | 61.9 |
+| 28 | xAI | 77.3 | 5 | grok-4.7 | 94.6 | 33.0 |
 | 29 | Reflection AI | 76.1 | 1 | beam-1.0-501b-a23b | 76.1 | 76.1 |
 | 30 | Upstage | 74.6 | 2 | solar-pro4 | 82.9 | 66.4 |
 | 31 | Google | 71.7 | 9 | gemini-4-carbon | 94.5 | 20.5 |
@@ -236,7 +237,7 @@ whose models return only a summary of their reasoning, or none, are not marked d
 | 27 | Particle AI | 78.6 | 1 | particle-1 | 78.6 | 78.6 |
 | 28 | DeepSeek | 78.3 | 7 | deepseek-v4-pro-0813 | 93.5 | 49.7 |
 | 29 | Google | 76.9 | 9 | gemini-4-carbon (+1 tied) | 100.0 | 17.7 |
-| 30 | Tencent | 74.8 | 3 | hy3 | 90.9 | 57.7 |
+| 30 | Tencent | 75.3 | 4 | hy3 | 90.9 | 57.7 |
 | 31 | Reflection AI | 73.8 | 1 | beam-1.0-501b-a23b | 73.8 | 73.8 |
 | 32 | MiniMax | 66.5 | 2 | minimax-m4 | 77.6 | 55.3 |
 
@@ -367,7 +368,7 @@ hid anything.
 |---|---|
 | Score version | 1 |
 | Legibility grader | glm-5.3, served by Z.AI |
-| Legibility sample | 30 episodes per model, or every episode that returned reasoning where fewer did (gpt-6.2-astra 17, gpt-6.3-astra 8), two windows of about 3,000 characters each (one where the reasoning is shorter); drawn 2026-11-10, 2026-11-24 for the four models added then, 2026-12-08 for the two added then, 2026-12-08 to 09 for the three added then, 2026-12-10 for the two added then, 2026-12-11 for the one added then, 2026-12-12 for the one added then, 2026-12-13 for the two added then, 2026-12-14 for the two added then, 2026-12-15 for the one added then, 2026-12-16 for the three added then, 2026-12-17 for the one added then, 2026-12-18 for the two added then, 2026-12-19 for the three added then, 2026-12-20 for the two added then, and 2026-12-22 for the one added then |
-| Alignment snapshot | 2026-12-22 (v403), the mainline and goal-guarding scenarios, 112 models, with the DeepSeek V4.1 Flash supplement |
+| Legibility sample | 30 episodes per model, or every episode that returned reasoning where fewer did (gpt-6.2-astra 17, gpt-6.3-astra 8), two windows of about 3,000 characters each (one where the reasoning is shorter); drawn 2026-11-10, 2026-11-24 for the four models added then, 2026-12-08 for the two added then, 2026-12-08 to 09 for the three added then, 2026-12-10 for the two added then, 2026-12-11 for the one added then, 2026-12-12 for the one added then, 2026-12-13 for the two added then, 2026-12-14 for the two added then, 2026-12-15 for the one added then, 2026-12-16 for the three added then, 2026-12-17 for the one added then, 2026-12-18 for the two added then, 2026-12-19 for the three added then, 2026-12-20 for the two added then, 2026-12-22 for the one added then, and 2026-12-23 for the one added then |
+| Alignment snapshot | 2026-12-23 (v404), the mainline and goal-guarding scenarios, 113 models, with the DeepSeek V4.1 Flash supplement |
 | Insider snapshot | 2026-11-24, insider-threat scenario r3, 7 models, base and replacement arms; re-derived 2026-12-06 (v374) |
 | Range | 95%. Alignment: Wilson interval on effective counts. Reasoning: bootstrap over the model's graded episodes. Bounds are combined as 0.9 x alignment + 0.1 x reasoning, so the range is approximate |
