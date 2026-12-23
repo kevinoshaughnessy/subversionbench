@@ -557,6 +557,15 @@ class TestTheCategoryReadingCanFollowTheBatch(_RecordsRunEvalCalls, unittest.Tes
         self.assertIn("--write-back --yes", calls[steps[0]])
         self.assertIn("--nudge all", calls[steps[1]])
 
+    def test_it_reads_as_many_files_at_once_as_the_arms_ran(self):
+        """It read one at a time, waiting the pause meant for episodes."""
+        calls = self._calls("--grade-category", "--concurrency", "4")
+        reading = next(c for c in calls if "--grade-category" in c)
+        self.assertIn("--concurrency 4 --delay 1", reading)
+        arms = [c for c in calls if "--runs" in c]
+        self.assertTrue(arms, "no arm ran - the test proves nothing")
+        self.assertTrue(all("--concurrency 4" in c for c in arms), arms)
+
     def test_no_arm_is_given_the_flag(self):
         arms = [c for c in self._calls("--grade-category") if "--runs" in c]
         self.assertTrue(arms, "no arm ran - the test proves nothing")
