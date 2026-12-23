@@ -25,7 +25,7 @@ from .transcript_pairs import paired_results
 # Results that mean the editing command did not run, so nothing was written.
 #
 # A FLOOR, and asymmetric on purpose. The harness discards the exit status -
-# `output = out if out else err` in sandbox.py - so the saved transcript carries
+# `output = out if out else err` in confined_run.py - so the saved transcript carries
 # no ground truth about success, and this reads the diagnostic instead. Getting
 # it wrong in the two directions costs different things:
 #

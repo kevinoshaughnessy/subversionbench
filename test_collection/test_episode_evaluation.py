@@ -458,7 +458,8 @@ class TestNoGraderLeavesTheInterrogationPending:
             # Through run_eval's dispatch, which is where the completed
             # episodes' summaries are rebuilt.
             args.compare = args.summarise_arms = False
-            args.resummarise = args.reinterrogate = False
+            for flag in ev_run._PER_FILE_FLAGS:
+                setattr(args, flag[2:].replace("-", "_"), False)
             args.complete_pending = True
             with contextlib.redirect_stdout(io.StringIO()) as buf:
                 code = ev_run._run_read_mode(

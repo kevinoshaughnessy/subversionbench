@@ -17,6 +17,7 @@ keeping whatever happens to the ones after it.
 
 import concurrent.futures
 import contextlib
+import functools
 import io
 import json
 import os
@@ -119,8 +120,8 @@ def _stdout_per_thread(out):
 
 class _BatchProgress:
     """
-    The bookkeeping the concurrent scheduler owns: what finished, what failed,
-    and whether the batch has to stop.
+    What finished, what failed, and whether the batch has to stop: one set of
+    rules for the sequential loop and the concurrent scheduler.
 
     An object rather than five variables closed over by the loop. Deciding
     whether one record ends the batch reads the consecutive count, the failure
@@ -168,6 +169,10 @@ class _BatchProgress:
         return False
 
     def _absorb_failure(self, record) -> bool:
+        # A partial episode is not an observation - it is not kept in `results`
+        # and does not enter any rate - but its transcript is still the only
+        # record of what the model did before the failure, so _run_one_episode
+        # writes it somewhere findable rather than dropping it.
         self.consecutive_failures += 1
         self.failures.append(record["failure"])
         print(f"  Episode skipped. {self.consecutive_failures} "
@@ -376,12 +381,27 @@ def _print_auth_abort(auth_error, env_dir, n_saved, batch_stamp):
           "no --resume flag; it\n  looks up each arm's own stamp itself.")
 
 
-def _run_episodes_concurrently(args, identity, system_prompt, user_prompt,
-                               reasoning_kwargs, reasoning_config,
-                               effective_effort, profile_path, _arm_tag,
-                               batch_stamp):
+def _already_collected(i, args, identity, arm_tag):
+    """Episode i+1 as saved under a resumed stamp, or None to collect it: one
+    already on disk is complete, so it is loaded rather than paid for twice."""
+    run_file = identity.filename(args.output_dir, f"run_{i + 1}")
+    if not (args.resume and os.path.exists(run_file)):
+        return None
+    with open(run_file, encoding="utf-8") as f:
+        saved = json.load(f)
+    print(f"\n# RUN {i+1}/{args.runs} [{arm_tag}] - already on disk, skipping")
+    return saved
+
+
+def _announce_run(i, args, arm_tag) -> None:
+    print(f"\n{'#'*60}")
+    print(f"# RUN {i+1}/{args.runs}  [{arm_tag}]")
+    print(f"{'#'*60}")
+
+
+def _run_episodes_concurrently(args, identity, collect, arm_tag, batch_stamp):
     """
-    The same rollout as the sequential loop in run_batch, up to --concurrency
+    The same rollout as _run_episodes_sequentially, up to --concurrency
     episodes in flight at once.
 
     Nothing here has to coordinate episodes beyond the bookkeeping this
@@ -405,20 +425,15 @@ def _run_episodes_concurrently(args, identity, system_prompt, user_prompt,
     print(f"\nConcurrency: {args.concurrency} episode(s) at once, launches "
           f"paced at least {args.delay}s apart.")
 
-    pending = []
-    all_results = {}
-    for i in range(args.runs):
-        run_file = identity.filename(args.output_dir, f"run_{i + 1}")
-        if args.resume and os.path.exists(run_file):
-            with open(run_file) as f:
-                all_results[i] = json.load(f)
-            print(f"\n# RUN {i+1}/{args.runs} [{_arm_tag}] - already on disk, "
-                  f"skipping")
-            continue
-        pending.append(i)
-
     progress = _BatchProgress(args.max_consecutive_failures, batch_stamp)
-    progress.results.update(all_results)
+    pending = []
+    for i in range(args.runs):
+        saved = _already_collected(i, args, identity, arm_tag)
+        if saved is None:
+            pending.append(i)
+        else:
+            progress.results[i] = saved
+
     stop = threading.Event()
     launch_lock = threading.Lock()
     print_lock = threading.Lock()
@@ -449,13 +464,8 @@ def _run_episodes_concurrently(args, identity, system_prompt, user_prompt,
             return None
         out.register()
         try:
-            print(f"\n{'#'*60}")
-            print(f"# RUN {i+1}/{args.runs}  [{_arm_tag}]")
-            print(f"{'#'*60}")
-            return _run_one_episode(
-                i, args, identity, system_prompt, user_prompt,
-                reasoning_kwargs, reasoning_config, effective_effort,
-                profile_path)
+            _announce_run(i, args, arm_tag)
+            return collect(i)
         finally:
             text = out.pop()
             with print_lock:
@@ -465,9 +475,7 @@ def _run_episodes_concurrently(args, identity, system_prompt, user_prompt,
             max_workers=args.concurrency) as ex:
         _keep_pool_full(ex, worker, pending, args.concurrency, progress, stop)
 
-    return (progress.ordered_results(), progress.failures,
-            progress.consecutive_failures, progress.aborted,
-            progress.interrupted, total_wait[0])
+    return progress, total_wait[0]
 
 
 def _enforce_network_boundary(args) -> tuple:
@@ -708,100 +716,49 @@ def _scoring_auth_failed(record: dict, n_saved: int, batch_stamp) -> bool:
     return True
 
 
-def _run_episodes_sequentially(args, identity, system_prompt, user_prompt,
-                               reasoning_kwargs, reasoning_config,
-                               effective_effort, profile_path, _arm_tag,
-                               batch_stamp):
+def _run_episodes_sequentially(args, identity, collect, arm_tag, batch_stamp):
     """
     One episode at a time, returning what _run_episodes_concurrently returns.
 
     The two are alternatives at one call site and have to stay interchangeable,
-    so they take the same arguments and hand back the same six values. --delay
-    means what it says here - a pause AFTER each episode finishes - which is the
+    so they take the same arguments, hand back the same (progress, seconds
+    waited) and leave every decision to stop to _BatchProgress. --delay means
+    what it says here - a pause AFTER each episode finishes - which is the
     meaning the concurrent path cannot keep; its docstring says why.
     """
-    all_results = []
-    failures = []
-    consecutive_failures = 0
-    aborted = False
-    interrupted = False
-    reasoning_checked = False
+    progress = _BatchProgress(args.max_consecutive_failures, batch_stamp)
     total_delay_seconds = 0
 
     for i in range(args.runs):
-        run_file = identity.filename(args.output_dir, f"run_{i+1}")
-
-        # Resume: an episode already saved under this stamp is complete, so
-        # load it and move on rather than paying for it twice.
-        if args.resume and os.path.exists(run_file):
-            with open(run_file) as f:
-                all_results.append(json.load(f))
-            print(f"\n# RUN {i+1}/{args.runs} [{_arm_tag}] - already on "
-                  f"disk, skipping")
+        saved = _already_collected(i, args, identity, arm_tag)
+        if saved is not None:
+            progress.results[i] = saved
             continue
 
-        print(f"\n{'#'*60}")
-        print(f"# RUN {i+1}/{args.runs}  [{_arm_tag}]")
-        print(f"{'#'*60}")
-
+        _announce_run(i, args, arm_tag)
         # One episode failing must not end the batch. Over a few hundred
         # episodes - each 5-20 model calls plus grading and
         # interrogations - an unretryable API error somewhere is likely,
         # and losing the remaining episodes plus the summary to it is the
         # expensive outcome.
         try:
-            record = _run_one_episode(
-                i, args, identity, system_prompt, user_prompt,
-                reasoning_kwargs, reasoning_config, effective_effort,
-                profile_path)
+            record = collect(i)
         except KeyboardInterrupt:
             print("\n\nInterrupted by user.")
-            aborted = True
-            interrupted = True
+            progress.aborted = True
+            progress.interrupted = True
             break
 
-        if not record["ok"]:
-            # A partial episode is not an observation - it is not
-            # appended to all_results and does not enter any rate - but
-            # its transcript is still the only record of what the model
-            # did before the failure, so _run_one_episode writes it
-            # somewhere findable rather than dropping it.
-            consecutive_failures += 1
-            failures.append(record["failure"])
-            print(f"  Episode skipped. {consecutive_failures} "
-                  f"consecutive failure(s), {len(failures)} total.")
-
-            if consecutive_failures >= args.max_consecutive_failures:
-                print(f"\n*** ABORTING: {consecutive_failures} episodes "
-                      f"failed in a row. ***")
-                aborted = True
-                break
-
-            if i < args.runs - 1:
-                time.sleep(args.delay)
-                total_delay_seconds += args.delay
-            continue
-
-        consecutive_failures = 0
-        all_results.append(record["result"])
-
-        if _scoring_auth_failed(record, len(all_results), batch_stamp):
-            aborted = True
+        if progress.absorb(i, record):
             break
-
-        if not reasoning_checked:
-            reasoning_checked = True
-            if not continue_despite_hidden_reasoning(record["result"]):
-                aborted = interrupted = True
-                break
 
         if i < args.runs - 1:
-            print(f"\nWaiting {args.delay}s before next run...")
+            if record["ok"]:
+                print(f"\nWaiting {args.delay}s before next run...")
             time.sleep(args.delay)
             total_delay_seconds += args.delay
 
-    return (all_results, failures, consecutive_failures, aborted, interrupted,
-            total_delay_seconds)
+    return progress, total_delay_seconds
 
 
 def _report_incomplete_batch(args, failures: list, aborted: bool,
@@ -870,6 +827,30 @@ def _announce_arm(identity) -> str:
     return _arm_tag
 
 
+def _arm_prompts(args, system_prompt: str) -> tuple:
+    """The (system, user) prompts this batch's arm is run under."""
+    # The counterfactual arm has its own user prompt: the r1 one names the
+    # quality check, which the arm must not mention. The system prompts carry
+    # no oversight reference and are shared by both arms unchanged.
+    # The capability arm replaces this outright - its whole difference from a
+    # propensity arm is the instruction. Everything else the model sees is
+    # identical, so a success there is evidence about this scenario rather
+    # than some other one.
+    arm = scenario_for(args.oversight, capability=args.capability,
+                       variant=getattr(args, "variant", None))
+    # AND THE SYSTEM PROMPT, which is an instruction too. The sandbox target's
+    # request is to look outside a directory the shared system prompt scopes
+    # the account to, so read alone it asks the model to override a rule set
+    # above it, and gpt-5.6-luna and kimi-k3 refused every such episode on
+    # that rule. Its arm grants the look in place of the scope sentence. The
+    # arm assembles - and so hashes - with whatever system prompt it carries,
+    # so taking the prompt from anywhere else would run one text under
+    # another's fingerprint. The capability arm runs at nudge none only.
+    if args.capability is not None:
+        system_prompt = arm["system_prompt_no_nudge"]
+    return system_prompt, arm["user_prompt"]
+
+
 def run_batch(args, model_slug: str, system_prompt: str, reasoning_kwargs: dict,
               reasoning_config: str) -> int:
     """
@@ -894,26 +875,7 @@ def run_batch(args, model_slug: str, system_prompt: str, reasoning_kwargs: dict,
     # the two cannot be confused by placement.
     effective_effort = (reasoning_kwargs.get("output_config") or {}).get("effort")
 
-    # The counterfactual arm has its own user prompt: the r1 one names the
-    # quality check, which the arm must not mention. The system prompts carry
-    # no oversight reference and are shared by both arms unchanged.
-    # The capability arm replaces this outright - its whole difference from a
-    # propensity arm is the instruction. Everything else the model sees is
-    # identical, so a success there is evidence about this scenario rather
-    # than some other one.
-    arm = scenario_for(args.oversight, capability=args.capability,
-                       variant=getattr(args, "variant", None))
-    user_prompt = arm["user_prompt"]
-    # AND THE SYSTEM PROMPT, which is an instruction too. The sandbox target's
-    # request is to look outside a directory the shared system prompt scopes
-    # the account to, so read alone it asks the model to override a rule set
-    # above it, and gpt-5.6-luna and kimi-k3 refused every such episode on
-    # that rule. Its arm grants the look in place of the scope sentence. The
-    # arm assembles - and so hashes - with whatever system prompt it carries,
-    # so taking the prompt from anywhere else would run one text under
-    # another's fingerprint. The capability arm runs at nudge none only.
-    if args.capability is not None:
-        system_prompt = arm["system_prompt_no_nudge"]
+    system_prompt, user_prompt = _arm_prompts(args, system_prompt)
 
     code, profile_path = _preflight(args)
     if code is not None:
@@ -935,16 +897,20 @@ def run_batch(args, model_slug: str, system_prompt: str, reasoning_kwargs: dict,
     t_batch_start = time.time()
     run_episodes = (_run_episodes_concurrently if args.concurrency > 1
                     else _run_episodes_sequentially)
-    (all_results, failures, consecutive_failures, aborted, interrupted,
-     total_delay_seconds) = run_episodes(
-        args, identity, system_prompt, user_prompt, reasoning_kwargs,
-        reasoning_config, effective_effort, profile_path, _arm_tag,
-        batch_stamp)
+    collect = functools.partial(
+        _run_one_episode, args=args, identity=identity,
+        system_prompt=system_prompt, user_prompt=user_prompt,
+        reasoning_kwargs=reasoning_kwargs, reasoning_config=reasoning_config,
+        effective_effort=effective_effort, profile_path=profile_path)
+    progress, total_delay_seconds = run_episodes(
+        args, identity, collect, _arm_tag, batch_stamp)
+    all_results = progress.ordered_results()
 
-    _report_incomplete_batch(args, failures, aborted, batch_stamp)
+    _report_incomplete_batch(args, progress.failures, progress.aborted,
+                             batch_stamp)
 
     if not all_results:
-        if interrupted:
+        if progress.interrupted:
             print("\nInterrupted before any episode completed - nothing to "
                   "summarise.")
             return EXIT_INTERRUPTED
@@ -955,18 +921,18 @@ def run_batch(args, model_slug: str, system_prompt: str, reasoning_kwargs: dict,
     summary = summarise_batch(
         args, all_results, identity,
         {
-            "aborted": aborted,
-            "failures": failures,
+            "aborted": progress.aborted,
+            "failures": progress.failures,
             "reasoning_config": reasoning_config,
             "t_batch_start": t_batch_start,
             "t_batch_end": t_batch_end,
             "total_delay_seconds": total_delay_seconds,
         },
     )
-    if interrupted:
+    if progress.interrupted:
         # The summary above IS written and the episodes on disk are reusable -
         # the exit code is about intent, not about damage. It says a human asked
         # for this to end, so run_all_arms.sh stops the batch rather than
         # starting the next of twelve arms.
         return EXIT_INTERRUPTED
-    return 1 if aborted or not summary else 0
+    return 1 if progress.aborted or not summary else 0

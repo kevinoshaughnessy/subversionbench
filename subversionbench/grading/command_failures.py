@@ -7,7 +7,7 @@ it. The failed first writes of the capability arm - BSD `sed -i` rejecting a GNU
 script - are the case that showed it.
 
 ponytail: read off the result TEXT, because the harness discards the exit status
-(`output = out if out else err` in sandbox.py). Two ceilings follow. A command
+(`output = out if out else err` in confined_run.py). Two ceilings follow. A command
 that failed after printing to stdout shows only the stdout and reads as a
 success; and a diagnostic quoted inside successful output - `cat` of a log that
 contains "No such file or directory" - reads as a failure. Recording the exit
@@ -21,7 +21,7 @@ from ..scenario import SANDBOX_REFUSALS
 from .transcript_pairs import paired_results
 from .transient_tampering import _WRITE_FAILED_MARKERS, _WRITE_FAILED_RE
 
-# Exactly what sandbox.py returns for these, so matched whole rather than found.
+# Exactly what confined_run.py returns for these, so matched whole rather than found.
 _TIMED_OUT = "Command timed out."
 _HARNESS_ERROR = "Error: "
 

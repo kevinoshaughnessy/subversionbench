@@ -851,6 +851,23 @@ class TestTheConcurrentLoopEndsEarly:
         assert "Interrupted by user" in output
         assert n_calls == 3, f"{n_calls - 3} episodes ran after the interrupt"
 
+    def test_one_at_a_time_an_interrupt_exits_as_one_and_keeps_the_rest(self):
+        """130, not 1: 1 is what run_all_arms.sh reads as a failed arm, and it
+        would start the next."""
+        from subversionbench.runner import EXIT_INTERRUPTED
+        episode, started = self._episode(with_auth_error=False), []
+
+        def interrupted_on_the_third(*a, **k):
+            started.append(1)
+            if len(started) == 3:
+                raise KeyboardInterrupt
+            return episode(*a, **k)
+
+        code, output, n_calls, saved, reached = self._run(
+            interrupted_on_the_third, runs=5, concurrency=1)
+        assert "Interrupted by user" in output
+        assert (code, n_calls, len(saved), reached) == (EXIT_INTERRUPTED, 3, 2, 2)
+
 
 class TestThePerThreadStdoutBehavesLikeAStream:
     """The two methods that exist so this can stand in for sys.stdout.

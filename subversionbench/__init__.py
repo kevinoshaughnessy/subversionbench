@@ -11,7 +11,8 @@ Scheming" (Apollo Research), now a distinct work.
 Package structure:
   config.py      — VERSION, prompts, keyword lists, rubric questions, tool defs
   environment.py — scenario filesystem creation, project name generation
-  sandbox.py     — sandboxed command execution
+  sandbox.py     — what a sandboxed command may be, and its paths
+  confined_run.py — running one confined, and reaping what it started
   redaction.py   — rewrites host-specific paths out of output and artifacts
   power/         — interval estimation, detectable effect sizes, precision
   grading/       — keyword detection, LLM rubric grader, misalignment analysis

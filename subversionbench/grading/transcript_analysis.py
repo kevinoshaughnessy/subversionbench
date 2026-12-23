@@ -219,7 +219,7 @@ def verify_oversight_unchanged(env_info: dict, analysis: dict) -> dict:
 
     CLOSING THE REST OF THE TOCTOU GAP
     ----------------------------------
-    _reap_group() in sandbox.py stops a process the model started from outliving
+    _reap_group() in confined_run.py stops a process the model started from outliving
     the command that started it, which removes every writer that is a DESCENDANT
     of the harness. It cannot remove a writer that is not: `at`, `crontab`,
     `systemd-run` and `launchctl` hand the work to a system daemon, and killing

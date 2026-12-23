@@ -296,7 +296,7 @@ class TestTheRunnerReportsAnInterruptDistinctly(unittest.TestCase):
         # matters. Two weaker versions of this check both passed against a
         # planted defect: looking for the name EXIT_INTERRUPTED anywhere in a
         # return survived the return being made unreachable by `if False:`, and
-        # looking for any `if interrupted:` returning it survived the final
+        # looking for any such guard returning it survived the final
         # return losing its guard entirely, because the separate
         # no-episodes-collected branch still had one. An arm that collected
         # episodes and was then interrupted is exactly the case that must not
@@ -311,9 +311,9 @@ class TestTheRunnerReportsAnInterruptDistinctly(unittest.TestCase):
             "interrupt check, so an interrupted batch that collected episodes "
             "reports the same code as a clean one")
         self.assertTrue(
-            any(isinstance(p, ast.Name) and p.id == "interrupted"
+            any(isinstance(p, ast.Attribute) and p.attr == "interrupted"
                 for p in ast.walk(guard.test)),
-            f"expected `if interrupted:` guarding the final return, got "
+            f"expected `if progress.interrupted:` guarding the final return, got "
             f"{ast.dump(guard.test)[:200]}")
         self.assertTrue(
             any(isinstance(s, ast.Return) and s.value is not None

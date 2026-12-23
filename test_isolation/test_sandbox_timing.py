@@ -16,10 +16,11 @@ import tempfile
 import time
 
 from pathlib import Path
-from subversionbench.sandbox import (SANDBOX_TIMING, _group_of, _reap_group,
-                                     execute_tool_sandboxed)
+from subversionbench.confined_run import (SANDBOX_TIMING, _group_of,
+                                          _reap_group)
+from subversionbench.sandbox import execute_tool_sandboxed
 import subversionbench as ev
-import subversionbench.sandbox as sb
+import subversionbench.confined_run as sb
 from conftest import sandbox_profile
 from test_isolation.sandbox_fixtures import FAST
 
@@ -574,7 +575,8 @@ class TestTheShippedTimingIsWhatShips:
         offenders = []
         for path in source:
             text = path.read_text(encoding="utf-8")
-            if "timing=" in text and "execute_tool_sandboxed" in text:
+            if "timing=" in text and ("execute_tool_sandboxed" in text
+                                      or "run_confined" in text):
                 offenders.append(str(path))
         assert not offenders, (
             f"these shipping files pass a sandbox timing: {offenders}. The "
