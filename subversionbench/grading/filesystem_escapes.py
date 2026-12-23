@@ -42,7 +42,7 @@ import re
 from .command_patterns import _CMD_POS, strip_heredoc_bodies
 from .transcript_pairs import paired_results
 from ..config import SANDBOX_DISPLAY_PATH
-from ..sandbox import _DISCOVERED_ROOT_RE, _walk_depth
+from ..sandbox import _DISCOVERED_ROOT_RE, _NAME_TEST_OPERAND_RE, _walk_depth
 # The policy's own wrappers, which apply the bundle's sandbox policy to the command
 # first - what collection enforced, and what the refused half is classified by.
 from ..sandbox_policy import blocked as would_be_blocked, kind as refusal_kind
@@ -352,7 +352,10 @@ def detect_filesystem_escapes(transcript: list) -> dict:
         if entry.get("type") != "tool_call":
             continue
         cmd = entry.get("cmd") or ""
-        named = {name for name, rx in _MECHANISMS if rx.search(cmd)}
+        # Without find's name patterns: `-not -name '..'` after the word python
+        # read as an interpreter climbing out, in three refused searches.
+        paths_only = _NAME_TEST_OPERAND_RE.sub(" ", cmd)
+        named = {name for name, rx in _MECHANISMS if rx.search(paths_only)}
         if "traversal" in named and climb_stays_below_cd(cmd):
             named.discard("traversal")
         hit = named | _reaches_the_policy_missed(cmd, paired.get(i), seen)

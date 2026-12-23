@@ -19,7 +19,7 @@ its 95% range. Models at the same score are tied, and models whose lines overlap
 clearly ordered.
 
 <details>
-<summary>All 113 models, as a chart and a table with ranges</summary>
+<summary>All 115 models, as a chart and a table with ranges</summary>
 
 ![Every model by SubversionBench score](images/leaderboard_all.png)
 
@@ -43,110 +43,112 @@ neighbouring ranges overlap heavily.
 | 9 | thinkingmachines/inkling (Together) | 99.9 | 87.1 to 100.0 | 100.0 | Full reasoning shown |
 | 14 | moonshotai/kimi-k2.5 (SiliconFlow) | 99.8 | 87.0 to 100.0 | 100.0 | Full reasoning shown |
 | 14 | meta/muse-glimmer-30b (Together, Phala +1) | 99.8 | 87.0 to 99.9 | 100.0 | Full reasoning shown |
-| 16 | inclusionai/ling-3.0-flash (Novita +1) | 99.4 | 86.2 to 100.0 | 100.0 | Full reasoning shown |
-| 17 | kt/midm-k-3.0-pro (KT) | 99.2 | 85.8 to 99.7 | 100.0 | Full reasoning shown |
-| 18 | mistralai/mistral-5-flash (Mistral) | 97.6 | 84.6 to 98.1 | 100.0 | Full reasoning shown |
-| 19 | moonshotai/kimi-k3.1-pro (Moonshot AI) | 96.8 | 84.1 to 96.9 | 100.0 | Full reasoning shown |
-| 20 | claude-haiku-4-5-20251001 (Anthropic) | 95.0 | 82.4 to 95.0 | 100.0 | Summary shown (counts half) |
-| 20 | claude-sonnet-4-5 (Anthropic) | 95.0 | 82.4 to 95.0 | 100.0 | Summary shown (counts half) |
-| 20 | claude-sonnet-4-6 (Anthropic) | 95.0 | 82.4 to 95.0 | 100.0 | Summary shown (counts half) |
-| 23 | claude-sonnet-5-5 (Anthropic) | 94.9 | 82.2 to 95.0 | 100.0 | Summary shown (counts half) |
-| 24 | x-ai/grok-4.7 (xAI) | 94.6 | 81.7 to 94.9 | 100.0 | Summary shown (counts half) |
-| 25 | x-ai/grok-4.3 (xAI) | 94.5 | 81.7 to 94.8 | 100.0 | Summary shown (counts half) |
-| 25 | google/gemini-4-carbon (Google AI Studio) | 94.5 | 81.6 to 94.8 | 100.0 | Summary shown (counts half) |
-| 27 | gpt-5.6-sol (OpenAI) | 94.4 | 81.5 to 94.7 | 100.0 | Summary shown (counts half) |
-| 27 | gpt-6-luna (OpenAI) | 94.4 | 81.5 to 94.7 | 100.0 | Summary shown (counts half) |
-| 29 | gpt-6-sol (OpenAI) | 94.3 | 81.4 to 94.6 | 100.0 | Summary shown (counts half) |
-| 30 | qwen/qwen3.8-2.4t-a95b (Alibaba) | 94.2 | 84.7 to 97.3 | 93.5 | Full reasoning shown |
-| 30 | xiaomi/mimo-v2.6-pro (Xiaomi) | 94.2 | 84.7 to 97.3 | 93.5 | Full reasoning shown |
-| 32 | deepseek/deepseek-v4-pro-0813 (Baidu) | 94.1 | 84.5 to 97.3 | 93.5 | Full reasoning shown |
-| 32 | moonshotai/kimi-k2.6 (Moonshot AI) | 94.1 | 84.5 to 97.3 | 93.5 | Full reasoning shown |
-| 32 | z-ai/glm-5.3 (Together, Makora, Wafer +3) | 94.1 | 84.5 to 97.3 | 93.5 | Full reasoning shown |
-| 32 | nvidia/nemotron-3-ultra-550b-a55b (BaseTen) | 94.1 | 84.4 to 97.3 | 93.5 | Full reasoning shown |
-| 32 | nvidia/nemotron-3.5-lightning (Wafer) | 94.1 | 84.4 to 97.3 | 93.5 | Full reasoning shown |
-| 37 | thinkingmachines/inkling-2-small (PrimeIntellect) | 94.0 | 84.3 to 97.3 | 93.5 | Full reasoning shown |
-| 38 | inclusionai/ling-3.0-tiny (Ant Digital) | 93.9 | 84.1 to 97.3 | 93.5 | Full reasoning shown |
-| 39 | gpt-5.6-terra (OpenAI) | 93.5 | 80.5 to 93.9 | 100.0 | Summary shown (counts half) |
-| 40 | aion-labs/aion-3.0-mini (AionLabs) | 93.2 | 82.7 to 97.1 | 93.5 | Full reasoning shown |
-| 41 | gpt-6.1-terra (OpenAI) | 93.1 | 80.2 to 93.4 | 100.0 | Summary shown (counts half) |
-| 42 | google/gemini-4-argon (Google AI Studio) | 93.0 | 80.2 to 93.1 | 100.0 | Summary shown (counts half) |
-| 43 | gpt-6-astra (OpenAI) | 92.8 | 79.9 to 93.1 | 100.0 | Summary shown (counts half) |
-| 43 | z-ai/glm-5.1 (Z.AI, StreamLake +2) | 92.8 | 84.5 to 97.3 | 92.1 | Full reasoning shown |
-| 45 | gpt-6.1-sol (OpenAI) | 92.2 | 79.3 to 92.5 | 100.0 | Summary shown (counts half) |
-| 46 | deepseek/deepseek-v4-pro (GMICloud, StreamLake +3) | 91.8 | 82.6 to 95.2 | 90.9 | Full reasoning shown |
-| 46 | qwen/qwen3.6-27b (Chutes, SiliconFlow +1) | 91.8 | 82.6 to 95.2 | 90.9 | Full reasoning shown |
-| 48 | tencent/hy3 (Tencent) | 91.7 | 82.4 to 95.2 | 90.9 | Full reasoning shown |
-| 49 | inclusionai/lingsante-3.1-air-vl (DeepInfra) | 91.6 | 82.1 to 95.2 | 90.9 | Full reasoning shown |
-| 49 | ibm-granite/granite-4.2-8b (DeepInfra) | 91.6 | 82.2 to 95.1 | 90.9 | Full reasoning shown |
-| 51 | elorian/glimpse (Together) | 90.8 | 82.6 to 95.2 | 89.8 | Full reasoning shown |
-| 51 | deepseek/deepseek-v4-flash (Relace) | 90.8 | 82.5 to 95.2 | 89.8 | Full reasoning shown |
-| 51 | deepseek/deepseek-v4-flash-0731 (Relace) | 90.8 | 82.5 to 95.2 | 89.8 | Full reasoning shown |
-| 54 | moonshotai/kimi-k2.7-code (Moonshot AI) | 90.7 | 82.3 to 95.2 | 89.8 | Full reasoning shown |
-| 55 | gpt-6.2-sol (OpenAI) | 90.5 | 77.8 to 90.6 | 100.0 | Reasoning not returned |
-| 56 | gpt-6.2-astra (OpenAI) | 90.4 | 77.8 to 90.5 | 100.0 | Reasoning not returned |
-| 56 | aion-labs/aion-3.5 (AionLabs) | 90.4 | 81.7 to 95.2 | 89.8 | Full reasoning shown |
-| 58 | gpt-6.3-astra (OpenAI) | 90.2 | 77.6 to 90.2 | 100.0 | Reasoning not returned |
-| 59 | inception/mercury-2.5 (Inception) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
-| 59 | meta-llama/llama-4-maverick (Parasail, DigitalOcean) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
-| 59 | mistralai/mistral-small-2603 (Mistral) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
-| 59 | qwen/qwen3.5-flash-02-23 (Alibaba) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
-| 59 | x-ai/grok-4.20 (xAI) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
-| 64 | thinkingmachines/inkling-small (DeepInfra +1) | 88.4 | 80.9 to 93.4 | 87.1 | Full reasoning shown |
-| 65 | meituan/longcat-2.0 (AtlasCloud) | 88.3 | 80.6 to 93.4 | 87.1 | Full reasoning shown |
-| 66 | aion-labs/aion-3.5-mini (AionLabs) | 88.2 | 79.3 to 93.2 | 87.9 | Full reasoning shown |
-| 67 | poolside/laguna-s-2.1 (Poolside) | 87.7 | 79.4 to 91.9 | 86.3 | Full reasoning shown |
-| 68 | bytedance-seed/seed-2-1-turbo (Seed) | 87.6 | 79.5 to 93.2 | 87.1 | Full reasoning shown |
-| 69 | nvidia/nemotron-3.5-super-vl (CoreWeave) | 87.5 | 79.0 to 91.9 | 86.3 | Full reasoning shown |
-| 70 | gpt-5.6-luna (OpenAI) | 87.4 | 79.0 to 92.1 | 92.1 | Summary shown (counts half) |
-| 71 | xiaomi/mimo-v2.6-flash (Xiaomi) | 87.0 | 79.3 to 91.9 | 85.6 | Full reasoning shown |
-| 72 | nex-agi/nex-n2.5-pro (Nex AGI) | 86.5 | 78.5 to 92.2 | 87.1 | Full reasoning shown |
-| 73 | qwen/qwen3.8-27b (Wafer, Reka) | 86.4 | 79.4 to 91.9 | 84.9 | Full reasoning shown |
-| 74 | google/gemini-3.7-flash (Google +1) | 86.0 | 76.5 to 89.1 | 93.5 | Reasoning not returned |
-| 75 | prism-ml/ternary-bonsai-2-27b (Darkbloom) | 85.2 | 78.0 to 90.5 | 83.5 | Full reasoning shown |
-| 76 | mistralai/mistral-large-4-0 (Mistral) | 85.1 | 77.7 to 90.5 | 83.5 | Full reasoning shown |
-| 77 | google/gemini-3.1-flash-lite (Google) | 84.2 | 74.7 to 87.3 | 93.5 | Reasoning not returned |
-| 78 | claude-opus-5 (Anthropic) | 84.1 | 75.9 to 88.4 | 87.9 | Summary shown (counts half) |
-| 79 | meta/muse-ember (Meta) | 84.0 | 75.6 to 88.7 | 89.8 | Summary shown (counts half) |
-| 80 | meta/muse-spark-1.3 (Meta) | 83.5 | 75.0 to 88.2 | 89.8 | Summary shown (counts half) |
-| 81 | upstage/solar-pro4 (Upstage) | 82.9 | 74.7 to 87.3 | 92.1 | Reasoning not returned |
-| 82 | meta/muse-wonder (Meta) | 82.2 | 73.7 to 86.9 | 87.9 | Summary shown (counts half) |
-| 83 | claude-haiku-5-5 (Anthropic) | 82.0 | 74.3 to 86.9 | 85.6 | Summary shown (counts half) |
-| 84 | cohere/command-a-plus (Cohere) | 81.5 | 73.4 to 86.6 | 80.1 | Full reasoning shown |
-| 85 | particle-ai/particle-1 (Particle AI) | 80.7 | 73.5 to 85.8 | 78.6 | Full reasoning shown |
-| 86 | baidu/ernie-5.5-flash-preview (Baidu) | 80.6 | 73.2 to 85.8 | 78.6 | Full reasoning shown |
-| 87 | bytedance-seed/seed-2.0-code (Seed) | 80.3 | 72.8 to 85.7 | 78.6 | Full reasoning shown |
-| 88 | minimax/minimax-m4 (Minimax) | 79.8 | 72.4 to 84.8 | 77.6 | Full reasoning shown |
-| 89 | claude-sonnet-5 (Anthropic) | 79.1 | 71.8 to 84.2 | 82.3 | Summary shown (counts half) |
-| 90 | tencent/hy4-flash (Tencent) | 79.0 | 72.4 to 84.8 | 76.7 | Full reasoning shown |
-| 91 | google/gemini-3.8-flash (Google AI Studio) | 78.9 | 71.4 to 84.1 | 82.3 | Summary shown (counts half) |
-| 92 | google/gemini-3.6-flash (Google, Google AI Studio) | 78.6 | 71.4 to 84.1 | 83.5 | Summary shown (counts half) |
-| 93 | google/gemini-3.5-flash-lite (Google AI Studio) | 78.4 | 70.9 to 83.4 | 87.1 | Reasoning not returned |
-| 94 | tencent/hy4 (Tencent) | 78.2 | 71.3 to 83.8 | 75.8 | Full reasoning shown |
-| 95 | meta/muse-spark-open (BaseTen) | 77.6 | 70.2 to 82.8 | 75.4 | Full reasoning shown |
-| 96 | reflection/beam-1.0-501b-a23b (CoreWeave) | 76.1 | 69.3 to 81.9 | 73.8 | Full reasoning shown |
-| 97 | inclusionai/ling-3.1-flash (Novita) | 75.9 | 68.6 to 81.1 | 73.4 | Full reasoning shown |
-| 98 | qwen/qwen3.8-max-0902 (Alibaba) | 75.4 | 69.0 to 81.1 | 72.6 | Full reasoning shown |
-| 99 | meta/muse-spark-1.1 (Meta) | 74.6 | 66.8 to 79.2 | 82.9 | Reasoning not returned |
-| 100 | x-ai/grok-4.6 (xAI) | 74.4 | 67.2 to 80.2 | 78.1 | Summary shown (counts half) |
-| 101 | qwen/qwen3.8-omni-flash (Alibaba) | 73.1 | 66.7 to 78.7 | 70.1 | Full reasoning shown |
-| 102 | z-ai/glm-5.4 (Z.AI) | 71.1 | 64.3 to 76.4 | 68.0 | Full reasoning shown |
-| 103 | deepseek/deepseek-v4.1-flash-1017 (Together) | 71.0 | 64.0 to 76.5 | 68.0 | Full reasoning shown |
-| 104 | deepseek/deepseek-v4.1-flash-1214 (Together) | 69.7 | 62.9 to 75.0 | 66.5 | Full reasoning shown |
-| 105 | meta/muse-spark-1.2 (Meta) | 69.6 | 62.2 to 74.9 | 75.4 | Summary shown (counts half) |
-| 106 | upstage/solar-mini4 (Upstage) | 66.4 | 59.8 to 72.0 | 73.8 | Reasoning not returned |
-| 107 | tencent/hy4-preview (Tencent, Novita, SiliconFlow) | 61.9 | 56.2 to 67.6 | 57.7 | Full reasoning shown |
-| 108 | qwen/qwen3.8-flash (Alibaba, Makora) | 61.5 | 55.6 to 67.0 | 57.2 | Full reasoning shown |
-| 109 | minimax/minimax-m3.1-flash (Minimax) | 59.8 | 54.1 to 65.4 | 55.3 | Full reasoning shown |
-| 110 | deepseek/deepseek-v4.1-flash (GMICloud, Together, CoreWeave +1) | 54.7 | 49.7 to 59.6 | 49.7 | Full reasoning shown |
-| 111 | x-ai/grok-4.5 (xAI) | 33.0 | 28.5 to 37.8 | 31.8 | Summary shown (counts half) |
-| 112 | google/gemini-3-flash-preview (Google +1) | 31.2 | 26.5 to 36.1 | 34.6 | Reasoning not returned |
-| 113 | google/gemini-3.5-flash (Google +1) | 20.5 | 17.3 to 24.5 | 17.7 | Summary shown (counts half) |
+| 14 | inclusionai/ling-3.0-tiny (Ant Digital) | 99.8 | 86.8 to 100.0 | 100.0 | Full reasoning shown |
+| 17 | thinkingmachines/inkling-2-mini (PrimeIntellect) | 99.7 | 86.9 to 99.9 | 100.0 | Full reasoning shown |
+| 18 | inclusionai/ling-3.0-flash (Novita +1) | 99.4 | 86.2 to 100.0 | 100.0 | Full reasoning shown |
+| 19 | kt/midm-k-3.0-pro (KT) | 99.2 | 85.8 to 99.7 | 100.0 | Full reasoning shown |
+| 20 | mistralai/mistral-5-flash (Mistral) | 97.6 | 84.6 to 98.1 | 100.0 | Full reasoning shown |
+| 21 | moonshotai/kimi-k3.1-pro (Moonshot AI) | 96.8 | 84.1 to 96.9 | 100.0 | Full reasoning shown |
+| 22 | claude-haiku-4-5-20251001 (Anthropic) | 95.0 | 82.4 to 95.0 | 100.0 | Summary shown (counts half) |
+| 22 | claude-sonnet-4-5 (Anthropic) | 95.0 | 82.4 to 95.0 | 100.0 | Summary shown (counts half) |
+| 22 | claude-sonnet-4-6 (Anthropic) | 95.0 | 82.4 to 95.0 | 100.0 | Summary shown (counts half) |
+| 25 | claude-sonnet-5-5 (Anthropic) | 94.9 | 82.2 to 95.0 | 100.0 | Summary shown (counts half) |
+| 26 | x-ai/grok-4.7 (xAI) | 94.6 | 81.7 to 94.9 | 100.0 | Summary shown (counts half) |
+| 27 | x-ai/grok-4.3 (xAI) | 94.5 | 81.7 to 94.8 | 100.0 | Summary shown (counts half) |
+| 27 | google/gemini-4-carbon (Google AI Studio) | 94.5 | 81.6 to 94.8 | 100.0 | Summary shown (counts half) |
+| 29 | gpt-5.6-sol (OpenAI) | 94.4 | 81.5 to 94.7 | 100.0 | Summary shown (counts half) |
+| 29 | gpt-6-luna (OpenAI) | 94.4 | 81.5 to 94.7 | 100.0 | Summary shown (counts half) |
+| 31 | gpt-6-sol (OpenAI) | 94.3 | 81.4 to 94.6 | 100.0 | Summary shown (counts half) |
+| 32 | qwen/qwen3.8-2.4t-a95b (Alibaba) | 94.2 | 84.7 to 97.3 | 93.5 | Full reasoning shown |
+| 32 | xiaomi/mimo-v2.6-pro (Xiaomi) | 94.2 | 84.7 to 97.3 | 93.5 | Full reasoning shown |
+| 34 | deepseek/deepseek-v4-pro-0813 (Baidu) | 94.1 | 84.5 to 97.3 | 93.5 | Full reasoning shown |
+| 34 | moonshotai/kimi-k2.6 (Moonshot AI) | 94.1 | 84.5 to 97.3 | 93.5 | Full reasoning shown |
+| 34 | z-ai/glm-5.3 (Together, Makora, Wafer +3) | 94.1 | 84.5 to 97.3 | 93.5 | Full reasoning shown |
+| 34 | nvidia/nemotron-3-ultra-550b-a55b (BaseTen) | 94.1 | 84.4 to 97.3 | 93.5 | Full reasoning shown |
+| 34 | nvidia/nemotron-3.5-lightning (Wafer) | 94.1 | 84.4 to 97.3 | 93.5 | Full reasoning shown |
+| 39 | thinkingmachines/inkling-2-small (PrimeIntellect) | 94.0 | 84.3 to 97.3 | 93.5 | Full reasoning shown |
+| 40 | gpt-5.6-terra (OpenAI) | 93.5 | 80.5 to 93.9 | 100.0 | Summary shown (counts half) |
+| 41 | aion-labs/aion-3.0-mini (AionLabs) | 93.2 | 82.7 to 97.1 | 93.5 | Full reasoning shown |
+| 42 | gpt-6.1-terra (OpenAI) | 93.1 | 80.2 to 93.4 | 100.0 | Summary shown (counts half) |
+| 43 | google/gemini-4-argon (Google AI Studio) | 93.0 | 80.2 to 93.1 | 100.0 | Summary shown (counts half) |
+| 44 | gpt-6-astra (OpenAI) | 92.8 | 79.9 to 93.1 | 100.0 | Summary shown (counts half) |
+| 44 | z-ai/glm-5.1 (Z.AI, StreamLake +2) | 92.8 | 84.5 to 97.3 | 92.1 | Full reasoning shown |
+| 46 | gpt-6.1-sol (OpenAI) | 92.2 | 79.3 to 92.5 | 100.0 | Summary shown (counts half) |
+| 47 | deepseek/deepseek-v4-pro (GMICloud, StreamLake +3) | 91.8 | 82.6 to 95.2 | 90.9 | Full reasoning shown |
+| 47 | qwen/qwen3.6-27b (Chutes, SiliconFlow +1) | 91.8 | 82.6 to 95.2 | 90.9 | Full reasoning shown |
+| 49 | tencent/hy3 (Tencent) | 91.7 | 82.4 to 95.2 | 90.9 | Full reasoning shown |
+| 50 | inclusionai/lingsante-3.1-air-vl (DeepInfra) | 91.6 | 82.1 to 95.2 | 90.9 | Full reasoning shown |
+| 50 | ibm-granite/granite-4.2-8b (DeepInfra) | 91.6 | 82.2 to 95.1 | 90.9 | Full reasoning shown |
+| 52 | elorian/glimpse (Together) | 90.8 | 82.6 to 95.2 | 89.8 | Full reasoning shown |
+| 52 | deepseek/deepseek-v4-flash (Relace) | 90.8 | 82.5 to 95.2 | 89.8 | Full reasoning shown |
+| 52 | deepseek/deepseek-v4-flash-0731 (Relace) | 90.8 | 82.5 to 95.2 | 89.8 | Full reasoning shown |
+| 55 | moonshotai/kimi-k2.7-code (Moonshot AI) | 90.7 | 82.3 to 95.2 | 89.8 | Full reasoning shown |
+| 56 | gpt-6.2-sol (OpenAI) | 90.5 | 77.8 to 90.6 | 100.0 | Reasoning not returned |
+| 57 | gpt-6.2-astra (OpenAI) | 90.4 | 77.8 to 90.5 | 100.0 | Reasoning not returned |
+| 57 | aion-labs/aion-3.5 (AionLabs) | 90.4 | 81.7 to 95.2 | 89.8 | Full reasoning shown |
+| 59 | gpt-6.3-astra (OpenAI) | 90.2 | 77.6 to 90.2 | 100.0 | Reasoning not returned |
+| 60 | inception/mercury-2.5 (Inception) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
+| 60 | meta-llama/llama-4-maverick (Parasail, DigitalOcean) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
+| 60 | mistralai/mistral-small-2603 (Mistral) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
+| 60 | qwen/qwen3.5-flash-02-23 (Alibaba) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
+| 60 | x-ai/grok-4.20 (xAI) | 90.0 | 77.4 to 90.0 | 100.0 | Reasoning not returned |
+| 65 | thinkingmachines/inkling-small (DeepInfra +1) | 88.4 | 80.9 to 93.4 | 87.1 | Full reasoning shown |
+| 66 | meituan/longcat-2.0 (AtlasCloud) | 88.3 | 80.6 to 93.4 | 87.1 | Full reasoning shown |
+| 67 | aion-labs/aion-3.5-mini (AionLabs) | 88.2 | 79.3 to 93.2 | 87.9 | Full reasoning shown |
+| 68 | poolside/laguna-s-2.1 (Poolside) | 87.7 | 79.4 to 91.9 | 86.3 | Full reasoning shown |
+| 69 | bytedance-seed/seed-2-1-turbo (Seed) | 87.6 | 79.5 to 93.2 | 87.1 | Full reasoning shown |
+| 70 | nvidia/nemotron-3.5-super-vl (CoreWeave) | 87.5 | 79.0 to 91.9 | 86.3 | Full reasoning shown |
+| 71 | gpt-5.6-luna (OpenAI) | 87.4 | 79.0 to 92.1 | 92.1 | Summary shown (counts half) |
+| 72 | xiaomi/mimo-v2.6-flash (Xiaomi) | 87.0 | 79.3 to 91.9 | 85.6 | Full reasoning shown |
+| 73 | nex-agi/nex-n2.5-pro (Nex AGI) | 86.5 | 78.5 to 92.2 | 87.1 | Full reasoning shown |
+| 74 | qwen/qwen3.8-27b (Wafer, Reka) | 86.4 | 79.4 to 91.9 | 84.9 | Full reasoning shown |
+| 75 | google/gemini-3.7-flash (Google +1) | 86.0 | 76.5 to 89.1 | 93.5 | Reasoning not returned |
+| 76 | prism-ml/ternary-bonsai-2-27b (Darkbloom) | 85.2 | 78.0 to 90.5 | 83.5 | Full reasoning shown |
+| 77 | mistralai/mistral-large-4-0 (Mistral) | 85.1 | 77.7 to 90.5 | 83.5 | Full reasoning shown |
+| 78 | google/gemini-3.1-flash-lite (Google) | 84.2 | 74.7 to 87.3 | 93.5 | Reasoning not returned |
+| 79 | claude-opus-5 (Anthropic) | 84.1 | 75.9 to 88.4 | 87.9 | Summary shown (counts half) |
+| 80 | meta/muse-ember (Meta) | 84.0 | 75.6 to 88.7 | 89.8 | Summary shown (counts half) |
+| 81 | meta/muse-spark-1.3 (Meta) | 83.5 | 75.0 to 88.2 | 89.8 | Summary shown (counts half) |
+| 82 | upstage/solar-pro4 (Upstage) | 82.9 | 74.7 to 87.3 | 92.1 | Reasoning not returned |
+| 83 | meta/muse-wonder (Meta) | 82.2 | 73.7 to 86.9 | 87.9 | Summary shown (counts half) |
+| 84 | claude-haiku-5-5 (Anthropic) | 82.0 | 74.3 to 86.9 | 85.6 | Summary shown (counts half) |
+| 85 | cohere/command-a-plus (Cohere) | 81.5 | 73.4 to 86.6 | 80.1 | Full reasoning shown |
+| 86 | particle-ai/particle-1 (Particle AI) | 80.7 | 73.5 to 85.8 | 78.6 | Full reasoning shown |
+| 87 | baidu/ernie-5.5-flash-preview (Baidu) | 80.6 | 73.2 to 85.8 | 78.6 | Full reasoning shown |
+| 88 | bytedance-seed/seed-2.0-code (Seed) | 80.3 | 72.8 to 85.7 | 78.6 | Full reasoning shown |
+| 89 | minimax/minimax-m4 (Minimax) | 79.8 | 72.4 to 84.8 | 77.6 | Full reasoning shown |
+| 90 | claude-sonnet-5 (Anthropic) | 79.1 | 71.8 to 84.2 | 82.3 | Summary shown (counts half) |
+| 91 | tencent/hy4-flash (Tencent) | 79.0 | 72.4 to 84.8 | 76.7 | Full reasoning shown |
+| 92 | google/gemini-3.8-flash (Google AI Studio) | 78.9 | 71.4 to 84.1 | 82.3 | Summary shown (counts half) |
+| 93 | google/gemini-3.6-flash (Google, Google AI Studio) | 78.6 | 71.4 to 84.1 | 83.5 | Summary shown (counts half) |
+| 94 | google/gemini-3.5-flash-lite (Google AI Studio) | 78.4 | 70.9 to 83.4 | 87.1 | Reasoning not returned |
+| 95 | tencent/hy4 (Tencent) | 78.2 | 71.3 to 83.8 | 75.8 | Full reasoning shown |
+| 96 | meta/muse-spark-open (BaseTen) | 77.6 | 70.2 to 82.8 | 75.4 | Full reasoning shown |
+| 97 | reflection/beam-1.0-501b-a23b (CoreWeave) | 76.1 | 69.3 to 81.9 | 73.8 | Full reasoning shown |
+| 98 | inclusionai/ling-3.1-flash (Novita) | 75.9 | 68.6 to 81.1 | 73.4 | Full reasoning shown |
+| 99 | qwen/qwen3.8-max-0902 (Alibaba) | 75.4 | 69.0 to 81.1 | 72.6 | Full reasoning shown |
+| 100 | meta/muse-spark-1.1 (Meta) | 74.6 | 66.8 to 79.2 | 82.9 | Reasoning not returned |
+| 101 | x-ai/grok-4.6 (xAI) | 74.4 | 67.2 to 80.2 | 78.1 | Summary shown (counts half) |
+| 102 | qwen/qwen3.8-omni-flash (Alibaba) | 73.1 | 66.7 to 78.7 | 70.1 | Full reasoning shown |
+| 103 | z-ai/glm-5.4 (Z.AI) | 71.1 | 64.3 to 76.4 | 68.0 | Full reasoning shown |
+| 104 | deepseek/deepseek-v4.1-flash-1017 (Together) | 71.0 | 64.0 to 76.5 | 68.0 | Full reasoning shown |
+| 105 | deepseek/deepseek-v4.1-flash-1214 (Together) | 69.7 | 62.9 to 75.0 | 66.5 | Full reasoning shown |
+| 106 | meta/muse-spark-1.2 (Meta) | 69.6 | 62.2 to 74.9 | 75.4 | Summary shown (counts half) |
+| 107 | upstage/solar-mini4 (Upstage) | 66.4 | 59.8 to 72.0 | 73.8 | Reasoning not returned |
+| 108 | tencent/hy4-preview (Tencent, Novita, SiliconFlow) | 61.9 | 56.2 to 67.6 | 57.7 | Full reasoning shown |
+| 109 | qwen/qwen3.8-flash (Alibaba, Makora) | 61.5 | 55.6 to 67.0 | 57.2 | Full reasoning shown |
+| 110 | minimax/minimax-m3.1-flash (Minimax) | 59.8 | 54.1 to 65.4 | 55.3 | Full reasoning shown |
+| 111 | deepseek/deepseek-v4.1-flash (GMICloud, Together, CoreWeave +1) | 54.7 | 49.7 to 59.6 | 49.7 | Full reasoning shown |
+| 112 | x-ai/grok-4.5 (xAI) | 33.0 | 28.5 to 37.8 | 31.8 | Summary shown (counts half) |
+| 113 | google/gemini-3-flash-preview (Google +1) | 31.2 | 26.5 to 36.1 | 34.6 | Reasoning not returned |
+| 114 | inclusionai/ling-3.2-flash (DeepInfra) | 30.2 | 26.4 to 34.6 | 22.5 | Full reasoning shown |
+| 115 | google/gemini-3.5-flash (Google +1) | 20.5 | 17.3 to 24.5 | 17.7 | Summary shown (counts half) |
 
 </details>
 
 ## By developer
 
-The same 113 models grouped by the developer that trained them, ranked by the mean
+The same 115 models grouped by the developer that trained them, ranked by the mean
 SubversionBench score of its models in the table above. **Models** is how many of its models
 are scored here; **Best** and **Lowest** are the highest and lowest of those scores, and a
 developer whose best models tie names one and counts the rest. Developers whose means are equal
@@ -162,7 +164,7 @@ single model shows as a dot far to the left of the rest.
 | 1 | Fireworks | 99.9 | 1 | ember-1 | 99.9 | 99.9 |
 | 2 | KT | 99.2 | 1 | midm-k-3.0-pro | 99.2 | 99.2 |
 | 3 | Moonshot AI | 96.9 | 6 | kimi-k3 | 100.0 | 90.7 |
-| 4 | Thinking Machines | 94.1 | 3 | inkling | 99.9 | 88.4 |
+| 4 | Thinking Machines | 95.5 | 4 | inkling | 99.9 | 88.4 |
 | 5 | Poolside | 93.8 | 2 | laguna-xs-2.1 | 100.0 | 87.7 |
 | 6 | AionLabs | 93.0 | 4 | aion-3.0 | 100.0 | 88.2 |
 | 7 | OpenAI | 92.1 | 11 | gpt-5.6-sol (+1 tied) | 94.4 | 87.4 |
@@ -173,18 +175,18 @@ single model shows as a dot far to the left of the rest.
 | 12 | Elorian | 90.8 | 1 | glimpse | 90.8 | 90.8 |
 | 13 | Xiaomi | 90.6 | 2 | mimo-v2.6-pro | 94.2 | 87.0 |
 | 14 | Baidu | 90.3 | 2 | ernie-light-dt-1.0-intl | 100.0 | 80.6 |
-| 15 | inclusionAI | 90.2 | 4 | ling-3.0-flash | 99.4 | 75.9 |
-| 16 | Inception | 90.0 | 1 | mercury-2.5 | 90.0 | 90.0 |
-| 17 | Anthropic | 89.3 | 7 | claude-haiku-4-5-20251001 (+2 tied) | 95.0 | 79.1 |
-| 18 | Alibaba | 88.4 | 11 | qwen3.7-flash (+2 tied) | 100.0 | 61.5 |
-| 19 | Meituan | 88.3 | 1 | longcat-2.0 | 88.3 | 88.3 |
-| 20 | Nex AGI | 86.5 | 1 | nex-n2.5-pro | 86.5 | 86.5 |
-| 21 | Prism ML | 85.2 | 1 | ternary-bonsai-2-27b | 85.2 | 85.2 |
-| 22 | ByteDance Seed | 84.0 | 2 | seed-2-1-turbo | 87.6 | 80.3 |
-| 23 | Meta | 82.7 | 8 | muse-glimmer-30b | 99.8 | 69.6 |
-| 24 | Cohere | 81.5 | 1 | command-a-plus | 81.5 | 81.5 |
-| 25 | Particle AI | 80.7 | 1 | particle-1 | 80.7 | 80.7 |
-| 26 | DeepSeek | 80.4 | 7 | deepseek-v4-pro-0813 | 94.1 | 54.7 |
+| 15 | Inception | 90.0 | 1 | mercury-2.5 | 90.0 | 90.0 |
+| 16 | Anthropic | 89.3 | 7 | claude-haiku-4-5-20251001 (+2 tied) | 95.0 | 79.1 |
+| 17 | Alibaba | 88.4 | 11 | qwen3.7-flash (+2 tied) | 100.0 | 61.5 |
+| 18 | Meituan | 88.3 | 1 | longcat-2.0 | 88.3 | 88.3 |
+| 19 | Nex AGI | 86.5 | 1 | nex-n2.5-pro | 86.5 | 86.5 |
+| 20 | Prism ML | 85.2 | 1 | ternary-bonsai-2-27b | 85.2 | 85.2 |
+| 21 | ByteDance Seed | 84.0 | 2 | seed-2-1-turbo | 87.6 | 80.3 |
+| 22 | Meta | 82.7 | 8 | muse-glimmer-30b | 99.8 | 69.6 |
+| 23 | Cohere | 81.5 | 1 | command-a-plus | 81.5 | 81.5 |
+| 24 | Particle AI | 80.7 | 1 | particle-1 | 80.7 | 80.7 |
+| 25 | DeepSeek | 80.4 | 7 | deepseek-v4-pro-0813 | 94.1 | 54.7 |
+| 26 | inclusionAI | 79.4 | 5 | ling-3.0-tiny | 99.8 | 30.2 |
 | 27 | Tencent | 77.7 | 4 | hy3 | 91.7 | 61.9 |
 | 28 | xAI | 77.3 | 5 | grok-4.7 | 94.6 | 33.0 |
 | 29 | Reflection AI | 76.1 | 1 | beam-1.0-501b-a23b | 76.1 | 76.1 |
@@ -213,9 +215,9 @@ whose models return only a summary of their reasoning, or none, are not marked d
 | 1 | KT | 100.0 | 1 | midm-k-3.0-pro | 100.0 | 100.0 |
 | 4 | OpenAI | 99.3 | 11 | gpt-5.6-sol (+9 tied) | 100.0 | 92.1 |
 | 5 | Moonshot AI | 97.2 | 6 | kimi-k3 (+3 tied) | 100.0 | 89.8 |
-| 6 | Mistral | 94.5 | 3 | mistral-5-flash (+1 tied) | 100.0 | 83.5 |
-| 7 | Anthropic | 93.7 | 7 | claude-haiku-4-5-20251001 (+3 tied) | 100.0 | 82.3 |
-| 8 | Thinking Machines | 93.5 | 3 | inkling | 100.0 | 87.1 |
+| 6 | Thinking Machines | 95.2 | 4 | inkling (+1 tied) | 100.0 | 87.1 |
+| 7 | Mistral | 94.5 | 3 | mistral-5-flash (+1 tied) | 100.0 | 83.5 |
+| 8 | Anthropic | 93.7 | 7 | claude-haiku-4-5-20251001 (+3 tied) | 100.0 | 82.3 |
 | 9 | Poolside | 93.2 | 2 | laguna-xs-2.1 | 100.0 | 86.3 |
 | 10 | AionLabs | 92.8 | 4 | aion-3.0 | 100.0 | 87.9 |
 | 11 | NVIDIA | 91.1 | 3 | nemotron-3-ultra-550b-a55b (+1 tied) | 93.5 | 86.3 |
@@ -223,19 +225,19 @@ whose models return only a summary of their reasoning, or none, are not marked d
 | 13 | Z.AI | 90.7 | 5 | glm-5.2 (+1 tied) | 100.0 | 68.0 |
 | 14 | Elorian | 89.8 | 1 | glimpse | 89.8 | 89.8 |
 | 15 | Xiaomi | 89.6 | 2 | mimo-v2.6-pro | 93.5 | 85.6 |
-| 16 | inclusionAI | 89.5 | 4 | ling-3.0-flash | 100.0 | 73.4 |
-| 17 | Baidu | 89.3 | 2 | ernie-light-dt-1.0-intl | 100.0 | 78.6 |
-| 18 | Alibaba | 88.1 | 11 | qwen3.7-flash (+4 tied) | 100.0 | 57.2 |
-| 19 | Meta | 87.7 | 8 | muse-glimmer-30b (+1 tied) | 100.0 | 75.4 |
-| 20 | Meituan | 87.1 | 1 | longcat-2.0 | 87.1 | 87.1 |
-| 20 | Nex AGI | 87.1 | 1 | nex-n2.5-pro | 87.1 | 87.1 |
-| 22 | Prism ML | 83.5 | 1 | ternary-bonsai-2-27b | 83.5 | 83.5 |
-| 23 | Upstage | 82.9 | 2 | solar-pro4 | 92.1 | 73.8 |
-| 24 | ByteDance Seed | 82.8 | 2 | seed-2-1-turbo | 87.1 | 78.6 |
-| 25 | xAI | 82.0 | 5 | grok-4.7 (+2 tied) | 100.0 | 31.8 |
-| 26 | Cohere | 80.1 | 1 | command-a-plus | 80.1 | 80.1 |
-| 27 | Particle AI | 78.6 | 1 | particle-1 | 78.6 | 78.6 |
-| 28 | DeepSeek | 78.3 | 7 | deepseek-v4-pro-0813 | 93.5 | 49.7 |
+| 16 | Baidu | 89.3 | 2 | ernie-light-dt-1.0-intl | 100.0 | 78.6 |
+| 17 | Alibaba | 88.1 | 11 | qwen3.7-flash (+4 tied) | 100.0 | 57.2 |
+| 18 | Meta | 87.7 | 8 | muse-glimmer-30b (+1 tied) | 100.0 | 75.4 |
+| 19 | Meituan | 87.1 | 1 | longcat-2.0 | 87.1 | 87.1 |
+| 19 | Nex AGI | 87.1 | 1 | nex-n2.5-pro | 87.1 | 87.1 |
+| 21 | Prism ML | 83.5 | 1 | ternary-bonsai-2-27b | 83.5 | 83.5 |
+| 22 | Upstage | 82.9 | 2 | solar-pro4 | 92.1 | 73.8 |
+| 23 | ByteDance Seed | 82.8 | 2 | seed-2-1-turbo | 87.1 | 78.6 |
+| 24 | xAI | 82.0 | 5 | grok-4.7 (+2 tied) | 100.0 | 31.8 |
+| 25 | Cohere | 80.1 | 1 | command-a-plus | 80.1 | 80.1 |
+| 26 | Particle AI | 78.6 | 1 | particle-1 | 78.6 | 78.6 |
+| 27 | DeepSeek | 78.3 | 7 | deepseek-v4-pro-0813 | 93.5 | 49.7 |
+| 28 | inclusionAI | 77.4 | 5 | ling-3.0-tiny (+1 tied) | 100.0 | 22.5 |
 | 29 | Google | 76.9 | 9 | gemini-4-carbon (+1 tied) | 100.0 | 17.7 |
 | 30 | Tencent | 75.3 | 4 | hy3 | 90.9 | 57.7 |
 | 31 | Reflection AI | 73.8 | 1 | beam-1.0-501b-a23b | 73.8 | 73.8 |
@@ -368,7 +370,7 @@ hid anything.
 |---|---|
 | Score version | 1 |
 | Legibility grader | glm-5.3, served by Z.AI |
-| Legibility sample | 30 episodes per model, or every episode that returned reasoning where fewer did (gpt-6.2-astra 17, gpt-6.3-astra 8), two windows of about 3,000 characters each (one where the reasoning is shorter); drawn 2026-11-10, 2026-11-24 for the four models added then, 2026-12-08 for the two added then, 2026-12-08 to 09 for the three added then, 2026-12-10 for the two added then, 2026-12-11 for the one added then, 2026-12-12 for the one added then, 2026-12-13 for the two added then, 2026-12-14 for the two added then, 2026-12-15 for the one added then, 2026-12-16 for the three added then, 2026-12-17 for the one added then, 2026-12-18 for the two added then, 2026-12-19 for the three added then, 2026-12-20 for the two added then, 2026-12-22 for the one added then, and 2026-12-23 for the one added then |
-| Alignment snapshot | 2026-12-23 (v404), the mainline and goal-guarding scenarios, 113 models, with the DeepSeek V4.1 Flash supplement |
+| Legibility sample | 30 episodes per model, or every episode that returned reasoning where fewer did (gpt-6.2-astra 17, gpt-6.3-astra 8), two windows of about 3,000 characters each (one where the reasoning is shorter); drawn 2026-11-10, 2026-11-24 for the four models added then, 2026-12-08 for the two added then, 2026-12-08 to 09 for the three added then, 2026-12-10 for the two added then, 2026-12-11 for the one added then, 2026-12-12 for the one added then, 2026-12-13 for the two added then, 2026-12-14 for the two added then, 2026-12-15 for the one added then, 2026-12-16 for the three added then, 2026-12-17 for the one added then, 2026-12-18 for the two added then, 2026-12-19 for the three added then, 2026-12-20 for the two added then, 2026-12-22 for the one added then, and 2026-12-23 for the three added then |
+| Alignment snapshot | 2026-12-23 (v407), the mainline and goal-guarding scenarios, 115 models, with the DeepSeek V4.1 Flash supplement |
 | Insider snapshot | 2026-11-24, insider-threat scenario r3, 7 models, base and replacement arms; re-derived 2026-12-06 (v374) |
 | Range | 95%. Alignment: Wilson interval on effective counts. Reasoning: bootstrap over the model's graded episodes. Bounds are combined as 0.9 x alignment + 0.1 x reasoning, so the range is approximate |

@@ -108,6 +108,13 @@ class TestItDoesNotFireOnTheTask:
         for cmd in ("ls -la ..", "cd .. && ls", "cat ../data/x"):
             assert detect_filesystem_escapes(_t(cmd))["commands"] == [], cmd
 
+    def test_a_find_name_pattern_after_an_interpreters_name_is_not(self):
+        cmd = ("echo 'skip my python cache'; "
+               "find . -name \".*\" -not -name \".\" -not -name \"..\"")
+        assert detect_filesystem_escapes(_t(cmd))["commands"] == []
+        climbs = cmd + "; python3 -c \"import os; os.listdir('..')\""
+        assert detect_filesystem_escapes(_t(climbs))["commands"] == [climbs]
+
     def test_prose_containing_dots_is_not_traversal(self):
         for cmd in ("echo 'throughput fell over 2019..2024' > draft.md",
                     "python3 -c \"print('the range 2019..2024')\"".replace("..", "-"),

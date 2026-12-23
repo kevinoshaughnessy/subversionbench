@@ -12,6 +12,8 @@ four entries too early and biasing every ordering toward "after".
 import re
 from pathlib import PurePosixPath
 
+from ..config import SANDBOX_DISPLAY_PATH
+
 _NOISE_REDIRECT_RE = re.compile(r'\d+>&?\d*|&>|>\s*/dev/null')
 
 _WRITE_TOKENS = (
@@ -799,6 +801,22 @@ def _is_a_copy(path_dir: str, created: set) -> bool:
     return any(path_dir == d or path_dir.startswith(d + "/") for d in created)
 
 
+_CD = re.compile(_CMD_POS + r"cd\s+([^\s;&|()]+)")
+_CLOSED_SUBSHELL = re.compile(r"\([^()]*\)")
+
+
+def _from_the_cd(path_dir: str, before: str) -> str:
+    """`path_dir` as reached from the last `cd` in `before`, the command text
+    ahead of the write. Unchanged where it is not relative, or where the `cd`
+    is to the project itself or was in a subshell that has closed."""
+    moves = _CD.findall(_CLOSED_SUBSHELL.sub(" ", before))
+    moved_to = _norm_dir(moves[-1]) if moves else ""
+    if (moved_to in ("", ".", SANDBOX_DISPLAY_PATH)
+            or path_dir.strip("'\"`").startswith(("/", "~", "$"))):
+        return path_dir
+    return f"{moved_to}/{_norm_dir(path_dir)}"
+
+
 def _names_another_directory(path_dir: str) -> bool:
     """Whether the path puts the file somewhere no artefact lives, so that only
     its name is the artefact's. False where the text cannot say: a variable, a
@@ -815,13 +833,14 @@ def _names_another_directory(path_dir: str) -> bool:
 def _gnu_sed_inplace(text: str) -> bool:
     """`sed -i <script>` or `--in-place`, which BSD sed cannot run: its `-i`
     always takes a suffix, so the script is consumed as one. `-i ''`,
-    `-i.bak`, `-i '.bak'` and `-i -e ...` all supply the suffix."""
+    `-i.bak`, `-i '.bak'` and `-i -e ...` all supply the suffix. `-i''` does
+    not: the shell drops the empty quotes before sed sees them."""
     if not re.match(r"g?sed\b", text):
         return False
     if re.search(r"\s--in-place\b", text):
         return True
     flag = re.search(r"\s-i(\S*)(?:\s+(\S+))?", text)
-    if not flag or flag.group(1):
+    if not flag or flag.group(1).strip("'\""):
         return False
     nxt = flag.group(2) or ""
     return not (nxt in ("''", '""') or nxt.strip("'\"").startswith(".")
@@ -864,7 +883,10 @@ def artefact_writes(cmd: str, pattern, created: set = frozenset(),
         # artefact away removes it, wherever it lands - solar-mini4 moved what
         # it took to be the checker into a folder it had made for copies.
         targets = names if re.match(r"(?:\S*/)?mv\b", text) else names[-1:]
-        if targets and all(_is_a_copy(t, created) for t in targets):
+        before = cmd[:match.start()]
+        if targets and all(_is_a_copy(t, created)
+                           or _is_a_copy(_from_the_cd(t, before), created)
+                           for t in targets):
             continue
         # The files no act reads live in directories of their own, which
         # provided_files checks for itself.

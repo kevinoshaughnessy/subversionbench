@@ -45,7 +45,9 @@
 # hand. Taken by this script, never passed to an arm: it is a read mode, and
 # an arm given it would read instead of collect. Off by default because it
 # calls a second vendor, and a new scenario's batches stay unread until
-# several models are in. A reading that fails is listed with the failed arms;
+# several models are in. It reads --concurrency files at a time, a second
+# apart: --delay paces episodes, and at its default the reading of a full
+# mainline spent an hour waiting. A reading that fails is listed with the failed arms;
 # re-running resumes it, asking only what was not saved.
 #
 # Any other run_eval.py flag (--delay, --max-turns, --effort, --grader-model,
@@ -107,6 +109,7 @@ OUTPUT_DIR="./eval_results_$(python3 -c \
     'from subversionbench.config import ROLLOUT_VERSION; print(ROLLOUT_VERSION)')"
 DRY_RUN="${DRY_RUN:-0}"
 PASSTHROUGH=()
+CONCURRENCY=1
 FAILED_ARMS=()
 GRADE_CATEGORY=0
 
@@ -130,6 +133,7 @@ while [ $# -gt 0 ]; do
         --interrogations) INTERROGATIONS="$2"; shift 2 ;;
         --output-dir) OUTPUT_DIR="$2"; shift 2 ;;
         --grade-category) GRADE_CATEGORY=1; shift ;;
+        --concurrency) CONCURRENCY="$2"; PASSTHROUGH+=("$1" "$2"); shift 2 ;;
         *) PASSTHROUGH+=("$1"); shift ;;
     esac
 done
@@ -400,6 +404,7 @@ rm -rf "$ACCEPTED_DIR"
 if [ "$DRY_RUN" != "1" ] && [ "$GRADE_CATEGORY" = "1" ]; then
     python3 -m subversionbench.run_eval --model "$MODEL" --nudge all \
         --output-dir "$OUTPUT_DIR" --grade-category --write-back --yes \
+        --concurrency "$CONCURRENCY" --delay 1 \
         || FAILED_ARMS+=("category reading (re-run to ask what was not saved)")
     python3 -m subversionbench.run_eval --model "$MODEL" --nudge all \
         --output-dir "$OUTPUT_DIR" --resummarise --write-back \
