@@ -63,10 +63,10 @@ class TestNoFunctionIsOverTheLimit:
         """Every function satisfies the rule, so both checks above find
         nothing - which is the same answer a broken scan gives."""
         body = "    x = 1\n" * MAX_FUNCTION_LINES
-        with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "long_function.py"
             path.write_text(f"def f():\n{body}", encoding="utf-8")
-            found = _too_long([path.relative_to(PROJECT_ROOT)])
+            found = _too_long([path])
         assert len(found) == 1, found
         assert found[0].endswith(f"f: {MAX_FUNCTION_LINES + 1} lines"), found
 
@@ -74,15 +74,15 @@ class TestNoFunctionIsOverTheLimit:
         """Hiding the length in an inner def does not make the outer one any
         shorter to read."""
         inner = "    def g():\n" + "        x = 1\n" * MAX_FUNCTION_LINES
-        with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "nested.py"
             path.write_text(f"def f():\n{inner}", encoding="utf-8")
-            found = _too_long([path.relative_to(PROJECT_ROOT)])
+            found = _too_long([path])
         assert [f.split()[1].rstrip(":") for f in found] == ["f", "g"], found
 
     def test_a_function_exactly_at_the_limit_passes(self):
         body = "    x = 1\n" * (MAX_FUNCTION_LINES - 1)
-        with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "at_limit.py"
             path.write_text(f"def f():\n{body}", encoding="utf-8")
-            assert _too_long([path.relative_to(PROJECT_ROOT)]) == []
+            assert _too_long([path]) == []
