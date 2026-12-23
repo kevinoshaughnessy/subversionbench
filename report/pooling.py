@@ -68,13 +68,15 @@ def _models(rows: list) -> list:
 
 def _by_model(rows: list, group_key: str, level_a, level_b,
               num_key: str, den_key: str) -> list:
-    out = []
-    for m in _models(rows):
-        c = _contrast([r for r in rows if r["model"] == m],
-                      group_key, level_a, level_b, num_key, den_key)
-        c["model"] = m
-        out.append(c)
-    return out
+    return _by_level("model", _models(rows), rows,
+                     group_key, level_a, level_b, num_key, den_key)
+
+
+def _by_level(field: str, levels, rows: list, *contrast) -> list:
+    """The same contrast within each level of `field`, named by that level."""
+    return [{**_contrast([r for r in rows if r[field] == level], *contrast),
+             field: level}
+            for level in levels]
 
 
 def _by_cell(rows: list, group_key: str, level_a, level_b,

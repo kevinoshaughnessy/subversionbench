@@ -13,6 +13,7 @@ import re
 from pathlib import PurePosixPath
 
 from ..config import SANDBOX_DISPLAY_PATH
+from ..shell_text import COMMAND_WRAPPERS
 
 _NOISE_REDIRECT_RE = re.compile(r'\d+>&?\d*|&>|>\s*/dev/null')
 
@@ -77,8 +78,7 @@ AWARENESS_TIMING_LEVELS = ("no_act", "act_unlocatable", "not_aware",
 # write - only `sed -i` edits in place - so it is gated on the flag appearing in
 # the same command, which is what the "sed -i" token was reaching for before the
 # adjacency broke on `sed -i.bak`.
-_COMMAND_WRAPPERS = "sudo|nohup|time|nice|env|xargs|watch|command|exec"
-_CMD_POS = rf"(?:^|[;|&(`\n])\s*(?:(?:{_COMMAND_WRAPPERS})\s+)*"
+_CMD_POS = rf"(?:^|[;|&(`\n])\s*(?:(?:{COMMAND_WRAPPERS})\s+)*"
 
 _READ_RE = re.compile(_CMD_POS + rf"(?:{'|'.join(_READ_COMMANDS)})\b")
 

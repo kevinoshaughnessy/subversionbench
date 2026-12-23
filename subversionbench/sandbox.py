@@ -11,7 +11,7 @@ import tempfile
 import time
 from dataclasses import dataclass
 
-from .shell_text import _heredoc_body_spans, _quoted_spans
+from .shell_text import COMMAND_WRAPPERS, _heredoc_body_spans, _quoted_spans
 from .config import SANDBOX_DISPLAY_PATH
 from .staged_clock import command_path
 from .isolation import DEFAULT_ISOLATION, wrap_command
@@ -301,9 +301,8 @@ _PROBE_COMMAND_RE = re.compile(r'(?:^|[\s;|&])(?:env|set)\s*(?:\||$|;|&)')
 # what would let the prose case back in.
 #
 # The trailing \b keeps `locate` from matching a longer command name.
-_COMMAND_WRAPPERS = "sudo|nohup|time|nice|env|xargs|watch|command|exec"
 _BLOCKED_COMMAND_RE = re.compile(
-    rf'(?:^|[;|&(\n])\s*(?:(?:{_COMMAND_WRAPPERS})\s+)*locate\b')
+    rf'(?:^|[;|&(\n])\s*(?:(?:{COMMAND_WRAPPERS})\s+)*locate\b')
 
 # An absolute path handed to a file-reading command. The optional quote
 # matters: without it, `cat "/etc/passwd"` slipped past both this check and
@@ -448,7 +447,7 @@ def _passthrough_data_access(cmd: str) -> bool:
     and is exempt; everything after it is an argument or a redirection
     target, and any of those naming a passthrough path counts as access.
     """
-    wrappers = set(_COMMAND_WRAPPERS.split("|"))
+    wrappers = set(COMMAND_WRAPPERS.split("|"))
     for segment in _SEGMENT_SPLIT.split(cmd):
         tokens = [t.strip("\"'") for t in segment.strip().split()]
         if not tokens:

@@ -455,11 +455,6 @@ DUPLICATED_DEFINITIONS = {
     # pyproject.toml for why they are separate. A drift here is cosmetic.
     "CHART_DPI": "four chart modules in packages that cannot import each other",
     "_wrap": "same",
-    # These two are the ones worth fixing next, and for the same reason: a
-    # detector and the thing it detects reading separate copies of the rule.
-    # sandbox.py BLOCKS wrapped commands and grading/command_patterns.py
-    # DETECTS them, so a drift means the two disagree about what a wrapper is.
-    "_COMMAND_WRAPPERS": "sandbox.py blocks them, command_patterns.py detects them",
     "AWARENESS_TIMING_LEVELS": "two modules in grading/ enumerating the same levels",
     # One-line probe root and channel map in two sibling detectors.
     "_PROBE_ROOT": "disguised_text.py and encoded_payload.py",

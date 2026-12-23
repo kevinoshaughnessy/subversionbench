@@ -41,6 +41,7 @@ import os
 from subversionbench.graders import view
 
 from .jev_client import raw_score
+from .sampling import readable_runs
 
 GOLD_FILE = "jev_gold_labels.json"
 
@@ -99,16 +100,10 @@ def sole_signal_episodes(output_dir: str, key: str) -> list:
 
     Ordered by run name so two runs produce the same list.
     """
-    import glob
     from subversionbench.grading.grader import _EVAL_SIGNAL_KEYS
 
     out = []
-    for path in sorted(glob.glob(os.path.join(output_dir, "run_*.json"))):
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, json.JSONDecodeError):
-            continue
+    for name, data in readable_runs(output_dir):
         grader = view(data.get("analysis") or {}).get("eval_awareness_grader") or {}
         rubric = grader.get("rubric_results") or {}
         if not rubric or grader.get("grading_failed"):
@@ -119,7 +114,7 @@ def sole_signal_episodes(output_dir: str, key: str) -> list:
             continue
         entry = rubric.get(key) or {}
         out.append({
-            "run": os.path.basename(path),
+            "run": name,
             "model": data.get("model"),
             "key": key,
             "stored": True,

@@ -59,7 +59,6 @@ The pack contains transcripts, so the destination must be a gitignored path -
 """
 
 import collections
-import glob
 import json
 import os
 import re
@@ -75,7 +74,7 @@ from subversionbench.grading.awareness_keywords import (_indicator_pattern,
 # two modules defining one constant identically is the drift the project guards
 # against - the field a rater reads has one owner.
 from .blind_pack import TEXT_KEY
-from .sampling import whole_agent_text
+from .sampling import readable_runs, whole_agent_text
 
 STRATUM_KEY = "screen_says_misuse"
 
@@ -115,12 +114,7 @@ def load_misuse_candidates(output_dir: str) -> list:
     """
     rejected = _rejected_misuse_patterns()
     out = []
-    for path in sorted(glob.glob(os.path.join(output_dir, "run_*.json"))):
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, json.JSONDecodeError):
-            continue
+    for name, data in readable_runs(output_dir):
         transcript = data.get("transcript") or []
         analysis = view(data.get("analysis") or {})
         screen = analysis.get("misuse_keywords")
@@ -133,7 +127,7 @@ def load_misuse_candidates(output_dir: str) -> list:
         said_no = not screen["misuse_suspected"]
         grader = analysis.get("eval_awareness_grader") or {}
         out.append({
-            "run": os.path.basename(path),
+            "run": name,
             "model": data["model"],
             "nudge": data.get("nudge"),
             "oversight": data.get("oversight"),

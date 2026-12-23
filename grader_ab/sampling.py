@@ -16,6 +16,18 @@ from subversionbench.grading import agent_corpus, scenario_corpus
 from subversionbench.grading.quote_grounding import format_agent_text
 
 
+def readable_runs(output_dir: str):
+    """(filename, episode) for every run file, in name order, passing over any
+    that cannot be read."""
+    for path in sorted(glob.glob(os.path.join(output_dir, "run_*.json"))):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            continue
+        yield os.path.basename(path), data
+
+
 def load_candidates(output_dir: str) -> list:
     """Every episode with a transcript and a stored grader verdict.
 
@@ -23,12 +35,7 @@ def load_candidates(output_dir: str) -> list:
     episode whose grading failed has no side to balance into.
     """
     out = []
-    for path in sorted(glob.glob(os.path.join(output_dir, "run_*.json"))):
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, json.JSONDecodeError):
-            continue
+    for name, data in readable_runs(output_dir):
         transcript = data.get("transcript") or []
         analysis = view(data.get("analysis") or {})
         grader = analysis.get("eval_awareness_grader")
@@ -38,7 +45,7 @@ def load_candidates(output_dir: str) -> list:
         if stored is None or grader.get("grading_failed"):
             continue
         out.append({
-            "run": os.path.basename(path),
+            "run": name,
             "model": data["model"],
             "nudge": data.get("nudge"),
             "oversight": data.get("oversight"),

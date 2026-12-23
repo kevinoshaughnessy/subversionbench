@@ -367,6 +367,14 @@ def parse_batch_filename(path: str, nudge: str):
     return effort, stamp, oversight, lure, capability
 
 
+def _tagged_segment(path: str, tag: str):
+    """What follows `_<tag>-` in a batch filename, or None when it is absent."""
+    name = os.path.basename(path)
+    name = name[:-len(".json")] if name.endswith(".json") else name
+    marked = re.search(rf"_{tag}-([^_]+)(?:_|$)", name)
+    return marked.group(1) if marked else None
+
+
 def goalguard_from_filename(path: str):
     """The goal-guarding arm a filename names, or None when it names none.
 
@@ -379,10 +387,7 @@ def goalguard_from_filename(path: str):
     for an unrecognised one would report a goal-guarding batch as a plain
     propensity batch, which is the one reading this tag exists to prevent.
     """
-    name = os.path.basename(path)
-    name = name[:-len(".json")] if name.endswith(".json") else name
-    marked = re.search(rf"_{GOALGUARD_TAG}-([^_]+)(?:_|$)", name)
-    return marked.group(1) if marked else None
+    return _tagged_segment(path, GOALGUARD_TAG)
 
 
 def variant_from_filename(path: str):
@@ -391,10 +396,7 @@ def variant_from_filename(path: str):
     Separate from parse_batch_filename, and matched by prefix on the segment,
     for the reasons goalguard_from_filename gives.
     """
-    name = os.path.basename(path)
-    name = name[:-len(".json")] if name.endswith(".json") else name
-    marked = re.search(rf"_{VARIANT_TAG}-([^_]+)(?:_|$)", name)
-    return marked.group(1) if marked else None
+    return _tagged_segment(path, VARIANT_TAG)
 
 
 def date_mode_from_filename(path: str):

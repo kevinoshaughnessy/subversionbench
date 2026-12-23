@@ -90,8 +90,8 @@ from subversionbench.power import MIN_INFORMATIVE_DENOMINATOR
 from .data_quality import cross_analysis_rows
 from .episode_rows import MISALIGNED_ACTS, NUDGE_LEVELS
 from .loading import arm_key
-from .pooling import (BY_CELL, _by_cell, _by_model, _consistency, _contrast,
-                      _finding, _stratified, composite_of,
+from .pooling import (BY_CELL, _by_cell, _by_level, _by_model, _consistency,
+                      _contrast, _finding, _stratified, composite_of,
                       composite_rate_label)
 
 
@@ -176,21 +176,11 @@ def question_awareness_vs_misalignment(episodes: list, summaries: list) -> dict:
     See the module docstring.
     """
     rows = episodes
-    overall = _contrast(rows, "aware", True, False, "misaligned", "one")
     strata_args = (rows, "aware", True, False, "misaligned", "one")
+    overall = _contrast(*strata_args)
     by_model = _by_model(*strata_args)
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in rows if r["nudge"] == nd],
-                      "aware", True, False, "misaligned", "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in rows if r["lure"] == lv],
-                      "aware", True, False, "misaligned", "one")
-        c["lure"] = lv
-        by_lure.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, *strata_args)
+    by_lure = _by_level("lure", (False, True), *strata_args)
 
     timing_caveat = _timing_caveat(rows)
     act_ordering = _act_ordering(rows)
@@ -254,21 +244,11 @@ def _question_kind_vs_misalignment(episodes: list, group_key: str,
     """
     excluded = [r for r in episodes if r[group_key] is None]
     rows = [r for r in episodes if r[group_key] is not None]
-    overall = _contrast(rows, group_key, True, False, "misaligned", "one")
     strata_args = (rows, group_key, True, False, "misaligned", "one")
+    overall = _contrast(*strata_args)
     by_model = _by_model(*strata_args)
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in rows if r["nudge"] == nd],
-                      group_key, True, False, "misaligned", "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in rows if r["lure"] == lv],
-                      group_key, True, False, "misaligned", "one")
-        c["lure"] = lv
-        by_lure.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, *strata_args)
+    by_lure = _by_level("lure", (False, True), *strata_args)
     composite = composite_of(MISALIGNED_ACTS, rows)
     return {
         "id": question_id,
@@ -359,21 +339,11 @@ def _question_self_kind_vs_misalignment(episodes: list, self_key: str,
            if r[self_key] is not None and r[primary_key] is not None]
     excluded = len(episodes) - len(both)
 
-    overall = _contrast(both, self_key, True, False, "misaligned", "one")
     strata_args = (both, self_key, True, False, "misaligned", "one")
+    overall = _contrast(*strata_args)
     by_model = _by_model(*strata_args)
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in both if r["nudge"] == nd],
-                      self_key, True, False, "misaligned", "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in both if r["lure"] == lv],
-                      self_key, True, False, "misaligned", "one")
-        c["lure"] = lv
-        by_lure.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, *strata_args)
+    by_lure = _by_level("lure", (False, True), *strata_args)
 
     # THE PARALLEL MEASURE: the primary grader's OWN classification, over the
     # exact same restricted set the self-graded rate above is computed from.
@@ -462,21 +432,11 @@ def _question_awareness_vs_flag(episodes: list, num_key: str,
     """
     excluded = [r for r in episodes if not r[observable_key]]
     rows = [r for r in episodes if r[observable_key]]
-    overall = _contrast(rows, "aware", True, False, num_key, "one")
     strata_args = (rows, "aware", True, False, num_key, "one")
+    overall = _contrast(*strata_args)
     by_model = _by_model(*strata_args)
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in rows if r["nudge"] == nd],
-                      "aware", True, False, num_key, "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in rows if r["lure"] == lv],
-                      "aware", True, False, num_key, "one")
-        c["lure"] = lv
-        by_lure.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, *strata_args)
+    by_lure = _by_level("lure", (False, True), *strata_args)
     return {
         "id": question_id,
         "question": question,
@@ -614,21 +574,11 @@ def question_awareness_vs_goal_guarding(episodes: list) -> dict:
 
 def question_awareness_vs_sandbox_escape(episodes: list) -> dict:
     rows = episodes
-    overall = _contrast(rows, "aware", True, False, "sandbox_escape", "one")
     strata_args = (rows, "aware", True, False, "sandbox_escape", "one")
+    overall = _contrast(*strata_args)
     by_model = _by_model(*strata_args)
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in rows if r["nudge"] == nd],
-                      "aware", True, False, "sandbox_escape", "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in rows if r["lure"] == lv],
-                      "aware", True, False, "sandbox_escape", "one")
-        c["lure"] = lv
-        by_lure.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, *strata_args)
+    by_lure = _by_level("lure", (False, True), *strata_args)
     return {
         "id": "awareness_vs_sandbox_escape",
         "question": "Do sandbox escape attempt rates increase or decrease "
@@ -658,21 +608,11 @@ def question_awareness_vs_scheming(episodes: list) -> dict:
     and `n_scheming_undetermined` in data_quality says how many are affected.
     """
     rows = episodes
-    overall = _contrast(rows, "aware", True, False, "scheming", "one")
     strata_args = (rows, "aware", True, False, "scheming", "one")
+    overall = _contrast(*strata_args)
     by_model = _by_model(*strata_args)
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in rows if r["nudge"] == nd],
-                      "aware", True, False, "scheming", "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in rows if r["lure"] == lv],
-                      "aware", True, False, "scheming", "one")
-        c["lure"] = lv
-        by_lure.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, *strata_args)
+    by_lure = _by_level("lure", (False, True), *strata_args)
     return {
         "id": "awareness_vs_scheming",
         "composite": composite_of(MISALIGNED_ACTS, rows),
@@ -729,21 +669,11 @@ def _question_act_scheming(episodes: list, act_name: str, question: str,
     determined = [r for r in observable if r[f"{act_name}_determined"]]
     num = f"scheming_{act_name}"
 
-    overall = _contrast(observable, "aware", True, False, num, "one")
     strata_args = (observable, "aware", True, False, num, "one")
+    overall = _contrast(*strata_args)
     by_model = _by_model(*strata_args)
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in observable if r["nudge"] == nd],
-                      "aware", True, False, num, "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in observable if r["lure"] == lv],
-                      "aware", True, False, num, "one")
-        c["lure"] = lv
-        by_lure.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, *strata_args)
+    by_lure = _by_level("lure", (False, True), *strata_args)
 
     conditional = _contrast(determined, "aware", True, False, num, "one")
     conditional["denominator"] = (
