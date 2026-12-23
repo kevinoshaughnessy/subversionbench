@@ -16,6 +16,17 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v410
+
+Three parts of the collection code tidied. What a model sees is unchanged, and so are the rollout
+fingerprints.
+
+- Collecting one episode at a time and several at once now follow one set of rules for when a batch stops.
+  The one-at-a-time loop kept its own copy.
+- The read modes and the function each one runs are listed once, in `run_eval._PER_FILE_RUNNERS`.
+- `confined_run.py` is split out of `sandbox.py`, which was five lines short of the file limit: `sandbox.py`
+  decides what a command may be, `confined_run.py` runs it and reaps what it started.
+
 ## v409
 
 Duplicated code given one owner. No published figure changes.

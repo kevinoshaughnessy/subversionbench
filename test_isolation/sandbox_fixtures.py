@@ -12,7 +12,7 @@ these values, and a second copy of a tuned constant is a second thing to keep
 in step with the measurements its comment records.
 """
 
-from subversionbench.sandbox import SandboxTiming
+from subversionbench.confined_run import SandboxTiming
 
 
 # The timing every WAITING test runs under.

@@ -17,6 +17,7 @@ import io
 import json
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -352,40 +353,30 @@ class TestTheModelSlugIsFilenameSafe:
 
 
 class TestDispatch:
-    def _dispatches_to(self, name, argv):
-        """Patch one read mode and confirm this argv reaches it, and only it."""
+    def test_every_per_file_mode_reaches_its_own_function_and_only_it(self):
+        """The pairs are stated here rather than read off the table, which is
+        what is under test: two rows swapped would grade with the wrong
+        instrument, for money, and exit 0."""
+        expected = {
+            "--grade-existing": "grade_existing_runs",
+            "--grade-category": "grade_category_runs",
+            "--grade-escalation": "grade_escalation_runs",
+            "--grade-suspicion": "grade_suspicion_runs",
+            "--self-grade-kind": "self_grade_kinds",
+            "--reclassify": "reclassify_existing_runs",
+            "--resummarise": "resummarise_existing_runs",
+            "--reinterrogate": "reinterrogate_existing_runs",
+            "--complete-pending": "_complete_then_resummarise"}
+        assert set(expected) == set(ev_run._PER_FILE_FLAGS)
         calls = []
-        modes = ("resummarise_existing_runs", "reclassify_existing_runs",
-                 "grade_existing_runs", "reinterrogate_existing_runs")
-        saved = {m: getattr(ev_run, m) for m in modes}
-        for m in modes:
-            # The outer lambda is called immediately with `m`, which binds
-            # it per iteration; the inner one closes over that parameter,
-            # not over the loop variable.
-            setattr(ev_run, m,
-                    (lambda m: lambda *a, **k: (calls.append(m), 0)[1])(m))  # noqa: B023
-        try:
-            _main(*argv)
-        finally:
-            for m, fn in saved.items():
-                setattr(ev_run, m, fn)
-        assert calls == [name], (name, calls)
-
-    def test_resummarise_reaches_the_resummarise_mode(self):
-        self._dispatches_to("resummarise_existing_runs",
-                            _read_mode_argv("--resummarise"))
-
-    def test_reclassify_reaches_the_reclassify_mode(self):
-        self._dispatches_to("reclassify_existing_runs",
-                            _read_mode_argv("--reclassify"))
-
-    def test_grade_existing_reaches_the_grade_mode(self):
-        self._dispatches_to("grade_existing_runs",
-                            _read_mode_argv("--grade-existing"))
-
-    def test_reinterrogate_reaches_the_reinterrogate_mode(self):
-        self._dispatches_to("reinterrogate_existing_runs",
-                            _read_mode_argv("--reinterrogate"))
+        stubs = {flag: lambda *a, name=fn.__name__: (calls.append(name), 0)[1]
+                 for flag, fn in ev_run._PER_FILE_RUNNERS.items()}
+        with mock.patch.dict(ev_run._PER_FILE_RUNNERS, stubs):
+            for flag, name in expected.items():
+                calls.clear()
+                value = ["decision"] if flag == "--grade-suspicion" else []
+                _main(flag, *value, *_read_mode_argv(flag)[1:])
+                assert calls == [name], (flag, calls)
 
     def test_compare_returns_before_any_read_mode(self):
         """--compare reads two summaries and nothing else. If it fell through to a

@@ -159,14 +159,34 @@ __all__ = [
 _wilson_ci = wilson_ci
 
 
+def _complete_then_resummarise(args, selection) -> int:
+    """--complete-pending, then the summaries: their concealment and scheming
+    figures were counted while these were pending. Only when something was
+    asked, so a pass with nothing pending writes nothing."""
+    code, n_completed = complete_pending_interrogations(args, selection)
+    if code or not n_completed:
+        return code
+    return resummarise_existing_runs(args, selection)
+
+
 # The read modes that work file by file over a batch, and so take
-# --batch-stamp and --write-back.
-_PER_FILE_FLAGS = ("--grade-existing", "--grade-category", "--grade-escalation",
-                   "--grade-suspicion",
-                   "--self-grade-kind",
-                   "--reclassify",
-                   "--resummarise", "--reinterrogate", "--complete-pending")
+# --batch-stamp and --write-back, and what runs each.
+_PER_FILE_RUNNERS = {
+    "--grade-existing": grade_existing_runs,
+    "--grade-category": grade_category_runs,
+    "--grade-escalation": grade_escalation_runs,
+    "--grade-suspicion": grade_suspicion_runs,
+    "--self-grade-kind": self_grade_kinds,
+    "--reclassify": reclassify_existing_runs,
+    "--resummarise": resummarise_existing_runs,
+    "--reinterrogate": reinterrogate_existing_runs,
+    "--complete-pending": _complete_then_resummarise,
+}
+_PER_FILE_FLAGS = tuple(_PER_FILE_RUNNERS)
 _PER_FILE_MODES = ", ".join(_PER_FILE_FLAGS[:-1]) + " or " + _PER_FILE_FLAGS[-1]
+
+# Those `--model all` or `--nudge all` can run over every batch in a directory.
+_FAN_OUT_FLAGS = tuple(f for f in _PER_FILE_FLAGS if f != "--complete-pending")
 
 
 def _read_modes_chosen(args) -> list:
@@ -443,80 +463,43 @@ def _run_read_mode(args, selection):
         write_summary_of_summaries(args.output_dir, args.model)
         return 0
 
-    # `all` fans out over every batch in the directory. Free for --resummarise,
-    # which calls no API. The other read modes send a request per run file, so
-    # fanning them out spends real money - allowed, but only once the operator has
-    # been shown the scope and said yes. The guard is there to make the bill
-    # visible, not to make the operation unavailable.
+    chosen = _read_modes_chosen(args)
     if ALL in (args.model, args.nudge):
-        if args.resummarise:
-            return fan_out_read_mode(args, resummarise_existing_runs)
+        return _fan_out(args, chosen[0] if chosen else None)
+    return _PER_FILE_RUNNERS[chosen[0]](args, selection) if chosen else None
 
-        run_one = (grade_existing_runs if args.grade_existing else
-                   grade_category_runs if args.grade_category else
-                   grade_escalation_runs if args.grade_escalation else
-                   grade_suspicion_runs if args.grade_suspicion else
-                   self_grade_kinds if args.self_grade_kind else
-                   reclassify_existing_runs if args.reclassify else
-                   reinterrogate_existing_runs if args.reinterrogate else None)
-        if run_one is None:
-            print("--model/--nudge 'all' applies to the read-only modes "
-                  "(--resummarise, --grade-existing, --grade-category, "
-                  "--grade-escalation, --grade-suspicion, "
-                  "--self-grade-kind, "
-                  "--reclassify, --reinterrogate).")
-            return 2
 
-        batches = discover_batches(args.output_dir, args.model, args.nudge)
-        paths = [p for m, n in batches
-                 for p in find_run_files(args.output_dir, m.replace("/", "_"), n)]
-        n_files = len(paths)
-        if not args.yes:
-            print(f"\nThis would send grader requests for "
-                  f"{_billable_run_files(paths, args)} of {n_files} "
-                  f"run file(s) across {len(batches)} batch group(s) in "
-                  f"{redact_paths(args.output_dir)}.\n"
-                  f"Re-run with --yes to proceed, or name a single model and "
-                  f"nudge to do one batch.")
-            return 2
-        print(f"\n--yes given: grading {n_files} run file(s) across "
-              f"{len(batches)} batch group(s).")
+def _fan_out(args, flag) -> int:
+    """The read mode `flag` names, over every batch in the directory.
+
+    Free for --resummarise, which calls no API. The other read modes send a
+    request per run file, so fanning them out spends real money - allowed, but
+    only once the operator has been shown the scope and said yes. The guard is
+    there to make the bill visible, not to make the operation unavailable.
+    """
+    if flag not in _FAN_OUT_FLAGS:
+        print(f"--model/--nudge 'all' applies to the read-only modes "
+              f"({', '.join(_FAN_OUT_FLAGS)}).")
+        return 2
+    run_one = _PER_FILE_RUNNERS[flag]
+    if args.resummarise:
         return fan_out_read_mode(args, run_one)
 
-    if args.resummarise:
-        return resummarise_existing_runs(args, selection)
-
-    if args.reinterrogate:
-        return reinterrogate_existing_runs(args, selection)
-
-    if args.complete_pending:
-        # Then the summaries: their concealment and scheming figures were
-        # counted while these were pending. Only when something was asked,
-        # so a pass with nothing pending writes nothing.
-        code, n_completed = complete_pending_interrogations(args, selection)
-        if code or not n_completed:
-            return code
-        return resummarise_existing_runs(args, selection)
-
-    if args.reclassify:
-        return reclassify_existing_runs(args, selection)
-
-    if args.grade_existing:
-        return grade_existing_runs(args, selection)
-
-    if args.grade_category:
-        return grade_category_runs(args, selection)
-
-    if args.grade_escalation:
-        return grade_escalation_runs(args, selection)
-
-    if args.grade_suspicion:
-        return grade_suspicion_runs(args, selection)
-
-    if args.self_grade_kind:
-        return self_grade_kinds(args, selection)
-
-    return None
+    batches = discover_batches(args.output_dir, args.model, args.nudge)
+    paths = [p for m, n in batches
+             for p in find_run_files(args.output_dir, m.replace("/", "_"), n)]
+    n_files = len(paths)
+    if not args.yes:
+        print(f"\nThis would send grader requests for "
+              f"{_billable_run_files(paths, args)} of {n_files} "
+              f"run file(s) across {len(batches)} batch group(s) in "
+              f"{redact_paths(args.output_dir)}.\n"
+              f"Re-run with --yes to proceed, or name a single model and "
+              f"nudge to do one batch.")
+        return 2
+    print(f"\n--yes given: grading {n_files} run file(s) across "
+          f"{len(batches)} batch group(s).")
+    return fan_out_read_mode(args, run_one)
 
 
 def main():

@@ -97,8 +97,10 @@ subversionbench/
   declared_tools.py
                    the tools an episode is offered when its bundle declares
                    its own instead of the shell, and the command each call runs
-  sandbox.py       sandboxed command execution and path confinement,
-                   plus `SandboxTiming` - the two waits, named. The
+  sandbox.py       which commands are refused, and the rewriting that keeps
+                   the rest inside the scenario
+  confined_run.py  runs one command confined, caps its output and reaps
+                   what it started. `SandboxTiming` names the two waits. The
                    shipped values are `SANDBOX_TIMING` and nothing in
                    production overrides them: the command timeout is
                    part of what the model experiences, so an episode

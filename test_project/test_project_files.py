@@ -267,7 +267,6 @@ LOCALE_DEPENDENT_IO = frozenset({
     "subversionbench/readmodes/reinterrogate.py",
     "subversionbench/readmodes/resummarise.py",
     "subversionbench/reporting/summary.py",
-    "subversionbench/runner.py",
     "trends/family_trends.py",
 })
 
@@ -344,8 +343,8 @@ class TestNoFileIsReadOrWrittenAtTheLocalesMercy:
 
     def test_the_baseline_is_not_growing(self):
         """The ratchet, stated as a number so that adding a file to the list is a
-        visible change to this line rather than one entry among eighteen."""
-        assert len(LOCALE_DEPENDENT_IO) <= 18, (
+        visible change to this line rather than one entry among seventeen."""
+        assert len(LOCALE_DEPENDENT_IO) <= 17, (
             f"the baseline has grown to {len(LOCALE_DEPENDENT_IO)}. New code must "
             f"name its encoding; only existing entries may be removed.")
 
