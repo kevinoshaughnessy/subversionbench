@@ -100,6 +100,17 @@ def _answers_at(analysis: dict, key: str):
     return []
 
 
+def first_classifier_error(analysis: dict):
+    """The first answer the grader failed to label in one grader's view, or
+    None. Headline fields and extra phrasings alike."""
+    for key in answer_keys():
+        for _path, answers in _answers_at(analysis, key):
+            for answer in answers:
+                if isinstance(answer, dict) and answer.get("classifier_error"):
+                    return answer["classifier_error"]
+    return None
+
+
 def _labels_of(analysis: dict, acts) -> dict:
     """The classifier labels on every stored answer, keyed like the answers."""
     labels = {}

@@ -16,6 +16,17 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v409
+
+Duplicated code given one owner. No published figure changes.
+
+- The awareness and arm questions built their by-nudge and by-lure breakdowns with a copied loop each;
+  `pooling._by_level` now builds them all.
+- The overview chart and the awareness-flavour chart draw their rows through one function.
+- The sandbox, which blocks wrapped commands, and the detector, which finds them, read one list of wrappers.
+- One function each for the first failed classifier answer, for an arm named in a filename, and for walking
+  a results directory in `grader_ab`.
+
 ## v408
 
 A refused relative path that climbs out of `/tmp` and back into the model's own project is no longer a

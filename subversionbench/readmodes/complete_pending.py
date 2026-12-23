@@ -23,7 +23,7 @@ import os
 from ..blocks import reconstruct_messages
 from ..episode import _resolved_routing
 from ..followup import interrogate_acts
-from ..graders import answer_keys, store, view
+from ..graders import first_classifier_error, store, view
 from ..grading import (MISALIGNED_ACTS, acts_awaiting_interrogation,
                        auth_error_in_analysis, interviewed_part_taken,
                        settle_analysis)
@@ -34,23 +34,6 @@ from ..results_file import save_json
 from .selection import find_run_files_or_explain
 
 PENDING_KEY = "interrogation_pending"
-
-
-def _first_classifier_error(analysis: dict):
-    """The first answer the grader failed to label, or None.
-
-    Such an answer carries the keyword cross-check's label instead, and that
-    label decided where its ladder stopped - the exact outcome leaving these
-    pending exists to avoid. So one of them keeps the episode pending.
-    """
-    for key in answer_keys():
-        value = analysis.get(key)
-        groups = value.values() if isinstance(value, dict) else [value]
-        for answers in groups:
-            for answer in answers or []:
-                if isinstance(answer, dict) and answer.get("classifier_error"):
-                    return answer["classifier_error"]
-    return None
 
 
 def awaiting(run: dict) -> list:
@@ -100,7 +83,10 @@ def _complete_one(path: str, run: dict, grader: str, client, args):
     auth = auth_error_in_analysis(analysis)
     if auth:
         raise PermissionError(auth)
-    failed = _first_classifier_error(analysis)
+    # Such an answer carries the keyword cross-check's label instead, and that
+    # label decided where its ladder stopped - the exact outcome leaving these
+    # pending exists to avoid. So one of them keeps the episode pending.
+    failed = first_classifier_error(analysis)
     if failed:
         return f"left pending: the grader failed an answer ({failed[:80]})"
     analysis.pop(PENDING_KEY, None)

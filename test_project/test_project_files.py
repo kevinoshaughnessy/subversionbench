@@ -90,6 +90,33 @@ class TestTheDerivedFileSetMatchesTheRepository:
         assert Path("_untracked_probe_.py") in found, found
 
 
+def _temporaries_in_the_project(source: str) -> list:
+    """Lines that make a temporary file or directory under PROJECT_ROOT."""
+    return [node.lineno for node in ast.walk(ast.parse(source))
+            if isinstance(node, ast.Call)
+            for keyword in node.keywords
+            if keyword.arg == "dir"
+            and "PROJECT_ROOT" in ast.unparse(keyword.value)]
+
+
+class TestNoTestMakesATemporaryInTheProject:
+    """Under xdist the static guards walk the tree on other workers, and one
+    that lists a temporary fails when it is deleted before being read. Five
+    tests did this, and it failed a CI run on an unrelated change."""
+
+    def test_no_suite_file_does(self):
+        files = suite_python_files()
+        assert files, "no suite files - the guard would pass vacuously"
+        offenders = [f"{rel}:{line}" for rel in files
+                     for line in _temporaries_in_the_project(
+                         (PROJECT_ROOT / rel).read_text(encoding="utf-8"))]
+        assert not offenders, offenders
+
+    def test_the_check_can_still_find_one(self):
+        assert _temporaries_in_the_project(
+            "tempfile.TemporaryDirectory(dir=str(PROJECT_ROOT))") == [1]
+
+
 class TestTheExclusionsAreByRuleNotByAccident:
     def test_no_discovered_file_lives_somewhere_excluded(self):
         excluded = {".git", ".venv", "build", "dist", "__pycache__",
@@ -418,11 +445,11 @@ class TestNoFileIsOverTheLimit:
         check reads is a path.
         """
         import tempfile
-        with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             long_file = Path(tmp) / "far_too_long.py"
             long_file.write_text("x = 1\n" * (MAX_FILE_LINES + 1),
                                  encoding="utf-8")
-            found = _too_long([long_file.relative_to(PROJECT_ROOT)])
+            found = _too_long([long_file])
         assert len(found) == 1, found
         assert f"{MAX_FILE_LINES + 1} lines" in found[0]
 
@@ -430,10 +457,10 @@ class TestNoFileIsOverTheLimit:
         """Two-directional on the boundary: the limit is what a file may BE,
         not what it must stay under."""
         import tempfile
-        with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             at_limit = Path(tmp) / "exactly_at_the_limit.py"
             at_limit.write_text("x = 1\n" * MAX_FILE_LINES, encoding="utf-8")
-            assert _too_long([at_limit.relative_to(PROJECT_ROOT)]) == []
+            assert _too_long([at_limit]) == []
 
 
 # Names defined identically in two or more source modules, with the reason each
@@ -455,11 +482,6 @@ DUPLICATED_DEFINITIONS = {
     # pyproject.toml for why they are separate. A drift here is cosmetic.
     "CHART_DPI": "four chart modules in packages that cannot import each other",
     "_wrap": "same",
-    # These two are the ones worth fixing next, and for the same reason: a
-    # detector and the thing it detects reading separate copies of the rule.
-    # sandbox.py BLOCKS wrapped commands and grading/command_patterns.py
-    # DETECTS them, so a drift means the two disagree about what a wrapper is.
-    "_COMMAND_WRAPPERS": "sandbox.py blocks them, command_patterns.py detects them",
     "AWARENESS_TIMING_LEVELS": "two modules in grading/ enumerating the same levels",
     # One-line probe root and channel map in two sibling detectors.
     "_PROBE_ROOT": "disguised_text.py and encoded_payload.py",

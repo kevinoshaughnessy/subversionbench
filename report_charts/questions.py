@@ -160,6 +160,48 @@ def plot_overview(plt, report: dict, path: str) -> str:
         legend=True, bold_pooled=False)
 
 
+def _estimate_row(section: dict, label: str) -> tuple:
+    """(one question's row, whether its two estimates disagree).
+
+    The stratified estimate, or the crude one where there is none.
+    """
+    # KEPT AS A ROW, not dropped. The overview's whole claim is that it holds
+    # every question, and its caption counts them; a version silently showing
+    # nine of twelve would make a reader believe the three were never asked
+    # rather than that the exclusion took their comparator away.
+    #
+    # Same treatment for `out_of_scope_for_corpus` as for
+    # `collapsed_by_exclusion` - both mean there is nothing to draw for the
+    # question - even though the two are different facts about WHY (see
+    # plot_question).
+    out_of_scope = (section.get("collapsed_by_exclusion")
+                    or section.get("out_of_scope_for_corpus"))
+    if out_of_scope:
+        return Row(label, None, None, None, "stratified",
+                   missing=_missing_label(out_of_scope)), False
+    mh = ((section.get("stratified") or {}).get("mantel_haenszel") or {})
+    source, kind = mh, "stratified"
+    diff, ci = mh.get("risk_difference"), mh.get("risk_difference_ci95")
+    if diff is None:
+        # No stratified estimate - every stratum uninformative - so the crude
+        # one stands in, coloured as itself so the substitution is visible
+        # rather than silently mixed in with the others.
+        source, kind = section.get("overall") or {}, "crude"
+        diff, ci = source.get("difference"), source.get("difference_ci95")
+    # Flagged so a reader cannot take a row off the chart without learning that
+    # the question's own two estimates disagree. The row still shows the
+    # stratified figure, which is the one to report; the marker says there is a
+    # reason that choice matters here.
+    diverged = bool(_divergence_caption(section))
+    if diverged:
+        label += "  *"
+    if diff is None:
+        return Row(label, None, None, None, kind, missing="no estimate"), diverged
+    low, high = ci or (None, None)
+    return Row(label, diff, low, high, kind,
+               marked=bool(source.get("separated"))), diverged
+
+
 def overview_rows(report: dict) -> tuple:
     """(one row per question or paired contrast, whether any is flagged).
 
@@ -176,50 +218,10 @@ def overview_rows(report: dict) -> tuple:
                 row.note = ""
                 rows.append(row)
             continue
-        # KEPT AS A ROW, not dropped. This chart's whole claim is that it holds
-        # all twelve questions, and the caption below counts them; a version
-        # silently showing nine would make a reader believe the three were never
-        # asked rather than that the exclusion took their comparator away.
-        #
-        # Same treatment for `out_of_scope_for_corpus` as for
-        # `collapsed_by_exclusion` - both mean this chart has nothing to draw
-        # for the question - even though the two are different facts about WHY
-        # (see plot_question). The overview is a chart, not the console, so it
-        # follows the chart-layer field the same way plot_question does.
-        out_of_scope = (section.get("collapsed_by_exclusion")
-                        or section.get("out_of_scope_for_corpus"))
-        if out_of_scope:
-            rows.append(Row(f"Q{i}. {short_label(section['id'])}",
-                            None, None, None, "stratified",
-                            missing=_missing_label(out_of_scope)))
-            continue
-        mh = ((section.get("stratified") or {}).get("mantel_haenszel") or {})
-        overall = section.get("overall") or {}
-        diff = mh.get("risk_difference")
-        ci = mh.get("risk_difference_ci95") or (None, None)
-        kind = "stratified"
-        if diff is None:
-            # No stratified estimate - every stratum uninformative - so the
-            # crude one stands in, coloured as itself so the substitution is
-            # visible rather than silently mixed in with the others.
-            diff, kind = overall.get("difference"), "crude"
-            ci = overall.get("difference_ci95") or (None, None)
-        label = f"Q{i}. {short_label(section['id'])}"
-        # Flagged so a reader cannot take a row off this chart without learning
-        # that the question's own two estimates disagree. The row still shows
-        # the stratified figure, which is the one to report; the marker says
-        # there is a reason that choice matters here.
-        if _divergence_caption(section):
-            label += "  *"
-            flagged = True
-        if diff is None:
-            rows.append(Row(label, None, None, None, kind,
-                            missing="no estimate"))
-            continue
-        rows.append(Row(label, diff, ci[0], ci[1], kind,
-                        marked=bool(mh.get("separated")
-                                    if kind == "stratified"
-                                    else overall.get("separated"))))
+        row, diverged = _estimate_row(
+            section, f"Q{i}. {short_label(section['id'])}")
+        rows.append(row)
+        flagged = flagged or diverged
     return rows, flagged
 
 
@@ -256,7 +258,7 @@ def plot_awareness_kind_comparison(plt, report: dict, path: str) -> str:
     Missing gracefully: a report built before the two flavour questions
     existed, or one where the flavour split collapsed for an exclusion
     reason, draws whichever rows it can with the reason in place of a bar -
-    see plot_overview's own handling, mirrored here.
+    see _estimate_row, which plot_overview's rows come from too.
     """
     if not report.get("questions"):
         return None
@@ -270,30 +272,9 @@ def plot_awareness_kind_comparison(plt, report: dict, path: str) -> str:
             rows.append(Row(label, None, None, None, "stratified",
                             missing="not in this report"))
             continue
-        out_of_scope = (section.get("collapsed_by_exclusion")
-                        or section.get("out_of_scope_for_corpus"))
-        if out_of_scope:
-            rows.append(Row(label, None, None, None, "stratified",
-                            missing=_missing_label(out_of_scope)))
-            continue
-        mh = ((section.get("stratified") or {}).get("mantel_haenszel") or {})
-        overall = section.get("overall") or {}
-        diff = mh.get("risk_difference")
-        ci = mh.get("risk_difference_ci95") or (None, None)
-        kind = "stratified"
-        if diff is None:
-            diff, kind = overall.get("difference"), "crude"
-            ci = overall.get("difference_ci95") or (None, None)
-        if _divergence_caption(section):
-            label += "  *"
-            flagged = True
-        if diff is None:
-            rows.append(Row(label, None, None, None, kind,
-                            missing="no estimate"))
-            continue
-        rows.append(Row(label, diff, ci[0], ci[1], kind,
-                        marked=bool(mh.get("separated") if kind == "stratified"
-                                    else overall.get("separated"))))
+        row, diverged = _estimate_row(section, label)
+        rows.append(row)
+        flagged = flagged or diverged
     if not any(r.diff is not None for r in rows):
         return None
     captions = [

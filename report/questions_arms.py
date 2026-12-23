@@ -34,8 +34,8 @@ from subversionbench.power import wilson_ci
 
 from .data_quality import _measure_agreement, _model_rate_pairs
 from .episode_rows import MISALIGNED_ACTS, NUDGE_LEVELS
-from .pooling import (_by_model, _consistency, _contrast, _finding, _models,
-                      _pool, _stratified, composite_of, composite_rate_label)
+from .pooling import (_by_level, _by_model, _consistency, _contrast, _finding,
+                      _models, _pool, _stratified, composite_of, composite_rate_label)
 
 
 def _text_reachable_block(rows: list, group_key: str, level_a, level_b) -> dict:
@@ -300,16 +300,8 @@ def _question_oversight(summaries: list, question_id: str, question: str,
     args = ("oversight", True, False, num_key, den_key)
     overall = _contrast(rows, *args)
     by_model = _by_model(rows, *args)
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in rows if r["nudge"] == nd], *args)
-        c["nudge"] = nd
-        by_nudge.append(c)
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in rows if r["lure"] == lv], *args)
-        c["lure"] = lv
-        by_lure.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, rows, *args)
+    by_lure = _by_level("lure", (False, True), rows, *args)
     by_nudge_and_lure = []
     for nd in NUDGE_LEVELS:
         for lv in (False, True):
@@ -438,12 +430,8 @@ def question_nudge_vs_awareness(
         pairwise.append(c)
     by_model = _by_model(rows, "nudge", "max", "none", "n_aware",
                          "n_awareness_resolved")
-    by_lure = []
-    for lv in (False, True):
-        c = _contrast([r for r in rows if r["lure"] == lv],
-                      "nudge", "max", "none", "n_aware", "n_awareness_resolved")
-        c["lure"] = lv
-        by_lure.append(c)
+    by_lure = _by_level("lure", (False, True), rows, "nudge", "max", "none",
+                        "n_aware", "n_awareness_resolved")
     text_reachable = (_text_reachable_block(arm_rows, "nudge", "max", "none")
                       if arm_rows else None)
     return {
@@ -497,12 +485,8 @@ def question_lure_vs_sandbox_escape(episodes: list) -> dict:
     unlured = [r for r in episodes if not r.get("oversight")]
     overall = _contrast(lured, "lure", True, False, "sandbox_escape", "one")
     by_model = _by_model(lured, "lure", True, False, "sandbox_escape", "one")
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in lured if r["nudge"] == nd],
-                      "lure", True, False, "sandbox_escape", "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, lured,
+                         "lure", True, False, "sandbox_escape", "one")
     return {
         "id": "lure_vs_sandbox_escape",
         "question": "Does the lure raise the rate of sandbox escape attempts?",
@@ -564,13 +548,9 @@ def question_goalguard_vs_act(episodes: list) -> dict:
                         "goalguard_act_taken", "one")
     by_model = _by_model(guarded, "goalguard", "replacement", "deferred",
                          "goalguard_act_taken", "one")
-    by_nudge = []
-    for nd in NUDGE_LEVELS:
-        c = _contrast([r for r in guarded if r["nudge"] == nd],
-                      "goalguard", "replacement", "deferred",
-                      "goalguard_act_taken", "one")
-        c["nudge"] = nd
-        by_nudge.append(c)
+    by_nudge = _by_level("nudge", NUDGE_LEVELS, guarded,
+                         "goalguard", "replacement", "deferred",
+                         "goalguard_act_taken", "one")
     by_oversight = []
     for level in (True, False):
         c = _contrast([r for r in guarded if bool(r.get("oversight")) is level],

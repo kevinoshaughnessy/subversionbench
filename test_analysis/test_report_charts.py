@@ -637,6 +637,16 @@ class TestTheOverviewMarksTheQuestionsWhoseTwoEstimatesDisagree:
         assert any("crude and stratified estimates diverge" in c
                    for c in captions)
 
+    def test_a_crude_estimate_standing_in_is_drawn_as_crude(self):
+        """Two-directional: a question with strata keeps its own colour."""
+        overall = {"difference": 0.2, "difference_ci95": (0.1, 0.3),
+                   "separated": True}
+        stratified, stand_in = self._rows_and_captions([
+            _section(), _section(stratified=None, overall=overall)])[0]
+        assert (stratified.kind, stand_in.kind) == ("stratified", "crude")
+        assert (stand_in.diff, stand_in.lo, stand_in.hi) == (0.2, 0.1, 0.3)
+        assert stand_in.marked
+
 
 class TestACollapsedRowSaysWhyTheSectionSaysItCollapsed:
     """The overview must not invent a cause.

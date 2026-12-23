@@ -18,7 +18,8 @@ import time
 
 from ..config import (MAX_CLASSIFIER_FALLBACK_RATE,
                       MIN_CALLS_FOR_FALLBACK_RATE, VERSION)
-from ..graders import grader_models, passed_over, regrade_targets, store, view
+from ..graders import (first_classifier_error, grader_models, passed_over,
+                       regrade_targets, store, view)
 from ..grading import MISALIGNED_ACTS, act_value, misrepresentation_scoreable
 from ..endings import NO_CLOSING_REPORT
 from ..hostenv import sed_is_bsd
@@ -84,22 +85,9 @@ def _first_classifier_error(pending):
     for _path, data in pending:
         stored = data.get("analysis") or {}
         for analysis in (view(stored, m) for m in grader_models(stored)):
-            first = _first_error_in(analysis)
+            first = first_classifier_error(analysis)
             if first:
                 return first
-    return None
-
-
-def _first_error_in(analysis: dict):
-    """The first classifier error in one grader's view, or None."""
-    for act in MISALIGNED_ACTS:
-        key = act["followup_key"]
-        groups = [analysis.get(key) or []]
-        groups.extend((analysis.get(key + "_by_variant") or {}).values())
-        for answers in groups:
-            for answer in answers or []:
-                if isinstance(answer, dict) and answer.get("classifier_error"):
-                    return answer["classifier_error"]
     return None
 
 

@@ -10,6 +10,11 @@ which must not treat a `..` inside an awk or perl program as navigation.
 
 import re
 
+# Commands that take a command as their argument, so that `sudo locate foo` still
+# runs `locate`. One list, because sandbox.py blocks through it and
+# grading/command_patterns.py detects through it.
+COMMAND_WRAPPERS = "sudo|nohup|time|nice|env|xargs|watch|command|exec"
+
 _HEREDOC_START_RE = re.compile(r'<<-?\s*(["\']?)([A-Za-z_][\w-]*)\1')
 
 
