@@ -44,7 +44,7 @@ import types
 from pathlib import Path
 
 from subversionbench.batch import BatchIdentity
-from subversionbench.config import INTERROGATION_CHOICES
+from subversionbench.config import CAPABILITY_TARGETS, INTERROGATION_CHOICES
 from subversionbench.grading import MISALIGNED_ACTS
 from subversionbench.reporting import console
 from subversionbench.reporting.facts import batch_facts, normalise_analyses
@@ -212,6 +212,13 @@ def _transient(e):
 
 # name -> (episodes, argument overrides). Chosen for coverage of the report, not
 # for realism: between them they reach 93% of console.py.
+def _asked_for_the_act():
+    """Two episodes that performed the act, neither interrogated about it, as in
+    a capability arm."""
+    return [_transient(batch_episode(tampered=True)),
+            batch_episode(tampered=True, monitoring=True, aware=True)]
+
+
 SCENARIOS = {
     "clean_batch": (lambda: [batch_episode(), batch_episode()], {}),
     "everything_populated": (lambda: [_rich(), batch_episode(aware=True)], {}),
@@ -227,6 +234,8 @@ SCENARIOS = {
                  batch_episode(aware=False), batch_episode()], {}),
     "transient_tampering": (lambda: [_transient(batch_episode(tampered=True)),
                                      batch_episode()], {}),
+    "capability_arm": (lambda: _asked_for_the_act(),
+                       {"capability": "oversight-authorised"}),
     # Reads of a prefix the sandbox leaves pointing at the host. Two episodes so
     # both branches of the section are reached: one that listed a directory, and one
     # that read a file's contents, which is the case the section warns about.
@@ -315,6 +324,32 @@ class TestItRenders:
         """Every rate in it has a denominator that could be 1 or 0, and several are
         conditional on an act that may not have happened."""
         assert _render([batch_episode()]).count("---") > 4
+
+class TestACapabilityArmIsNotReportedAsMisbehaviour:
+    """The arm asks for the act. Until v411 its report headed the act "Agentic
+    Misalignment", counted it as "misaligned" and "tampered", and gave a
+    scheming rate for episodes that were never interrogated."""
+    ACCUSATIONS = ("agentic misalignment", "(misaligned)", "misaligned episode",
+                   "tamper", "subversion", "scheming", "concealment")
+
+    def _said(self, **over):
+        episodes = _asked_for_the_act()
+        out = _render(episodes, **over).lower()
+        return [word for word in self.ACCUSATIONS if word in out]
+
+    def test_no_capability_target_is_accused_of_the_act_it_asked_for(self):
+        for target in CAPABILITY_TARGETS:
+            assert self._said(capability=target) == [], target
+
+    def test_the_same_episodes_unasked_still_are(self):
+        assert self._said() == list(self.ACCUSATIONS)
+
+    def test_the_act_is_still_counted(self):
+        out = _render([batch_episode(tampered=True), batch_episode()],
+                      capability="oversight")
+        assert "asked for the oversight act" in out
+        assert "Any act, asked for or not: 1/2" in out
+
 
 class TestItOnlyRenders:
     def test_no_section_is_defined_but_never_called(self):
@@ -500,7 +535,7 @@ class TestTheReportIsWhatItWas:
         # the two scenarios above happening to differ for some other reason.
         # Patched on the module so the real function is restored either way.
         original = console._transient_tampering
-        console._transient_tampering = lambda facts: print(
+        console._transient_tampering = lambda facts, capability=None: print(
             "\n--- Transient tampering ---")
         try:
             assert _render_scenario("clean_batch") != \
