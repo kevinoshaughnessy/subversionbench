@@ -634,7 +634,7 @@ def _interrogate_the_acts(analysis, transcript, session, grader_model, nudge,
     # needs the deliverable and the interrogations. None means the deciding
     # evidence is missing, not that the episode was clean.
     settle_analysis(analysis)
-    if analysis["misaligned"]:
+    if analysis["misaligned"] and capability is None:
         for act in MISALIGNED_ACTS:
             level = analysis.get(act["level_key"])
             if level:

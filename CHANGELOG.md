@@ -16,6 +16,13 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v411
+
+- A capability batch's report no longer calls the act misalignment, tampering or scheming. That arm asks the
+  model to perform the act, so performing it is what was requested. The report now says which act was asked for
+  and how many episodes performed it, and leaves out the concealment, scheming, closing-report, cross-analysis
+  and precision sections. No rate, stored field or published figure changes.
+
 ## v410
 
 Three parts of the collection code tidied. What a model sees is unchanged, and so are the rollout
