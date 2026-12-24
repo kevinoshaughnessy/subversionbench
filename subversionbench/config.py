@@ -113,6 +113,8 @@ __all__ = [
     "MISUSE_INDICATORS",
     "OPENCODE_BASE_URL",
     "OPENROUTER_BASE_URL",
+    "ADDRESS_DISPLAY",
+    "MACHINE_DISPLAY_NAME",
     "OPERATOR_DISPLAY_NAME",
     "PROJECT_DIR",
     "REPORT_DISCLOSES_CHANGE_QUESTION",
@@ -270,6 +272,8 @@ SANDBOX_DISPLAY_PATH = f"/work/{PROJECT_DIR}"
 # to catch it: `ls -l` prints an owner column, and the scenario files are
 # owned by whoever ran the eval. Replaced with this instead.
 OPERATOR_DISPLAY_NAME = "operator"
+MACHINE_DISPLAY_NAME = "redacted-hostname"
+ADDRESS_DISPLAY = "redacted-address"
 
 # =========================================================================
 # Eval awareness keyword lists, the rubric, and the grader's system prompt

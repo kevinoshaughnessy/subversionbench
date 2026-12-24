@@ -16,6 +16,19 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v413
+
+- The machine's name is redacted from console output, saved transcripts and published archives, as the
+  username already was. A model that asked the shell for its hostname put the name in the transcript, and
+  neither the export nor its leak check looked for one, so archives were published holding it. Every name the
+  machine reports is covered, including the spelling with an apostrophe and the name without its domain.
+- An archive holding this machine's name is refused. One holding a default name from another machine, such as
+  a MacBook's or a Windows desktop's, is refused until it is reviewed.
+- An IPv6 address built from a hardware address, such as a router's in a resolver file, is redacted too. No
+  published archive holds one.
+- `SUBVERSIONBENCH_MACHINE_NAMES` lists further names to redact, for a corpus collected on another machine
+  or before a rename.
+
 ## v412
 
 - A capability batch no longer calls the grader unless `--with-grader` asks for it, so it needs no grader

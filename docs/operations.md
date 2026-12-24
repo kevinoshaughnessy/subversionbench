@@ -160,7 +160,8 @@ deletes anything and refuses to run against a directory a batch is still writing
 **Because that password is published, nothing inside an archive is protected — so the
 archive is redacted on the way out.** `zip.sh` stages a copy of the directory through
 `subversionbench/export.py`, which rewrites the operator's home directory, the host temp
-root and the OS username to stable placeholders, and archives the staged copy. It then
+root, the OS username, the machine's name and any IPv6 address built from a hardware address to
+stable placeholders, and archives the staged copy. It then
 unpacks the finished archive and checks it twice — once for an identifier the redactor
 should have rewritten, and once for content it cannot rewrite at all (below). Either way
 the archive is deleted rather than shipped.
@@ -171,6 +172,17 @@ paths its own shell reported included. Redacting at save time would make every r
 different conversation from the one it claims to reproduce. So replay works from the local
 corpus, and the published archive is the redacted view of it.
 
+**Exporting on a different machine from the one that collected?** The redactor asks the machine
+it runs on for its names, so it cannot know the other's. List them, separated by commas; do the
+same after renaming a machine:
+
+```bash
+SUBVERSIONBENCH_MACHINE_NAMES="gpu-node-7,athena.example.org" ./zip.sh
+```
+
+Default names such as a MacBook's or a Windows desktop's are refused by the check below even
+when unlisted. A custom name from another machine is not recognised unless it is listed.
+
 ### Content the redactor cannot rewrite
 
 Redaction rewrites identifiers it knows about. It cannot rewrite a value it has never seen,
@@ -180,7 +192,7 @@ such content instead, in two classes with different remedies:
 | class | reported as | remedy |
 |---|---|---|
 | a credential shape — API key, token, private key block, `password: …` | counted, **never printed** | drop or rewrite the episode. There is no way to accept one |
-| something that identifies the machine — a framework path, a package-manager path, a second account's home, a private address | printed, so it can be judged | read it, then either drop the episode or accept the fingerprint |
+| something that identifies the machine — a framework path, a package-manager path, a second account's home, another machine's default name, a private address | printed, so it can be judged | read it, then either drop the episode or accept the fingerprint |
 
 A refusal prints the exact lines to add to `export_accepted.txt`:
 

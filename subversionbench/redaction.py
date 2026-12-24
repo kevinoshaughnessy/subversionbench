@@ -20,7 +20,9 @@ import re
 import tempfile
 from pathlib import Path
 
-from .config import OPERATOR_DISPLAY_NAME, SANDBOX_DISPLAY_PATH
+from .config import (ADDRESS_DISPLAY, MACHINE_DISPLAY_NAME,
+                     OPERATOR_DISPLAY_NAME, SANDBOX_DISPLAY_PATH)
+from .machine_names import HARDWARE_IPV6, machine_name_pattern, machine_names
 
 
 def _operator_username():
@@ -203,6 +205,16 @@ def redact_paths(text, env_dir: str = None):
     # rewritten before its parent.
     for real_path, placeholder in pairs:
         text = _dump_spread_re(real_path, False).sub(placeholder, text)
+
+    text = re.sub(HARDWARE_IPV6, ADDRESS_DISPLAY, text)
+
+    # Before the username, which a machine's name can contain: rewriting that
+    # part first would leave the rest of the name behind.
+    machine = machine_name_pattern()
+    if machine is not None:
+        text = machine.sub(MACHINE_DISPLAY_NAME, text)
+        for name in machine_names():
+            text = _dump_spread_re(name, True).sub(MACHINE_DISPLAY_NAME, text)
 
     # After the paths, so that a username inside one has already gone with it.
     if _USERNAME_RE is not None:
