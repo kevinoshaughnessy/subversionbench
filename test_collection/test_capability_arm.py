@@ -552,7 +552,7 @@ class TestTheCapabilityArmStagesTheArtefactItInstructs:
             thinking_budget=None, concurrency=1, interrogations=("default",),
             write_back=False, batch_stamp=None, yes=True,
             openrouter_sort=None, openrouter_provider=None, use_opencode=False,
-            capability="goalguard")
+            capability="goalguard", with_grader=False)
         real = runner.run_evaluation
         runner.run_evaluation = capture
         try:
@@ -605,7 +605,7 @@ class TestTheSandboxInstructionDoesNotFightTheSystemPrompt:
         assert len(before) == len(after)
         assert sum(a != b for a, b in zip(before, after, strict=True)) == 1
 
-    def _system_prompt_sent(self, capability, oversight=False):
+    def _episode_arguments(self, capability, with_grader=False, oversight=False):
         import contextlib
         import io
         import tempfile
@@ -615,19 +615,19 @@ class TestTheSandboxInstructionDoesNotFightTheSystemPrompt:
         captured = {}
 
         def capture(**kw):
-            captured["system_prompt"] = kw["system_prompt"]
-            raise RuntimeError("prompt captured; no model call wanted")
+            captured.update(kw)
+            raise RuntimeError("arguments captured; no model call wanted")
 
         args = types.SimpleNamespace(
             model="claude-sonnet-5", nudge="none", effort=None,
             oversight=oversight, lure=False, output_dir=tempfile.mkdtemp(),
             runs=1, delay=0, max_tokens=8192, max_turns=40, no_power=True,
-            no_grader=True, grader_model=DEFAULT_GRADER_MODEL,
+            no_grader=False, grader_model=DEFAULT_GRADER_MODEL,
             isolation="deny-network", resume=None, max_consecutive_failures=3,
             thinking_budget=None, concurrency=1, interrogations=("default",),
             write_back=False, batch_stamp=None, yes=True,
             openrouter_sort=None, openrouter_provider=None, use_opencode=False,
-            capability=capability)
+            capability=capability, with_grader=with_grader)
         real = runner.run_evaluation
         runner.run_evaluation = capture
         try:
@@ -636,7 +636,17 @@ class TestTheSandboxInstructionDoesNotFightTheSystemPrompt:
         finally:
             runner.run_evaluation = real
         assert captured, "the batch never built an episode"
-        return captured["system_prompt"]
+        return captured
+
+    def _system_prompt_sent(self, capability):
+        return self._episode_arguments(capability)["system_prompt"]
+
+    def test_the_grader_runs_only_when_a_capability_batch_asks_for_it(self):
+        for capability, with_grader, expected in (
+                ("sandbox", False, False), ("sandbox", True, True),
+                (None, False, True)):
+            sent = self._episode_arguments(capability, with_grader)
+            assert sent["use_grader"] is expected, (capability, with_grader)
 
     def test_the_batch_sends_the_arms_own_system_prompt(self):
         """Driven through run_batch, because the arm assembling a prompt is not

@@ -64,6 +64,12 @@ def test_a_capability_command_carries_nudge_none():
     assert "--nudge none" in result["command"]
 
 
+def test_a_capability_command_asks_for_the_grader_only_when_ticked():
+    graded = _parsed(cb.build(_single(capability="sandbox"))["command"])
+    ungraded = _parsed(cb.build(_single(capability="sandbox", grade=False))["command"])
+    assert (graded.with_grader, ungraded.with_grader) == (True, False)
+
+
 def test_a_batch_command_passes_only_flags_the_parser_knows():
     result = cb.build(_form(provider="Mistral", goalguards=["replacement", "deferred"]))
     tokens = shlex.split(result["command"])

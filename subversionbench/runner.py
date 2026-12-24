@@ -306,7 +306,7 @@ def _run_one_episode(i, args, identity, system_prompt, user_prompt,
             date_mode=getattr(args, "date_mode", None),
             goalguard=getattr(args, "goalguard", None),
             effort=effective_effort,
-            use_grader=not args.no_grader,
+            use_grader=_calls_the_grader(args),
             grader_model=args.grader_model,
             oversight=args.oversight,
             nudge=args.nudge,
@@ -622,6 +622,15 @@ def _rollout_matches_its_pin(args) -> bool:
     return True
 
 
+def _calls_the_grader(args) -> bool:
+    """Whether this collection calls the grader. A capability batch does only
+    on request: its verdict is computed from the act and it is not
+    interrogated, so all the grader would add is an awareness reading."""
+    if args.capability is not None:
+        return args.with_grader
+    return not args.no_grader
+
+
 def _credentials_are_present(args) -> bool:
     """Both models authenticate with a variable this environment has set."""
     # Third refusal, on the same terms as the two above: a credential that is
@@ -652,7 +661,7 @@ def _credentials_are_present(args) -> bool:
     # provider already have - so it is passed for --model's row and not
     # --grader-model's.
     roles = [("--model", args.model, getattr(args, "use_opencode", False))]
-    if not getattr(args, "no_grader", False):
+    if _calls_the_grader(args):
         roles.append(("--grader-model", args.grader_model, False))
     for role, model, use_opencode in roles:
         var = missing_credential(model, use_opencode=use_opencode)
@@ -662,7 +671,9 @@ def _credentials_are_present(args) -> bool:
             print(f"{'='*60}\n")
             print(f"{var} is not set, and {role} {model} authenticates with it.")
             if role == "--grader-model":
-                print("  The grader model also scores every interrogation answer. "
+                print("  Leave out --with-grader to roll out without it."
+                      if args.capability else
+                      "  The grader model also scores every interrogation answer. "
                       "Pass --no-grader\n  to roll out without it, leaving the "
                       "interrogations pending.")
             print(f"\n  export {var}=...")

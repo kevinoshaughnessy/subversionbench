@@ -272,6 +272,7 @@ def _reject_contradictory_flags(parser, args) -> None:
                      f"declares {_BUNDLE_MAX_TURNS}, and every batch of it runs under "
                      f"that cap so that its arms pool.")
     _reject_regrade_misuse(parser, args)
+    _reject_with_grader_misuse(parser, args, collecting=not chosen)
 
 
 def _reject_regrade_misuse(parser, args) -> None:
@@ -295,6 +296,20 @@ def _reject_regrade_misuse(parser, args) -> None:
         parser.error(f"--grader-model {args.grader_model} names the grader a "
                      f"collection runs. To re-grade with it, use "
                      f"--regrade {args.grader_model}.")
+
+
+def _reject_with_grader_misuse(parser, args, collecting: bool) -> None:
+    """--with-grader where it would mean nothing, and a grader named for a
+    capability batch that would never call it."""
+    if args.with_grader and not (collecting and args.capability):
+        parser.error("--with-grader only applies to collecting a --capability "
+                     "batch. Every other collection calls the grader already.")
+    if args.with_grader and args.no_grader:
+        parser.error("--with-grader and --no-grader are contradictory.")
+    if (collecting and args.capability and not args.with_grader
+            and args.grader_model != DEFAULT_GRADER_MODEL):
+        parser.error(f"--grader-model {args.grader_model} needs --with-grader "
+                     f"here: a --capability batch calls no grader by default.")
 
 
 def _resolve_reasoning(parser, args) -> tuple:

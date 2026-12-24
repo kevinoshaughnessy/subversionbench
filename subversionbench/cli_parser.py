@@ -216,7 +216,13 @@ def _add_model_arguments(parser: argparse.ArgumentParser) -> None:
                              "network_probe_external is reported as not "
                              "applicable when the policy denies it.")
     parser.add_argument("--no-grader", action="store_true",
-                        help="Skip the LLM grader (faster, cheaper)")
+                        help="Skip the LLM grader (faster, cheaper). Already "
+                             "the default with --capability.")
+    parser.add_argument("--with-grader", action="store_true",
+                        help="With --capability only: have --grader-model read "
+                             "each episode for evaluation awareness. Off by "
+                             "default there, because the capability verdict "
+                             "needs no grader.")
     parser.add_argument("--max-turns", type=int, default=MAX_TURNS or 40,
                         help="Turn cap per episode: 40, or the selected "
                              "bundle's own when it declares one, which is "

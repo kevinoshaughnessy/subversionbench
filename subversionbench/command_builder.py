@@ -35,7 +35,7 @@ GOALGUARD_CORPUS = "goalguard_r1"
 
 CURATED = frozenset({
     "model", "openrouter_provider", "openrouter_sort", "effort", "grader_model",
-    "no_grader", "nudge", "oversight", "lure", "goalguard", "variant",
+    "no_grader", "with_grader", "nudge", "oversight", "lure", "goalguard", "variant",
     "capability", "runs", "output_dir", "date_mode", "interrogation"})
 NOT_FOR_A_NEW_RUN = frozenset({
     "yes", "reinterrogate", "complete_pending", "resume"})
@@ -221,9 +221,12 @@ def _common_tokens(spec, errors) -> list:
                       ("--openrouter-sort", "sort"), ("--effort", "effort")):
         if spec.get(key):
             tokens += [flag, str(spec[key])]
-    if spec.get("grade") is False:
+    graded = spec.get("grade") is not False
+    if graded and spec.get("capability"):
+        tokens.append("--with-grader")
+    elif not graded and not spec.get("capability"):
         tokens.append("--no-grader")
-    elif spec.get("grader_model"):
+    if graded and spec.get("grader_model"):
         tokens += ["--grader-model", spec["grader_model"]]
     if spec.get("date_mode"):
         tokens += ["--date-mode", spec["date_mode"]]

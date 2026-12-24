@@ -388,7 +388,7 @@ def refused_rollout(**stubs):
         max_consecutive_failures=3, thinking_budget=None, concurrency=1,
         interrogations=("default",), write_back=False, batch_stamp=None,
         yes=False, openrouter_sort=None, openrouter_provider=None,
-        capability=None)
+        capability=None, with_grader=False)
     stubs = {"run_evaluation": _spend, **stubs}
     real = {name: getattr(runner, name) for name in stubs}
     out = io.StringIO()

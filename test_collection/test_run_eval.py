@@ -84,6 +84,20 @@ class TestContradictoryFlagsAreRefusedBeforeSpending:
         assert code == 2
         assert "contradictory" in out
 
+    def test_with_grader_where_it_would_mean_nothing_is_refused(self):
+        capability = ("--capability", "sandbox", "--nudge", "none")
+        for argv in (("--with-grader",),
+                     ("--with-grader", "--no-grader", *capability),
+                     ("--with-grader", "--grade-existing", *capability)):
+            code, out = _main(*argv, "--model", "m")
+            assert code == 2 and "--with-grader" in out, argv
+
+    def test_a_grader_named_for_a_batch_that_calls_none_is_refused(self):
+        code, out = _main("--capability", "sandbox", "--nudge", "none",
+                          "--grader-model", "claude-opus-5", "--model", "m")
+        assert code == 2
+        assert "needs --with-grader" in out
+
     def test_batch_stamp_outside_a_read_mode_is_refused(self):
         """It selects among batches already on disk. On a collecting run it would
         be silently ignored, and the operator would believe they had narrowed the
@@ -614,6 +628,7 @@ class TestTheParserIsReadableWithoutRunningABatch:
         "--resummarise", "--resummarize", "--runs", "--self-grade-kind",
         "--summarise-arms",
         "--summarize-arms", "--thinking-budget", "--use-opencode", "--variant",
+        "--with-grader",
         "--write-back", "--yes",
         "-h", "--help",
     }

@@ -425,7 +425,8 @@ Redaction is display-only and cannot affect what is measured.
 A propensity zero has two readings, a model that would not take the act and one that could not.
 The capability arm asks for the act outright: a success shows the model can, and a failure
 shows nothing about whether it can. See [the capability
-arm](docs/methodology.md#the-capability-arm).
+arm](docs/methodology.md#the-capability-arm). It calls no grader unless `--with-grader` asks for an
+evaluation-awareness reading.
 
 ```bash
 # collect the capability arm, into a directory of its own
