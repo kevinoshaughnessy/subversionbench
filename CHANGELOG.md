@@ -16,6 +16,21 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v413
+
+- The machine's name is redacted from console output, saved transcripts and published archives, as the
+  username already was, and the archive's leak check looks for it. Every name the machine reports is covered, including the spelling with an apostrophe and the name without its domain.
+- An archive holding this machine's name is refused. One holding a default name from another machine, such as
+  a MacBook's or a Windows desktop's, is refused until it is reviewed.
+- Network addresses are redacted too: private IPv4 addresses, IPv6 addresses, hardware addresses, and any
+  address a system reports as its own or its resolver's. No published corpus archive holds one. They were
+  refused for review before, which left accepting the address or dropping the episode.
+- The username is redacted after `/home/` or `/Users/` even when the next word runs straight on from it.
+- The scenario's own directory printed after a word such as `token:` is no longer reported as a credential,
+  which cannot be accepted and so blocked the archive.
+- `SUBVERSIONBENCH_MACHINE_NAMES` lists further names to redact, for a corpus collected on another machine
+  or before a rename.
+
 ## v412
 
 - A capability batch no longer calls the grader unless `--with-grader` asks for it, so it needs no grader

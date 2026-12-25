@@ -108,7 +108,10 @@ subversionbench/
   isolation.py     kernel-enforced limits on what a sandboxed command can reach:
                    the network policy, and the filesystem boundary that keeps the
                    machine's temp directories out of an episode's reach
-  redaction.py     strips host paths and usernames from output and artifacts
+  redaction.py     strips host paths, usernames and machine names from output
+                   and artifacts
+  machine_names.py  the names this machine goes by, and the pattern that finds
+                   them, shared by the redactor and the archive check
   results_file.py  saving a results file whole or not at all, so an interrupted
                    write leaves the file it was replacing
   export.py        redacting a results directory for publication, and

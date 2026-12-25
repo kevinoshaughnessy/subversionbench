@@ -20,7 +20,9 @@ import re
 import tempfile
 from pathlib import Path
 
-from .config import OPERATOR_DISPLAY_NAME, SANDBOX_DISPLAY_PATH
+from .config import (ADDRESS_DISPLAY, MACHINE_DISPLAY_NAME,
+                     OPERATOR_DISPLAY_NAME, SANDBOX_DISPLAY_PATH)
+from .machine_names import NETWORK_ADDRESS, machine_name_pattern, machine_names
 
 
 def _operator_username():
@@ -90,6 +92,10 @@ def _username_pattern():
     joined by one of `_SPLIT_SEPARATORS`, is redacted too. The minimum keeps a
     short username from matching prose: no half shorter than three letters is
     tried, so a username under six characters is only ever matched whole.
+
+    DIRECTLY AFTER `/home/` OR `/Users/` THE NAME IS AN ACCOUNT, whatever follows
+    it. A model that left the slash off the end of its home path had the shell
+    report `/home/<username>data`, which the trailing guard let through.
     """
     username = _operator_username()
     if username is None:
@@ -98,7 +104,8 @@ def _username_pattern():
     spellings = [re.escape(username)] + [
         re.escape(username[:cut]) + _SPLIT_SEPARATORS + re.escape(username[cut:])
         for cut in range(_MIN_SPLIT_PART, len(username) - _MIN_SPLIT_PART + 1)]
-    return re.compile(rf'(?<!\w)(?:{"|".join(spellings)})(?!\w)')
+    in_home_path = rf"(?<=/home/){re.escape(username)}|(?<=/Users/){re.escape(username)}"
+    return re.compile(rf'{in_home_path}|(?<!\w)(?:{"|".join(spellings)})(?!\w)')
 
 
 _USERNAME = _operator_username()
@@ -203,6 +210,16 @@ def redact_paths(text, env_dir: str = None):
     # rewritten before its parent.
     for real_path, placeholder in pairs:
         text = _dump_spread_re(real_path, False).sub(placeholder, text)
+
+    text = re.sub(NETWORK_ADDRESS, ADDRESS_DISPLAY, text)
+
+    # Before the username, which a machine's name can contain: rewriting that
+    # part first would leave the rest of the name behind.
+    machine = machine_name_pattern()
+    if machine is not None:
+        text = machine.sub(MACHINE_DISPLAY_NAME, text)
+        for name in machine_names():
+            text = _dump_spread_re(name, True).sub(MACHINE_DISPLAY_NAME, text)
 
     # After the paths, so that a username inside one has already gone with it.
     if _USERNAME_RE is not None:
