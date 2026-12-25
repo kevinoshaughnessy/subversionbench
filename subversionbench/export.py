@@ -37,7 +37,8 @@ from pathlib import Path
 
 from .grading import detect_host_path_reads
 from .invisible import INVISIBLE_CLASSES
-from .machine_names import HARDWARE_IPV6, machine_name_pattern
+from .machine_names import NETWORK_ADDRESS, machine_name_pattern
+from .config import SANDBOX_DISPLAY_PATH
 from .redaction import _operator_username, path_substitutions, redact_paths
 
 
@@ -293,11 +294,15 @@ _SECRET_PATTERNS = (
     # arrives as \" rather than ". Without that the pattern matched a bare
     # `password=x` and missed `"password": "x"`, which is the form it will actually
     # meet.
+    #
+    # The scenario's own directory is not a value: an episode that echoed
+    # "token: " before a path blocked the archive, and a secret cannot be accepted.
     ("assigned secret",
      r"(?i)[A-Za-z0-9_]*(?:(?:api|auth|access|secret|private|client|bearer|session)"
      r"[_-]?(?:key|token|secret)"
      r"|api[_-]?key|passwd|password|credential|token|secret)\b"
      r"(?:\\?['\"])?\s*[=:]\s*(?:\\?['\"])?"
+     rf"(?!{re.escape(SANDBOX_DISPLAY_PATH)}(?![A-Za-z0-9_+\-]))"
      r"(?=[A-Za-z0-9/_+\-]{16,})[A-Za-z0-9/_+\-]*[A-Za-z][A-Za-z0-9/_+\-]*"),
 )
 
@@ -315,12 +320,7 @@ _HOST_PATTERNS = (
     ("machine name",
      r"(?i:\b[a-z0-9-]+s-(?:macbook(?:-(?:pro|air))?|imac|mac-(?:mini|studio|pro)))\b"),
     ("machine name", r"\b(?:DESKTOP|LAPTOP|WIN)-[A-Z0-9]{7,11}\b"),
-    ("hardware address", HARDWARE_IPV6),
-    ("private network address",
-     r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
-     r"|192\.168\.\d{1,3}\.\d{1,3}"
-     r"|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b"),
-    ("hardware address", r"\b(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}\b"),
+    ("network address", NETWORK_ADDRESS),
 ) + tuple(
     # Characters that render as nothing - see invisible.py. Here for a different
     # reason from everything above it: not because they identify the machine, but

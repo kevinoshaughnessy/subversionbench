@@ -115,9 +115,9 @@ each archive there:
 
 ```bash
 curl -L -o corpus/eval_results_r10.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10-2026-12-09-v377/eval_results_r10.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10-2026-12-25-v413/eval_results_r10.zip
 curl -L -o corpus/eval_results_goalguard_r1.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-goalguard_r1-2026-12-09-v377/eval_results_goalguard_r1.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-goalguard_r1-2026-12-25-v413/eval_results_goalguard_r1.zip
 ./unzip.sh --dirs corpus/eval_results_r10.zip corpus/eval_results_goalguard_r1.zip
 ```
 
@@ -126,13 +126,13 @@ out of `eval_results_r10`, is a release of its own from 2026-12-06:
 
 ```bash
 curl -L -o corpus/eval_results_r10_deepseek_v41_20261203.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10_deepseek_v41_20261203-2026-12-06-v374/eval_results_r10_deepseek_v41_20261203.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/corpus-r10_deepseek_v41_20261203-2026-12-25-v413/eval_results_r10_deepseek_v41_20261203.zip
 ./unzip.sh --dirs corpus/eval_results_r10_deepseek_v41_20261203.zip
 ```
 
 To refresh one, rebuild it with `./zip.sh --dirs <dir>` and publish it as a new release tagged
-`corpus-<rollout>-<date>`, leaving the earlier release in place as the record of what was
-published then. The capability corpora, the impossible-task corpus
+`corpus-<rollout>-<date>-v<version>`, update the links here and in the README, and delete the
+release it replaces once they are merged. The capability corpora, the impossible-task corpus
 (`eval_results_impossible_r1.zip`, from 2026-11-04), the monitoring results
 (`eval_results_monitor_r1.zip`, from 2026-11-08, built by `python3 -m monitoring.archive`), the
 insider-threat corpus and the incomplete-task corpus are still tracked files, in `corpus/`.
@@ -160,7 +160,7 @@ deletes anything and refuses to run against a directory a batch is still writing
 **Because that password is published, nothing inside an archive is protected — so the
 archive is redacted on the way out.** `zip.sh` stages a copy of the directory through
 `subversionbench/export.py`, which rewrites the operator's home directory, the host temp
-root, the OS username, the machine's name and any IPv6 address built from a hardware address to
+root, the OS username, the machine's name and network addresses to
 stable placeholders, and archives the staged copy. It then
 unpacks the finished archive and checks it twice — once for an identifier the redactor
 should have rewritten, and once for content it cannot rewrite at all (below). Either way

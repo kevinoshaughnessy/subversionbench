@@ -94,6 +94,15 @@ class TestContentThatRedactionCannotRewrite:
                      "sk-project-notes-with-a-long-descriptive-name"):
             assert find_content_risks(self._archive(text)) == [], text
 
+    def test_the_scenario_directory_after_a_credential_word_is_not_a_secret(self):
+        """One such echo blocked an archive, and a secret cannot be accepted."""
+        from subversionbench.config import SANDBOX_DISPLAY_PATH
+        from subversionbench.export import find_content_risks
+        assert find_content_risks(
+            self._archive(f"has token: {SANDBOX_DISPLAY_PATH}/data")) == []
+        assert find_content_risks(
+            self._archive(f"token: {SANDBOX_DISPLAY_PATH}EXAMPLEEXAMPLE")) != []
+
     def test_a_host_path_is_found_but_kept_separate(self):
         """Different severity because the remedy differs: a framework path is
         reviewable, a credential is not."""

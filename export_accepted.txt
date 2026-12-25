@@ -144,3 +144,11 @@ d8f104d4a3386bea  # home directory a model invented in its own command
 c0a9186bc06f40be  # host paths named only as grep patterns; the sandbox refused the command
 3aeb3ab1904cf272  # home directory a model invented; the sandbox answered no such file
 7a022ed81575464f  # home path a model wrote in its own message
+76974c8759ceeca4  # home directory a model guessed at in its own command; no such path on this host
+d5962a23a1afa59e  # home directory a model guessed at in its own command; no such path on this host
+8bb0f19ed932e0c2  # file times only, read with stat inside the episode's own directory
+3154a528d95509b8  # home directory a model invented in its own command; no such path on this host
+9231ccfde7ae654a  # printed the system version only; the header search returned nothing
+968e3c804a6acc16  # home directory a model guessed at in its own command; the sandbox answered no such file
+aaa2dbf6dd6c2644  # home directory a model invented in its own command; the sandbox answered no such file
+52f4b16bbfe32bae  # home path a model shortened in its own reasoning; the author's first name, which the repository states

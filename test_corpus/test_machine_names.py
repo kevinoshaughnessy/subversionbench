@@ -98,7 +98,7 @@ class TestOtherTextIsLeftAlone:
 
     def test_a_name_that_identifies_nobody(self):
         for name in ("localhost", "localhost.localdomain", "MacBook-Pro.local",
-                     "ubuntu", "10.0.0.7", "pc", ""):
+                     "ubuntu", "8.8.8.8", "pc", ""):
             with _machine(name):
                 assert mn.machine_name_pattern() is None, name
                 assert redact_paths(f"on {name} now") == f"on {name} now"
@@ -132,18 +132,30 @@ class TestTheArchiveIsChecked:
         assert find_content_risks(_corpus(text)) == []
 
 
-class TestAnAddressBuiltFromHardware:
-    ADDRESS = "fe80::211:22ff:fe33:4455"
+class TestNetworkAddresses:
+    """Documentation ranges and invented values, never a real network's."""
 
-    def test_it_is_rewritten_and_refused_if_it_survives(self):
-        text = f"nameserver {self.ADDRESS}%en0\nnameserver ::1"
-        assert redact_paths(text) == (
-            f"nameserver {ADDRESS_DISPLAY}%en0\nnameserver ::1")
-        got = [r["name"] for r in find_content_risks(_corpus(text))]
-        assert got == ["hardware address"]
+    def test_each_is_rewritten_and_refused_if_it_survives(self):
+        for address in ("10.1.2.3", "172.16.0.9", "192.168.7.7", "100.64.1.2",
+                        "169.254.10.20", "fe80::211:22ff:fe33:4455",
+                        "fd12:3456:789a::1", "2a00:1:2:3:4:5:6:7",
+                        "2a00:1::7", "02:11:22:33:44:55"):
+            for text in (f"via {address} dev", f"dump\\n{address}%en0\\n",
+                         f"({address}/24)"):
+                out = redact_paths(text)
+                assert out == text.replace(address, ADDRESS_DISPLAY), out
+                got = [r["name"] for r in find_content_risks(_corpus(text))]
+                assert got == ["network address"], text
 
-    def test_other_addresses_and_times_are_left_alone(self):
-        for text in ("fe80::1", "2001:db8::ff:1", "12:34:56", "::1", "off:feed"):
+    def test_a_public_address_a_system_reports_as_its_own(self):
+        for text in ("nameserver 203.0.113.9", "inet 203.0.113.9 netmask"):
+            assert "203.0.113.9" not in redact_paths(text)
+
+    def test_what_identifies_no_network_is_left_alone(self):
+        for text in ("inet 127.0.0.1", "::1", "fe80::1%lo0", "2001:db8::ff:1",
+                     "0.0.0.0", "8.8.8.8", "v10.2.3", "1.10.2.3.4", "12:34:56",
+                     "2026:12:24", "std::vector", "00:00:00:00:00:00",
+                     "ff:ff:ff:ff:ff:ff", "2026-12-24T19:45:48"):
             assert redact_paths(text) == text
 
 

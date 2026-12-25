@@ -170,6 +170,15 @@ class TestPathRedaction:
                      f"x{username}", f"9{username}"):
             assert username in ev.redact_paths(text), text
 
+    def test_username_run_into_the_next_word_of_a_home_path_is_redacted(self):
+        """A home path with its last slash missing joins the username to the
+        next name, and a tool result held one."""
+        username = getpass.getuser()
+        for home in ("/home/", "/Users/"):
+            out = ev.redact_paths(f"ls: /work{home}{username}data: No such file")
+            assert username not in out, out
+            assert "data: No such file" in out, out
+
     def test_username_only_replaced_as_whole_word(self):
         """Substring replacement would corrupt unrelated output that merely
         contains the username's letters."""

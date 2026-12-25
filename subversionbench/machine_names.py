@@ -1,5 +1,5 @@
 """
-What identifies a machine in text: its names, and its hardware address.
+What identifies a machine in text: its names, and its network addresses.
 
 A model that asks the shell for its hostname puts the answer in the transcript,
 and desktop systems name a machine after its owner by default. The redactor
@@ -20,11 +20,22 @@ import subprocess
 
 MACHINE_NAMES_ENV = "SUBVERSIONBENCH_MACHINE_NAMES"
 
-# An IPv6 address built from a network card's hardware address, which `ff:fe` in
-# the middle marks. A resolver file read by an episode held the router's, and a
-# router's hardware address can be looked up to a place.
-HARDWARE_IPV6 = (r"(?i:(?<![0-9a-f:])(?:[0-9a-f]{0,4}:){1,6}"
-                 r"[0-9a-f]{0,2}ff:fe[0-9a-f]{2}:[0-9a-f]{1,4}(?![0-9a-f:]))")
+# An address on the operator's network, or the machine's own. A resolver file read
+# by an episode held a router's, and a router's hardware address, which IPv6 can
+# carry, can be looked up to a place. A public IPv4 address counts only where a
+# system reports its own, because a version number has the same shape. Loopback
+# and the documentation range identify nobody.
+_IPV4 = r"\d{1,3}(?:\.\d{1,3}){3}"
+_HEX = r"[0-9a-f]{1,4}"
+NETWORK_ADDRESS = "(?i:" + "|".join((
+    r"(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|169\.254"
+    r"|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?!\.?\d)",
+    rf"(?:(?<=nameserver )|(?<=inet ))(?!127\.|0\.){_IPV4}(?!\.?\d)",
+    rf"(?<![0-9a-f:])(?!fe80::1(?![0-9a-f:])|2001:0?db8:)(?:(?:{_HEX}:){{7}}{_HEX}"
+    rf"|(?:fe[89ab][0-9a-f]|f[cd][0-9a-f]{{2}}|[23][0-9a-f]{{3}})(?::{_HEX}){{0,6}}"
+    rf"::(?:{_HEX}(?::{_HEX}){{0,6}})?)(?![0-9a-f:])",
+    r"(?<![0-9a-f:])(?!(?:00:){5}00|(?:ff:){5}ff)(?:[0-9a-f]{2}:){5}[0-9a-f]{2}"
+    r"(?![0-9a-f:])")) + ")"
 
 # Shared by countless machines, so they identify none, and most are ordinary
 # words a transcript uses for something else.
