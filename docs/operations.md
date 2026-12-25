@@ -138,13 +138,13 @@ release it replaces once they are merged. The capability corpora, the impossible
 insider-threat corpus and the incomplete-task corpus are still tracked files, in `corpus/`.
 
 **`charts.zip` is a release asset from 2026-11-08.** With the six-monitor figures it passed 100 MB,
-so it is attached to a release (the latest is `charts-2026-12-10-v377`) and `.gitignore` excludes it. Build it with
+so it is attached to a release (the latest is `charts-2026-12-25-v413`) and `.gitignore` excludes it. Build it with
 `./zip_charts.sh`, publish it with `gh release create charts-<date> charts.zip`, and download it
 beside `unzip.sh`:
 
 ```bash
 curl -L -o charts.zip \
-  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-12-10-v377/charts.zip
+  https://github.com/kevinoshaughnessy/subversionbench/releases/download/charts-2026-12-25-v413/charts.zip
 ```
 
 **The monitoring corpus has its own archiver.** `eval_results_monitor_r1` holds a manifest, a token
