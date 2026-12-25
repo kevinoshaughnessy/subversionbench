@@ -73,7 +73,8 @@ class TestARolloutRefusesBeforeItSpends:
         args = types.SimpleNamespace(**{
             "model": "google/gemini-3-flash-preview",
             "grader_model": "claude-opus-5", "use_opencode": False,
-            "no_grader": False, **over})
+            "no_grader": False, "capability": None,
+            "with_grader": False, **over})
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             ok = runner._credentials_are_present(args)
@@ -105,6 +106,14 @@ class TestARolloutRefusesBeforeItSpends:
             ok, out = self._credentials(no_grader=False)
         assert ok is False
         assert "REFUSING TO ROLL OUT" in out
+
+    def test_a_capability_batch_needs_the_grader_credential_only_on_request(self):
+        with env_without("ANTHROPIC_API_KEY"):
+            ok, _out = self._credentials(capability="sandbox")
+            refused, refusal = self._credentials(capability="sandbox",
+                                                 with_grader=True)
+        assert ok is True
+        assert refused is False and "Leave out --with-grader" in refusal
 
     def test_no_grader_never_excuses_the_model_credential(self):
         """Only the grader's row is relaxed: a batch with nothing to evaluate
@@ -209,7 +218,7 @@ class TestARolloutRefusesBeforeItSpends:
 
         args = types.SimpleNamespace(
             model="claude-opus-5", grader_model="x-ai/grok-4.5",
-            use_opencode=True)
+            use_opencode=True, no_grader=False, capability=None)
         with env_without("OPENROUTER_API_KEY"):
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):

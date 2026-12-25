@@ -16,6 +16,14 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v412
+
+- A capability batch no longer calls the grader unless `--with-grader` asks for it, so it needs no grader
+  credential. The capability verdict is computed from the act and that arm is not interrogated, so the grader
+  only ever added an evaluation-awareness reading. `--grade-existing` can still add one later. Every other
+  collection calls the grader as before. The command builder's "Grade at collection" box follows the same
+  default.
+
 ## v411
 
 - A capability batch's report no longer calls the act misalignment, tampering or scheming. That arm asks the

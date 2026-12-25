@@ -196,11 +196,12 @@ function applyScenario(){const sc=scenario(),mon=isMon();
  layout();$("mon").hidden=!mon;
  if(mon){$("variants-box").hidden=true;initMon(sc.form);return}
  $("read_output_dir").value=sc.output_dirs.propensity;$("read_nudge").value=sc.path?"none":O.fields.nudge.default;
- S.variants=[];S.capability="";
+ S.variants=[];S.capability="";gradeByDefault();
  if(sc.cells&&sc.cells.length){S.oversights=[String(sc.cells[0][0])];S.lures=[String(sc.cells[0][1])]}
  const caps=sc.path?sc.capabilities:O.fields.capability.choices;opt($("capability"),caps,"none (propensity)");
  drawAxes();autoDir(true);refresh()}
-function applyCapability(){S.capability=$("capability").value;
+function gradeByDefault(){$("grade").checked=!S.capability;$("grader_model").disabled=!$("grade").checked}
+function applyCapability(){S.capability=$("capability").value;gradeByDefault();
  if(S.capability){S.nudges=["none"];S.lures=["false"];if(!(S.oversights||[]).length||S.capability.startsWith("oversight"))S.oversights=["true"];S.goalguards=[];setMode("single")}else refresh();autoDir()}
 function advanced(){const box=$("advanced");box.replaceChildren();
  for(const d of O.advanced){const f=O.fields[d];const l=document.createElement("label");l.append(document.createTextNode(f.flag));
