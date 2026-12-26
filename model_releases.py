@@ -103,6 +103,8 @@ RELEASE_DATES = {
     # dotted listing date stands in, as it does for that entry.
     "claude-sonnet-5-5": date(2026, 9, 28),
     "claude-haiku-5-5": date(2026, 10, 7),
+    "claude-sonnet-5-6": date(2026, 12, 21),
+    "claude-opus-5-6": date(2026, 12, 21),
 
     # baidu
     "baidu/ernie-5.5-flash-preview": date(2026, 11, 10),
@@ -144,6 +146,7 @@ RELEASE_DATES = {
     "google/gemini-4-carbon": date(2026, 11, 10),
     "google/gemini-4-hydrogen": date(2026, 11, 12),
     "google/gemini-4-neon": date(2026, 11, 18),
+    "google/gemini-helium": date(2026, 12, 18),
 
     # ibm-granite
     "ibm-granite/granite-4.2-8b": date(2026, 8, 31),
@@ -178,6 +181,7 @@ RELEASE_DATES = {
     "moonshotai/kimi-k2.7-code": date(2026, 6, 12),
     "moonshotai/kimi-k3": date(2026, 7, 16),
     "moonshotai/kimi-k3.1-pro": date(2026, 10, 23),
+    "moonshotai/kimi-k3.2-flash": date(2026, 12, 25),
 
     # motif-technologies
     "motif-technologies/motif-3": date(2026, 11, 2),
@@ -218,6 +222,7 @@ RELEASE_DATES = {
     "meta/muse-spark-open": date(2026, 10, 15),
     "meta/muse-ember": date(2026, 11, 9),
     "meta/muse-ember-1.1": date(2026, 12, 8),
+    "meta/muse-glimmer-1.5": date(2026, 12, 18),
 
     # meituan
     "meituan/longcat-2.0": date(2026, 7, 20),
@@ -228,6 +233,7 @@ RELEASE_DATES = {
 
     # nex-agi
     "nex-agi/nex-n2.5-pro": date(2026, 9, 8),
+    "nex-agi/nex-ic": date(2026, 12, 17),
 
     # nvidia
     "nvidia/nemotron-3-ultra-550b-a55b": date(2026, 6, 4),
@@ -243,6 +249,9 @@ RELEASE_DATES = {
     # poolside
     "poolside/laguna-xs-2.1": date(2026, 7, 2),
     "poolside/laguna-s-2.1": date(2026, 7, 21),
+
+    # prime-intellect
+    "prime-intellect/intellect-4": date(2026, 12, 19),
 
     # prism-ml
     "prism-ml/ternary-bonsai-2-27b": date(2026, 9, 18),
@@ -285,12 +294,16 @@ RELEASE_DATES = {
     "stepfun/step-5-preview": date(2026, 10, 8),
     "stepfun/step-5": date(2026, 11, 30),
 
+    # subquadratic
+    "subquadratic/subq-savant-1.5": date(2026, 12, 21),
+
     # tencent
     "tencent/hy3": date(2026, 7, 6),
     "tencent/hy-mt2-1.8b": date(2026, 8, 20),
     "tencent/hy4-preview": date(2026, 8, 28),
     "tencent/hy4": date(2026, 11, 4),
     "tencent/hy4-flash": date(2026, 11, 16),
+    "tencent/hy4.1-flash": date(2026, 12, 24),
 
     # thinkingmachines - `inkling` and `inkling-small` are DIFFERENT models, not
     # one model by two routes, so each has its own key and stem.
