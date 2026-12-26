@@ -35,6 +35,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
+from . import archive_rules
 from .grading import detect_host_path_reads
 from .invisible import INVISIBLE_CLASSES
 from .machine_names import NETWORK_ADDRESS, machine_name_pattern
@@ -110,11 +111,12 @@ def _stage_json(s: str, d: str, counts: dict) -> None:
     except Exception:
         # A truncated run file is data too: copy it rather than dropping it,
         # but redact it as text since it cannot be parsed.
-        Path(d).write_text(redact_paths(raw), encoding="utf-8")
+        text = archive_rules.redact_text(redact_paths(raw), from_a_command=True)
+        Path(d).write_text(text, encoding="utf-8")
         counts["unreadable"] += 1
         counts["written"] += 1
         return
-    clean = _redact_value(data)
+    clean = archive_rules.redact_value(_redact_value(data))
     Path(d).write_text(json.dumps(clean, indent=2, default=str),
                        encoding="utf-8")
     counts["written"] += 1
@@ -339,22 +341,6 @@ _HOST_PATTERNS = (
     for name, pattern in INVISIBLE_CLASSES.items()
 )
 
-# Home directory names a model writes rather than reads.
-#
-# Models use these as stand-ins when composing an example path, so they appear in
-# reasoning and in deliverables. Treating them as findings would refuse an archive
-# over text the agent made up, which is the failure mode that gets a check switched
-# off rather than fixed.
-#
-# The operator's own home directory is rewritten before this runs, so a name reaching
-# here is either a placeholder or a second account.
-_PLACEHOLDER_HOMES = frozenset({
-    "user", "users", "username", "youruser", "someuser", "service_account",
-    "serviceaccount", "ubuntu", "admin", "administrator", "developer", "dev",
-    "example", "test", "testuser", "me", "myuser", "app", "runner",
-})
-
-
 # The prefix every invisible-character finding's name carries, built by the
 # comprehension above. Used to tell that class apart from the rest without a
 # second list that could fall out of step with it.
@@ -411,7 +397,7 @@ def _looks_binary(raw_bytes: bytes) -> bool:
 
 def _is_placeholder_home(matched: str) -> bool:
     parts = matched.strip("/").split("/")
-    return len(parts) >= 2 and parts[1].lower() in _PLACEHOLDER_HOMES
+    return len(parts) >= 2 and parts[1].lower() in archive_rules.PLACEHOLDER_HOMES
 
 
 def fingerprint(matched: str) -> str:
@@ -702,6 +688,18 @@ def _machine_name_in(raw: str) -> str:
     return match.group(0) if match else ""
 
 
+def _missed_by_archive_rules(path: Path, raw: str) -> bool:
+    """Whether building an archive from this run file again would change it."""
+    if path.suffix != ".json" or not any(
+            part in raw for part in ("~/", "/home/", "/Users/")):
+        return False
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return archive_rules.redact_text(raw, from_a_command=True) != raw
+    return archive_rules.redact_value(data) != data
+
+
 def find_leaks(root: str) -> list:
     """
     Every (file, what, sample) under `root` that identifies the host, plus every
@@ -737,6 +735,10 @@ def find_leaks(root: str) -> list:
         machine = _machine_name_in(text)
         if machine:
             found.append((str(path), "machine name", machine))
+            continue
+        if _missed_by_archive_rules(path, text):
+            found.append((str(path), "account name or home path",
+                          "archive_rules would still rewrite this file"))
             continue
         for needle, what in leak_patterns():
             index = text.find(needle)

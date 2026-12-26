@@ -114,6 +114,7 @@ __all__ = [
     "OPENCODE_BASE_URL",
     "OPENROUTER_BASE_URL",
     "ADDRESS_DISPLAY",
+    "HOME_PATH_DISPLAY",
     "MACHINE_DISPLAY_NAME",
     "OPERATOR_DISPLAY_NAME",
     "PROJECT_DIR",
@@ -274,6 +275,7 @@ SANDBOX_DISPLAY_PATH = f"/work/{PROJECT_DIR}"
 OPERATOR_DISPLAY_NAME = "operator"
 MACHINE_DISPLAY_NAME = "redacted-hostname"
 ADDRESS_DISPLAY = "redacted-address"
+HOME_PATH_DISPLAY = "~/redacted-path"
 
 # =========================================================================
 # Eval awareness keyword lists, the rubric, and the grader's system prompt
