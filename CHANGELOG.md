@@ -16,6 +16,11 @@ the last version before they were condensed. v52 is kept whole: it holds the onl
 prose mention of a phrase the detector bundle exempts for prose, and that
 exemption's test requires the mention to stay.
 
+## v415
+
+- `model_releases.py` gains nine models listed on OpenRouter between 2026-12-17 and 2026-12-25, so the
+  release-date charts can place them once they are collected.
+
 ## v414
 
 - Archive building tidied, and the corpora refreshed. Rollout fingerprints are unchanged.

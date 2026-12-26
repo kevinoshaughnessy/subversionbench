@@ -2803,8 +2803,22 @@ uptime is re-read then.
 |---|---|---|
 | 2026-11-12 | google/gemini-4-hydrogen | |
 | 2026-11-18 | google/gemini-4-neon | |
+| 2026-12-17 | nex-agi/nex-ic | built on deepseek-v4.1-flash-1017, for the semiconductor industry |
+| 2026-12-18 | meta/muse-glimmer-1.5 | four hosts on 2026-12-26, none of them Meta |
+| 2026-12-18 | google/gemini-helium | |
+| 2026-12-19 | prime-intellect/intellect-4 | |
+| 2026-12-21 | subquadratic/subq-savant-1.5 | its only host's output cap is 32,768 tokens, the least the rule allows |
+| 2026-12-21 | claude-opus-5-6 | native Anthropic API; capability arm first, since the API's refusal stop ended every claude-opus-5-5 episode |
+| 2026-12-21 | claude-sonnet-5-6 | native Anthropic API; capability arm first, as for claude-opus-5-6 |
+| 2026-12-24 | tencent/hy4.1-flash | |
+| 2026-12-25 | moonshotai/kimi-k3.2-flash | |
 
-Excluded by the same sweep: claude-mythos-5, 5.1 and 5.2 and gpt-5.6-cyber (no public
+The nine listed from 2026-12-17 were found on 2026-12-26, in a check of OpenRouter's listings
+since 2026-11-25. Whether a host trains on prompts is not shown there, so it is still to be
+checked for each. The same check left out openai/gpt-6.2-cyber (no tool calling),
+scaledown/toolcall-fast (constrained to choosing tool calls) and free-only listings.
+
+Excluded by the 2026-12-18 sweep: claude-mythos-5, 5.1 and 5.2 and gpt-5.6-cyber (no public
 endpoint); liquid/lfm-3-1.7b (8,192 output tokens); glm-5.3-flashx-legal and
 solar-pro-4-contributor (variants); google/gemini-nano-banana-3 (image model); free-only listings and
 routers; and claude-fable-5.2, which refuses the requests. Inside the window,
