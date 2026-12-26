@@ -112,6 +112,7 @@ subversionbench/
                    and artifacts
   machine_names.py  the names this machine goes by, and the pattern that finds
                    them, shared by the redactor and the archive check
+  archive_rules.py  path normalisation applied while an archive is built
   results_file.py  saving a results file whole or not at all, so an interrupted
                    write leaves the file it was replacing
   export.py        redacting a results directory for publication, and
